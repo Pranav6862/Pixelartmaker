@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
@@ -8,12 +9,33 @@ import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 import PixelTreeSvg from "./PixelTreeSvg";
 
 // three.js only loads for the hero centerpiece; everything else renders instantly.
+function TreeLoadingPanel() {
+  return (
+    <div className="aspect-[4/5] w-full animate-pulse rounded-[1.75rem] border border-white/10 bg-charcoal-800/60 sm:aspect-[5/5]" />
+  );
+}
+
 const PixelTreeHero = dynamic(() => import("./PixelTreeHero"), {
   ssr: false,
-  loading: () => (
-    <div className="aspect-[4/5] w-full animate-pulse rounded-[1.75rem] border border-white/10 bg-charcoal-800/60 sm:aspect-[5/5]" />
-  ),
+  loading: () => <TreeLoadingPanel />,
 });
+
+// Mount the 3D centerpiece only once the browser is idle after first paint, so
+// its bundle download and WebGL setup never compete with hydration and the
+// initial render. The loading panel holds the space until then.
+function IdleTree() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const start = () => setReady(true);
+    if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(start, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+    const timerId = window.setTimeout(start, 250);
+    return () => window.clearTimeout(timerId);
+  }, []);
+  return ready ? <PixelTreeHero /> : <TreeLoadingPanel />;
+}
 
 function TreeFallbackPanel() {
   return (
@@ -118,7 +140,7 @@ export default function Hero() {
         >
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/[0.06] blur-3xl" />
           <SceneErrorBoundary fallback={<TreeFallbackPanel />}>
-            <PixelTreeHero />
+            <IdleTree />
           </SceneErrorBoundary>
         </motion.div>
       </div>

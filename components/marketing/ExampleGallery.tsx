@@ -18,13 +18,13 @@ const EXAMPLES: Example[] = [
     settings: { pixelSize: 6, colorCount: 12, palette: "Original", dithering: "off" },
   },
   {
-    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.jpg`,
+    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.webp`,
     alt: "Pet portrait converted with the Game Boy palette and Bayer dithering",
     caption: "Retro avatar",
     settings: { pixelSize: 10, colorCount: 4, palette: "Game Boy", dithering: "bayer" },
   },
   {
-    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/landscape.jpg`,
+    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/landscape.webp`,
     alt: "Landscape photo converted with the Cyberpunk palette and Floyd–Steinberg dithering",
     caption: "Neon scene",
     settings: { pixelSize: 12, colorCount: 7, palette: "Cyberpunk", dithering: "floyd-steinberg" },
@@ -69,7 +69,7 @@ function ExampleCard({ example }: { example: Example }) {
       <div className="grid grid-cols-2 gap-px bg-white/5">
         <div className="relative bg-charcoal-900">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={imageRef} src={example.src} alt={example.alt} className="block h-40 w-full object-cover" loading="lazy" />
+          <img ref={imageRef} src={example.src} alt={example.alt} className="block h-40 w-full object-cover" loading="lazy" decoding="async" />
           <span className="absolute left-2 top-2 rounded-md bg-charcoal-900/80 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur">Photo</span>
         </div>
         <div className="relative bg-charcoal-900">

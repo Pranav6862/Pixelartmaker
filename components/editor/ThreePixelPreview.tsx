@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import { AmbientLight, BoxGeometry, Color, DirectionalLight, InstancedMesh, Matrix4, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
@@ -35,22 +35,22 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     const stride = Math.max(1, Math.ceil(Math.sqrt(totalCells / MAX_INSTANCES)));
 
     // Scene setup.
-    const scene = new THREE.Scene();
+    const scene = new Scene();
     const fov = 45;
-    const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 10000);
-    let renderer: THREE.WebGLRenderer;
+    const camera = new PerspectiveCamera(fov, 1, 0.1, 10000);
+    let renderer: WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
     } catch {
       return; // WebGL unavailable; the 2D preview still works.
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    scene.add(new AmbientLight(0xffffff, 1.1));
+    const keyLight = new DirectionalLight(0xffffff, 1.4);
     keyLight.position.set(5, 10, 7.5);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x88bbff, 0.5);
+    const fillLight = new DirectionalLight(0x88bbff, 0.5);
     fillLight.position.set(-6, -4, 6);
     scene.add(fillLight);
 
@@ -58,13 +58,13 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     // (setColorAt) work without `vertexColors: true` — enabling it without a
     // geometry color attribute renders every cube black.
     const cubeEdge = pixelSize * stride * 0.85;
-    const boxGeometry = new THREE.BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+    const boxGeometry = new BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
+    const material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
     const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
-    const instancedMesh = new THREE.InstancedMesh(boxGeometry, material, capacity);
+    const instancedMesh = new InstancedMesh(boxGeometry, material, capacity);
 
-    const color = new THREE.Color();
-    const matrix = new THREE.Matrix4();
+    const color = new Color();
+    const matrix = new Matrix4();
     let count = 0;
     for (let y = 0; y < gridHeight; y += stride) {
       for (let x = 0; x < gridWidth; x += stride) {
