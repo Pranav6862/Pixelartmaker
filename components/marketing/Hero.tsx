@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 import PixelTreeSvg from "./PixelTreeSvg";
 
@@ -15,26 +14,33 @@ function TreeLoadingPanel() {
   );
 }
 
-const PixelTreeHero = dynamic(() => import("./PixelTreeHero"), {
-  ssr: false,
-  loading: () => <TreeLoadingPanel />,
-});
-
 // Mount the 3D centerpiece only once the browser is idle after first paint, so
 // its bundle download and WebGL setup never compete with hydration and the
-// initial render. The loading panel holds the space until then.
+// initial render. The panel renders identically on server and client (keeping
+// hydration exact) and holds the space until the scene arrives.
 function IdleTree() {
-  const [ready, setReady] = useState(false);
+  const [Tree, setTree] = useState<ComponentType | null>(null);
   useEffect(() => {
-    const start = () => setReady(true);
+    let cancelled = false;
+    const start = () => {
+      void import("./PixelTreeHero").then((mod) => {
+        if (!cancelled) setTree(() => mod.default);
+      });
+    };
     if (typeof window.requestIdleCallback === "function") {
       const idleId = window.requestIdleCallback(start, { timeout: 1500 });
-      return () => window.cancelIdleCallback(idleId);
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
     }
     const timerId = window.setTimeout(start, 250);
-    return () => window.clearTimeout(timerId);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
   }, []);
-  return ready ? <PixelTreeHero /> : <TreeLoadingPanel />;
+  return Tree ? <Tree /> : <TreeLoadingPanel />;
 }
 
 function TreeFallbackPanel() {

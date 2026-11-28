@@ -102,7 +102,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl">
             <div className="scroll-reveal max-w-2xl">
               <h2 className="text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Real conversions, rendered live.</h2>
-              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">Every pixel-art preview below is generated in your browser by the same engine that powers the editor — palettes, dithering and all. Drop your own image into the studio to try more.</p>
+              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">The pair below converts live in your browser — the same engine powers the editor, palettes, dithering and all. Drop your own image into the studio to try more.</p>
             </div>
             <div className="scroll-reveal mt-10">
               <ExampleGallery />

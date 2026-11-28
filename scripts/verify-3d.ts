@@ -69,7 +69,7 @@ check("EditorCanvas applies pixelated-canvas to previews", (editorCanvas.match(/
 console.log("safety contracts");
 check("Hero wraps the 3D tree in SceneErrorBoundary", hero.includes("SceneErrorBoundary"));
 check("EditorCanvas wraps the 3D preview in SceneErrorBoundary", editorCanvas.includes("SceneErrorBoundary"));
-check("EditorCanvas lazy-loads three.js via next/dynamic", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview"));
+check("3D components lazy-loaded (dynamic import, never in the main bundle)", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview") && hero.includes('import("./PixelTreeHero")'));
 check("PixelTreeSvg fallback exists", read("components/marketing/PixelTreeSvg.tsx").includes("TREE_MAP"));
 check("PixelTreeHero pauses while off-screen", treeHero.includes("IntersectionObserver") && treeHero.includes("document.hidden"));
 check("ThreePixelPreview pauses while off-screen", threePreview.includes("IntersectionObserver") && threePreview.includes("document.hidden"));

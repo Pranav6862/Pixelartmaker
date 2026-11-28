@@ -18,6 +18,7 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
+  const requestGlbRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -117,6 +118,35 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     const capture = { wanted: false };
     requestCaptureRef.current = () => { capture.wanted = true; };
 
+    // "Download 3D (.glb)": exports the voxel model as a standard 3D file
+    // (opens in Blender, online viewers, game engines). Loaded on demand.
+    requestGlbRef.current = () => {
+      void (async () => {
+        try {
+          const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
+          const exporter = new GLTFExporter();
+          exporter.parse(
+            instancedMesh,
+            (result) => {
+              const blob = new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
+              const url = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = url;
+              anchor.download = "pixelforge-model.glb";
+              document.body.appendChild(anchor);
+              anchor.click();
+              anchor.remove();
+              window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+            },
+            () => undefined,
+            { binary: true },
+          );
+        } catch {
+          // Export is a convenience; the preview keeps working without it.
+        }
+      })();
+    };
+
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
       const width = Math.max(1, rect.width);
@@ -157,6 +187,7 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
       window.removeEventListener("resize", handleResize);
       visibility.disconnect();
       requestCaptureRef.current = null;
+      requestGlbRef.current = null;
       controls.dispose();
       boxGeometry.dispose();
       material.dispose();
@@ -181,6 +212,13 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
           className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
         >
           Save 3D PNG
+        </button>
+        <button
+          type="button"
+          onClick={() => requestGlbRef.current?.()}
+          className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
+        >
+          Download 3D (.glb)
         </button>
       </div>
     </div>
