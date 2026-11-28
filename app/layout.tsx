@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
       "Create and export pixel art from a photo with a free, privacy-first browser tool.",
     images: ["/opengraph-image.png"],
   },
-  icons: { icon: "/icon.svg" },
-  manifest: "/manifest.webmanifest",
+  icons: { icon: `${basePath}/icon.svg` },
+  manifest: `${basePath}/manifest.webmanifest`,
   // Preview builds are intentionally noindex until a real public domain is configured.
   robots: siteUrl ? { index: true, follow: true } : { index: false, follow: false },
 };

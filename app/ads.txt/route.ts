@@ -1,13 +1,16 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+// Render at build time so the route works with static export (GitHub Pages).
+export const dynamic = "force-static";
+
 export async function GET(request: NextRequest) {
   const consentReady = process.env.NEXT_PUBLIC_ADSENSE_CONSENT_READY === "true";
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 
-  // If ads are not enabled or consent is not ready, return a 404 to prevent indexing of empty ads.txt.
+  // Ads are off by default: serve an empty ads.txt (valid, contains no records).
   if (!consentReady || !client) {
-    return NextResponse.json({ error: "Ads disabled" }, { status: 404 });
+    return new NextResponse("", { status: 200 });
   }
 
   // A minimal ads.txt that references the configured AdSense client.

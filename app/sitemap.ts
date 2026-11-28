@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 
+// Render at build time so metadata routes work with static export (GitHub Pages).
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   // Do not publish localhost/example URLs as canonical search-engine entries.
