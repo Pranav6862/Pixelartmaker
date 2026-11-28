@@ -97,7 +97,7 @@ function makeCode(language: CodeLanguage, render: PixelRender, settings: PixelSe
   const svg = pixelGridToSvg(render);
   const gridWidth = render.pixelGrid.width;
   const gridHeight = render.pixelGrid.height;
-  const pythonDither = settings.dithering ? "Image.Dither.FLOYDSTEINBERG" : "Image.Dither.NONE";
+  const pythonDither = settings.dithering === "floyd-steinberg" ? "Image.Dither.FLOYDSTEINBERG" : "Image.Dither.NONE";
 
   switch (language) {
     case "css":

@@ -114,27 +114,39 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           </div>
         </fieldset>
 
-        <div className="rounded-xl border border-white/5 bg-charcoal-900 p-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex gap-3">
-              <span className="mt-0.5 text-accent-orange"><Sparkles size={17} /></span>
-              <div>
-                <span className="text-sm font-medium text-accent-ivory">Floyd–Steinberg dithering</span>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Adds a patterned texture to help gradients read with fewer colors.</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-label="Toggle Floyd–Steinberg dithering"
-              aria-checked={localSettings.dithering}
-              onClick={() => handleLocalChange("dithering", !localSettings.dithering)}
-              className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${localSettings.dithering ? "bg-accent-emerald" : "bg-charcoal-700"}`}
-            >
-              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${localSettings.dithering ? "left-6" : "left-1"}`} />
-            </button>
+        <fieldset className="rounded-xl border border-white/5 bg-charcoal-900 p-4">
+          <legend className="flex items-center gap-2 text-sm font-medium text-accent-ivory">
+            <Sparkles size={15} className="text-accent-orange" /> Dithering
+          </legend>
+          <div className="mt-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Dithering mode">
+            {([
+              { id: "off", label: "Off", hint: "Flat blocks" },
+              { id: "floyd-steinberg", label: "Smooth", hint: "Floyd–Steinberg" },
+              { id: "bayer", label: "Pattern", hint: "Classic Bayer" },
+            ] as const).map((mode) => {
+              const selected = localSettings.dithering === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => handleLocalChange("dithering", mode.id)}
+                  title={mode.hint}
+                  className={`min-h-[52px] rounded-lg border px-2 py-2 text-center transition ${selected ? "border-accent-emerald/70 bg-accent-emerald/10 text-accent-ivory" : "border-white/5 bg-charcoal-800 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
+                >
+                  <span className="block text-xs font-semibold">{mode.label}</span>
+                  <span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground">{mode.hint}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+            {localSettings.dithering === "off" && "Clean flat color blocks — the crispest, most poster-like result."}
+            {localSettings.dithering === "floyd-steinberg" && "Smooth error diffusion softens gradients with fine texture."}
+            {localSettings.dithering === "bayer" && "A regular 4×4 pattern — the classic retro console look."}
+          </p>
+        </fieldset>
 
         <p className="border-t border-white/5 pt-4 text-[11px] leading-relaxed text-muted-foreground">
           <span className="font-semibold text-accent-emerald">Private by design.</span> Image processing happens locally in this browser; your picture is not uploaded to PixelForge.

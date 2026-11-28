@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, LayoutGrid } from "lucide-react";
+import { ArrowUpRight, LayoutGrid, Sparkles } from "lucide-react";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 export default function Navbar() {
@@ -11,6 +11,7 @@ export default function Navbar() {
             <LayoutGrid size={19} strokeWidth={2.4} />
           </span>
           <span className="text-lg font-bold tracking-tight text-accent-ivory">PixelForge</span>
+          <span className="rounded-md border border-accent-cyan/30 bg-accent-cyan/10 px-1.5 py-0.5 font-pixel text-[9px] tracking-wide text-accent-cyan">BETA</span>
         </Link>
 
         <div className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
@@ -26,7 +27,7 @@ export default function Navbar() {
             href="/dashboard"
             className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110"
           >
-            Open editor <ArrowUpRight size={16} />
+            <Sparkles size={15} /> Try free <ArrowUpRight size={15} />
           </Link>
         </div>
       </nav>

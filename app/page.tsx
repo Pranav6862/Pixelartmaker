@@ -6,6 +6,7 @@ import Footer from "@/components/shared/Footer";
 import Hero from "@/components/marketing/Hero";
 import AdSlot from "@/components/ads/AdSlot";
 import ScrollAnimations from "@/components/shared/ScrollAnimations";
+import ExampleGallery from "@/components/marketing/ExampleGallery";
 
 export const metadata: Metadata = {
   title: "Free Online Pixel Art Converter — Photo to Pixel Art, No Upload",
@@ -93,6 +94,18 @@ export default function HomePage() {
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="examples" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="scroll-reveal max-w-2xl">
+              <h2 className="text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Real conversions, rendered live.</h2>
+              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">Every pixel-art preview below is generated in your browser by the same engine that powers the editor — palettes, dithering and all. Drop your own image into the studio to try more.</p>
+            </div>
+            <div className="scroll-reveal mt-10">
+              <ExampleGallery />
             </div>
           </div>
         </section>
