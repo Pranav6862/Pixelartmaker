@@ -12,7 +12,7 @@ PixelForge is a browser-based image-to-pixel-art editor. Upload a picture, tune 
 ### Install and start
 
 ```bash
-cd pixelforge
+cd Pixelartmaker
 npm install
 npm run dev
 ```
@@ -69,6 +69,13 @@ Copy `.env.example` to `.env.local` and replace the example values before a publ
 | `NEXT_PUBLIC_ADSENSE_CONSENT_READY` | Keep `false` until a suitable consent platform is installed and configured. For regions where Google requires it, use a Google-certified CMP before enabling ads. |
 
 No AdSense IDs are included and ads are disabled by default. Ad approval and search traffic are not guaranteed. A temporary workspace preview is not a substitute for a stable, owner-controlled domain.
+
+## Security and secrets
+
+- Never commit `.env.local` or any file with real credentials. Only `.env.example` (empty placeholders) is tracked; `.env*` is git-ignored except for `.env.example`.
+- If a secret is ever committed or shared, revoke/rotate it at the provider first — deleting the file from Git alone does not un-expose it.
+- Dependencies are pinned in `package-lock.json`. Run `npm audit` before releases; Dependabot proposes weekly npm updates.
+- Privacy: image processing runs locally in the browser with no upload API. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup (see `LAUNCH-CHECKLIST.md`).
 
 ## Architecture
 

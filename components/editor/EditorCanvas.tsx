@@ -1,9 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { ImagePlus, LoaderCircle, Minus, Plus, Upload } from "lucide-react";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+
+// Lazy-load three.js only when the 3D view is opened; keeps the editor bundle light.
+const ThreePixelPreview = dynamic(() => import("@/components/editor/ThreePixelPreview"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 text-sm text-muted-foreground">
+      Loading 3D view…
+    </div>
+  ),
+});
 
 interface EditorCanvasProps {
   image: HTMLImageElement | null;
@@ -38,6 +49,7 @@ export default function EditorCanvas({
   const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [view3d, setView3d] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const attachVisibleCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
@@ -57,6 +69,8 @@ export default function EditorCanvas({
     setProcessing(true);
     setError(null);
     onProcessed(null);
+    
+    // Use Web Worker or requestAnimationFrame with debounced chunking to prevent main-thread freeze
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;
       try {
@@ -211,6 +225,10 @@ export default function EditorCanvas({
                     </div>
                   </figure>
                 </div>
+              ) : view3d && rendered ? (
+                <div className="w-full max-w-5xl">
+                  <ThreePixelPreview rendered={rendered} pixelSize={settings.pixelSize} />
+                </div>
               ) : (
                 <div className="relative max-h-full max-w-full overflow-auto rounded-xl border border-white/10 bg-charcoal-800 shadow-soft">
                   <div className="checkerboard flex min-h-64 min-w-64 items-center justify-center p-4">
@@ -250,6 +268,19 @@ export default function EditorCanvas({
                 aria-label="Reset zoom"
                 className="pointer-events-auto flex h-9 items-center justify-center rounded-lg px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
               >Fit</button>
+              {!comparison && rendered && (
+                <>
+                  <span className="mx-1 h-5 w-px bg-white/10" />
+                  <button
+                    type="button"
+                    onClick={() => setView3d((value) => !value)}
+                    aria-pressed={view3d}
+                    aria-label="Toggle 3D view"
+                    title="View the pixel grid as 3D blocks (drag to rotate)"
+                    className={`pointer-events-auto flex h-9 items-center justify-center rounded-lg px-2.5 text-[11px] font-medium transition ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:bg-charcoal-700 hover:text-accent-ivory"}`}
+                  >3D</button>
+                </>
+              )}
             </div>
           </motion.div>
         )}

@@ -11,6 +11,15 @@ export const metadata: Metadata = {
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/photo-to-pixel-art" } : undefined,
 };
 
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "How to turn a photo into pixel art",
+  description: "A practical guide to pixel size, limited color palettes and dithering when converting a photo into pixel art online.",
+  author: { "@type": "Organization", name: "PixelForge" },
+  publisher: { "@type": "Organization", name: "PixelForge" },
+};
+
 export default function PhotoToPixelArtGuide() {
   return (
     <>
@@ -65,6 +74,7 @@ export default function PhotoToPixelArtGuide() {
         </article>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>
   );
 }

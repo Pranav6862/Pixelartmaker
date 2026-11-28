@@ -10,6 +10,15 @@ export const metadata: Metadata = {
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/floyd-steinberg-dithering" } : undefined,
 };
 
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "Floyd–Steinberg dithering, explained",
+  description: "Learn how Floyd–Steinberg error diffusion works, when it helps a pixel-art conversion and how to avoid a noisy result.",
+  author: { "@type": "Organization", name: "PixelForge" },
+  publisher: { "@type": "Organization", name: "PixelForge" },
+};
+
 export default function DitheringGuide() {
   return (
     <>
@@ -56,6 +65,7 @@ export default function DitheringGuide() {
         </article>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>
   );
 }

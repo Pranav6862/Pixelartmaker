@@ -10,6 +10,15 @@ export const metadata: Metadata = {
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/pixel-art-color-palettes" } : undefined,
 };
 
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "Choosing a color palette for pixel art",
+  description: "A practical guide to limited color palettes, contrast and palette reduction when turning a photo into pixel art.",
+  author: { "@type": "Organization", name: "PixelForge" },
+  publisher: { "@type": "Organization", name: "PixelForge" },
+};
+
 export default function PixelPaletteGuide() {
   return (
     <>
@@ -55,6 +64,7 @@ export default function PixelPaletteGuide() {
         </article>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>
   );
 }

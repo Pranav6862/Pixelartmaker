@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   keywords: [
     "pixel art converter",
     "photo to pixel art",
+    "image to pixel art",
+    "convert photo to pixel art",
     "pixelate image online",
     "free pixel art maker",
     "pixel art PNG export",
@@ -25,7 +27,17 @@ export const metadata: Metadata = {
     title: "PixelForge — Free Online Pixel Art Converter",
     description:
       "Create and export pixel art from a photo with a free, privacy-first browser tool.",
+    images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "PixelForge editor preview" }],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "PixelForge — Free Online Pixel Art Converter",
+    description:
+      "Create and export pixel art from a photo with a free, privacy-first browser tool.",
+    images: ["/opengraph-image.png"],
+  },
+  icons: { icon: "/icon.svg" },
+  manifest: "/manifest.webmanifest",
   // Preview builds are intentionally noindex until a real public domain is configured.
   robots: siteUrl ? { index: true, follow: true } : { index: false, follow: false },
 };
@@ -41,8 +53,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body>{children}</body>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('pixelforge-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}})();`,
+          }}
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

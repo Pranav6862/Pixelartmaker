@@ -5,10 +5,11 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import Hero from "@/components/marketing/Hero";
 import AdSlot from "@/components/ads/AdSlot";
+import ScrollAnimations from "@/components/shared/ScrollAnimations";
 
 export const metadata: Metadata = {
-  title: "Free Online Pixel Art Converter",
-  description: "Turn a photo into pixel art online. Adjust pixel size, palette and dithering, compare the result, and export PNG, SVG or code. Your image stays in your browser.",
+  title: "Free Online Pixel Art Converter — Photo to Pixel Art, No Upload",
+  description: "Convert a photo to pixel art online in your browser. Adjust pixel size, palette and dithering, compare the result, and export PNG, SVG or code. No upload, no sign-up.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/" } : undefined,
 };
 
@@ -74,16 +75,17 @@ export default function HomePage() {
     <>
       <Navbar />
       <main>
+        <ScrollAnimations>
         <Hero />
 
         <section id="features" className="scroll-mt-24 border-y border-white/5 bg-charcoal-800/45 px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-7xl">
-            <div className="max-w-2xl">
+            <div className="scroll-reveal max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">A focused creative tool</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Everything you need to find the right pixels.</h2>
               <p className="mt-4 max-w-xl leading-7 text-muted-foreground">PixelForge keeps the workflow deliberately simple: get a readable pixel grid, choose a color direction, compare it with the source and export the result.</p>
             </div>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="scroll-reveal mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, text }) => (
                 <article key={title} className="rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/25">
                   <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Icon size={19} /></span>
@@ -97,13 +99,13 @@ export default function HomePage() {
 
         <section id="how-it-works" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr]">
-            <div>
+            <div className="scroll-reveal">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-orange">How it works</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">From photo to pixel art in three steps.</h2>
               <p className="mt-4 leading-7 text-muted-foreground">No account, complicated setup or upload queue. Open the editor, refine the image, and save the format that fits your project.</p>
               <Link href="/dashboard" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Try the editor <ArrowRight size={16} /></Link>
             </div>
-            <ol className="space-y-3">
+            <ol className="scroll-reveal space-y-3">
               {[
                 ["01", "Choose an image", "Drop in a photo or illustration from your device. PixelForge processes it locally in your browser."],
                 ["02", "Tune the pixel look", "Adjust pixel size, palette limit and palette preset. Use dithering when a gradient needs a little more texture."],
@@ -122,15 +124,21 @@ export default function HomePage() {
 
         <section className="border-y border-white/5 bg-charcoal-800/45 px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:gap-16">
-            <div>
+            <div className="scroll-reveal">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan">A practical starting point</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory">How to turn a photo into pixel art that still reads.</h2>
               <p className="mt-5 leading-7 text-muted-foreground">Good pixel art is more than a small image enlarged. The pixel grid decides which details survive, and the palette decides where the eye goes. Begin with a clear subject and a simple composition; then reduce the detail until the important silhouette is easy to recognize.</p>
               <p className="mt-4 leading-7 text-muted-foreground">In PixelForge, a smaller pixel-size value keeps more detail, while a larger value creates broader blocks. A lower palette limit can make colors feel intentional, but too few colors may flatten a face or a shaded object. Dithering can help bridge tonal steps, especially in skies and soft shadows, although it may look noisy on clean, graphic artwork.</p>
               <p className="mt-4 leading-7 text-muted-foreground">There is no single correct setting for every source. Compare the result with the original, check it at the size where you plan to use it, and export a few variations before settling on a final version.</p>
               <Link href="/guides/photo-to-pixel-art" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent-cyan hover:underline">Read the full photo-to-pixel-art guide <ArrowRight size={15} /></Link>
+              <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                <Link href="/guides/pixel-art-color-palettes" className="hover:text-accent-cyan hover:underline">Color palettes</Link>
+                <Link href="/guides/floyd-steinberg-dithering" className="hover:text-accent-cyan hover:underline">Dithering</Link>
+                <Link href="/guides/pixel-art-export-sizes" className="hover:text-accent-cyan hover:underline">Export sizes</Link>
+                <Link href="/guides" className="hover:text-accent-cyan hover:underline">All guides</Link>
+              </div>
             </div>
-            <div className="rounded-2xl border border-white/5 bg-charcoal-800 p-6 sm:p-8">
+            <div className="scroll-reveal rounded-2xl border border-white/5 bg-charcoal-800 p-6 sm:p-8">
               <h3 className="text-lg font-semibold text-accent-ivory">Quick settings guide</h3>
               <ul className="mt-5 space-y-4">
                 {[
@@ -146,7 +154,7 @@ export default function HomePage() {
 
         <section className="px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-4xl">
-            <div className="mb-9 text-center">
+            <div className="scroll-reveal mb-9 text-center">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Common questions</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">A few things to know.</h2>
             </div>
@@ -162,13 +170,14 @@ export default function HomePage() {
         </section>
 
         <section className="px-4 pb-20 sm:px-6">
-          <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl border border-accent-cyan/20 bg-charcoal-800 px-6 py-12 text-center sm:px-10 sm:py-16">
+          <div className="scroll-reveal mx-auto max-w-7xl overflow-hidden rounded-3xl border border-accent-cyan/20 bg-charcoal-800 px-6 py-12 text-center sm:px-10 sm:py-16">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan">Your next idea, in pixels</p>
-            <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Make a version. Keep the one that feels right.</h2>
+            <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Transform images into stunning pixel art</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Use the free editor to try a few settings and export the artwork you want to keep.</p>
             <Link href="/dashboard" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Start creating <ArrowRight size={16} /></Link>
           </div>
         </section>
+        </ScrollAnimations>
       </main>
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />

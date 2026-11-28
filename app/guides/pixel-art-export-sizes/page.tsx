@@ -9,6 +9,15 @@ export const metadata: Metadata = {
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/pixel-art-export-sizes" } : undefined,
 };
 
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "Pixel art export sizes and formats",
+  description: "Understand PixelForge PNG, transparent PNG, SVG, code and palette-sheet exports, including dimensions and limitations.",
+  author: { "@type": "Organization", name: "PixelForge" },
+  publisher: { "@type": "Organization", name: "PixelForge" },
+};
+
 export default function ExportSizesGuide() {
   return (
     <>
@@ -52,6 +61,7 @@ export default function ExportSizesGuide() {
         </article>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>
   );
 }
