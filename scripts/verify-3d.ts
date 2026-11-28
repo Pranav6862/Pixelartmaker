@@ -71,6 +71,9 @@ check("Hero wraps the 3D tree in SceneErrorBoundary", hero.includes("SceneErrorB
 check("EditorCanvas wraps the 3D preview in SceneErrorBoundary", editorCanvas.includes("SceneErrorBoundary"));
 check("EditorCanvas lazy-loads three.js via next/dynamic", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview"));
 check("PixelTreeSvg fallback exists", read("components/marketing/PixelTreeSvg.tsx").includes("TREE_MAP"));
+check("PixelTreeHero pauses while off-screen", treeHero.includes("IntersectionObserver") && treeHero.includes("document.hidden"));
+check("ThreePixelPreview pauses while off-screen", threePreview.includes("IntersectionObserver") && threePreview.includes("document.hidden"));
+check("ThreePixelPreview can save a 3D snapshot", threePreview.includes("toBlob"));
 
 if (failures > 0) {
   console.error(`\n${failures} 3D guard check(s) failed`);

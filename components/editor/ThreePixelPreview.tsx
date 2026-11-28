@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
 
 interface ThreePixelPreviewProps {
@@ -16,6 +17,7 @@ const MAX_INSTANCES = 20_000;
 export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const requestCaptureRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -100,6 +102,21 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     controls.autoRotate = !reducedMotion;
     controls.autoRotateSpeed = 0.8;
 
+    // Smooth intro: the scene eases in from a slight angle (skipped for reduced motion).
+    const intro = { t: reducedMotion ? 1 : 0 };
+    if (!reducedMotion) animate(intro, { t: 1, duration: 850, ease: "outCubic" });
+
+    // No work while off-screen or the tab is hidden.
+    let sceneVisible = true;
+    const visibility = new IntersectionObserver(([entry]) => {
+      sceneVisible = entry.isIntersecting;
+    }, { threshold: 0 });
+    visibility.observe(container);
+
+    // "Save 3D PNG": captures the canvas right after a render in the same frame.
+    const capture = { wanted: false };
+    requestCaptureRef.current = () => { capture.wanted = true; };
+
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
       const width = Math.max(1, rect.width);
@@ -114,14 +131,32 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     let frameId = 0;
     const tick = () => {
       frameId = window.requestAnimationFrame(tick);
+      if (!sceneVisible || document.hidden) return;
+      if (intro.t < 1) instancedMesh.rotation.y = -0.55 * (1 - intro.t);
       controls.update();
       renderer.render(scene, camera);
+      if (capture.wanted) {
+        capture.wanted = false;
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = "pixelforge-3d.png";
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }, "image/png");
+      }
     };
     tick();
 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
+      visibility.disconnect();
+      requestCaptureRef.current = null;
       controls.dispose();
       boxGeometry.dispose();
       material.dispose();
@@ -136,10 +171,17 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
       className="relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft"
     >
       <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-        <span className="rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
+      <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
+        <span className="pointer-events-none rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
           Drag to rotate the 3D view
         </span>
+        <button
+          type="button"
+          onClick={() => requestCaptureRef.current?.()}
+          className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
+        >
+          Save 3D PNG
+        </button>
       </div>
     </div>
   );

@@ -55,6 +55,10 @@ export default function PixelTreeHero() {
     let geometry: THREE.BoxGeometry | null = null;
     let material: THREE.MeshStandardMaterial | null = null;
     let mesh: THREE.InstancedMesh | null = null;
+    let floor: THREE.Mesh | null = null;
+    let floorGeometry: THREE.PlaneGeometry | null = null;
+    let floorMaterial: THREE.MeshBasicMaterial | null = null;
+    let floorTexture: THREE.CanvasTexture | null = null;
     let frameId = 0;
 
     try {
@@ -75,6 +79,26 @@ export default function PixelTreeHero() {
       const rim = new THREE.DirectionalLight(0x7cf0ff, 0.55);
       rim.position.set(-7, 3, -5);
       scene.add(rim);
+
+      // Soft grounding glow beneath the tree — a calm, premium base.
+      const floorCanvas = document.createElement("canvas");
+      floorCanvas.width = 128;
+      floorCanvas.height = 128;
+      const floorCtx = floorCanvas.getContext("2d");
+      if (floorCtx) {
+        const glow = floorCtx.createRadialGradient(64, 64, 6, 64, 64, 64);
+        glow.addColorStop(0, "rgba(124, 232, 160, 0.30)");
+        glow.addColorStop(1, "rgba(124, 232, 160, 0)");
+        floorCtx.fillStyle = glow;
+        floorCtx.fillRect(0, 0, 128, 128);
+        floorTexture = new THREE.CanvasTexture(floorCanvas);
+        floorGeometry = new THREE.PlaneGeometry(30, 14);
+        floorMaterial = new THREE.MeshBasicMaterial({ map: floorTexture, transparent: true, depthWrite: false });
+        floor = new THREE.Mesh(floorGeometry, floorMaterial);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -(TREE_MAP.length / 2) + 0.4;
+        scene.add(floor);
+      }
 
       // Collect cells, sorted bottom-up so the entrance grows from the ground.
       const cells: { x: number; y: number; kind: number }[] = [];
@@ -169,7 +193,7 @@ export default function PixelTreeHero() {
 
       const tick = () => {
         frameId = window.requestAnimationFrame(tick);
-        if (cancelled || !mesh || !sceneVisible) return;
+        if (cancelled || !mesh || !sceneVisible || document.hidden) return;
 
         if (entrance.v !== lastEntrance) {
           // Entrance: cubes pop in bottom-up, one small overshoot each.
@@ -210,6 +234,10 @@ export default function PixelTreeHero() {
         geometry?.dispose();
         material?.dispose();
         mesh?.dispose();
+        floorGeometry?.dispose();
+        floorMaterial?.dispose();
+        floorTexture?.dispose();
+        floor = null;
         renderer?.dispose();
       };
     } catch {
@@ -220,6 +248,10 @@ export default function PixelTreeHero() {
       geometry?.dispose();
       material?.dispose();
       mesh?.dispose();
+      floorGeometry?.dispose();
+      floorMaterial?.dispose();
+      floorTexture?.dispose();
+      floor = null;
       renderer?.dispose();
       recolorRef.current = null;
       setWebglFailed(true);

@@ -129,6 +129,27 @@ export default function EditorCanvas({
     reader.readAsDataURL(file);
   }, [onImageUpload]);
 
+  const loadSample = useCallback(() => {
+    setError(null);
+    fetch("/examples/portrait.jpg")
+      .then((response) => {
+        if (!response.ok) throw new Error("sample");
+        return response.blob();
+      })
+      .then((blob) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (typeof dataUrl !== "string") return;
+          const sampleImage = new window.Image();
+          sampleImage.onload = () => onImageUpload(sampleImage, "sample-portrait.jpg", dataUrl);
+          sampleImage.src = dataUrl;
+        };
+        reader.readAsDataURL(blob);
+      })
+      .catch(() => setError("Could not load the sample image. Choose one from your device instead."));
+  }, [onImageUpload]);
+
   const handleInput = (event: React.ChangeEvent<HTMLInputElement>) => {
     loadFile(event.target.files?.[0]);
     // Let the same file be selected again after replacing or clearing it.
@@ -194,7 +215,14 @@ export default function EditorCanvas({
             <span className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
               <ImagePlus size={16} /> Choose an image
             </span>
-            <p className="mt-4 text-xs text-muted-foreground">or drag and drop it anywhere in this workspace</p>
+            <button
+              type="button"
+              onClick={(event) => { event.stopPropagation(); loadSample(); }}
+              className="mt-2 text-xs font-medium text-accent-cyan underline-offset-2 hover:underline"
+            >
+              Try a sample image
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">or drag and drop it anywhere in this workspace</p>
           </motion.div>
         ) : (
           <motion.div
