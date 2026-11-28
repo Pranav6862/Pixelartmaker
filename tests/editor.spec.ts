@@ -27,8 +27,8 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
   const gameBoy = page.getByRole("button", { name: "Game Boy" });
   await gameBoy.click();
   await expect(gameBoy).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("switch", { name: "Toggle Floyd–Steinberg dithering" }).click();
-  await expect(page.getByRole("switch", { name: "Toggle Floyd–Steinberg dithering" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "Pattern" }).click();
+  await expect(page.getByRole("radio", { name: "Pattern" })).toHaveAttribute("aria-checked", "true");
 
   await page.getByRole("button", { name: "Compare" }).click();
   await expect(page.getByRole("img", { name: "Original uploaded image" })).toBeVisible();

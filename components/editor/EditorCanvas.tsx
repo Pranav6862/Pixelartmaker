@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { ImagePlus, LoaderCircle, Minus, Plus, Upload } from "lucide-react";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 
 // Lazy-load three.js only when the 3D view is opened; keeps the editor bundle light.
 const ThreePixelPreview = dynamic(() => import("@/components/editor/ThreePixelPreview"), {
@@ -221,13 +222,21 @@ export default function EditorCanvas({
                       {rendered && <span>{rendered.width} × {rendered.height}</span>}
                     </figcaption>
                     <div className="checkerboard flex min-h-40 items-center justify-center overflow-auto rounded-lg p-3">
-                      <canvas ref={attachVisibleCanvas} width={rendered?.width ?? 1} height={rendered?.height ?? 1} className="block max-h-[48vh] max-w-full object-contain transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} aria-label="Pixel art result" />
+                      <canvas ref={attachVisibleCanvas} width={rendered?.width ?? 1} height={rendered?.height ?? 1} className="pixelated-canvas block max-h-[48vh] max-w-full object-contain transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} aria-label="Pixel art result" />
                     </div>
                   </figure>
                 </div>
               ) : view3d && rendered ? (
                 <div className="w-full max-w-5xl">
-                  <ThreePixelPreview rendered={rendered} pixelSize={settings.pixelSize} />
+                  <SceneErrorBoundary
+                    fallback={
+                      <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 px-6 text-center text-sm text-muted-foreground">
+                        3D view is unavailable on this device — the 2D preview above still works.
+                      </div>
+                    }
+                  >
+                    <ThreePixelPreview rendered={rendered} pixelSize={settings.pixelSize} />
+                  </SceneErrorBoundary>
                 </div>
               ) : (
                 <div className="relative max-h-full max-w-full overflow-auto rounded-xl border border-white/10 bg-charcoal-800 shadow-soft">
@@ -236,7 +245,7 @@ export default function EditorCanvas({
                       ref={attachVisibleCanvas}
                       width={rendered?.width ?? 1}
                       height={rendered?.height ?? 1}
-                      className="block max-h-[68vh] max-w-[min(76vw,1100px)] object-contain transition-transform"
+                      className="pixelated-canvas block max-h-[68vh] max-w-[min(76vw,1100px)] object-contain transition-transform"
                       style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
                       aria-label="Pixel art preview"
                     />

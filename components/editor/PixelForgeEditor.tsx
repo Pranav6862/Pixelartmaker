@@ -201,13 +201,18 @@ export default function PixelForgeEditor() {
           setNotice("This project image exceeds the 40-megapixel safety limit.");
           return;
         }
+        const rawDither = parsed.settings?.dithering as unknown;
         const validSettings: PixelSettings = {
           pixelSize: Math.max(2, Math.min(48, Number(parsed.settings?.pixelSize) || DEFAULT_SETTINGS.pixelSize)),
           colorCount: Math.max(2, Math.min(32, Number(parsed.settings?.colorCount) || DEFAULT_SETTINGS.colorCount)),
           palette: ["Original", "Game Boy", "SNES-inspired", "Cyberpunk", "Warm", "Pastel"].includes(String(parsed.settings?.palette))
             ? parsed.settings?.palette as PixelSettings["palette"]
             : DEFAULT_SETTINGS.palette,
-          dithering: Boolean(parsed.settings?.dithering),
+          dithering: rawDither === "off" || rawDither === "floyd-steinberg" || rawDither === "bayer"
+            ? rawDither
+            : rawDither === true ? "floyd-steinberg"
+            : rawDither === false ? "off"
+            : DEFAULT_SETTINGS.dithering,
         };
         setRendered(null);
         setComparison(false);

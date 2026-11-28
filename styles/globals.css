@@ -59,6 +59,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: -3px 0 0 currentColor, 3px 0 0 currentColor, 0 -3px 0 currentColor, 0 3px 0 currentColor;
   }
   .glass-panel { @apply bg-charcoal-800/90 backdrop-blur-md border border-white/10; }
+  /* Keeps quantized pixel art crisp when the canvas is scaled by CSS or zoom. */
+  .pixelated-canvas {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+
   .checkerboard {
     background-color: var(--pf-check-a);
     background-image: linear-gradient(45deg, var(--pf-check-b) 25%, transparent 25%), linear-gradient(-45deg, var(--pf-check-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--pf-check-b) 75%), linear-gradient(-45deg, transparent 75%, var(--pf-check-b) 75%);
