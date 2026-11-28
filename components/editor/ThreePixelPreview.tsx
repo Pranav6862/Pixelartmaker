@@ -209,14 +209,14 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
         <button
           type="button"
           onClick={() => requestCaptureRef.current?.()}
-          className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
+          className="glass-btn rounded-lg px-3 py-1 text-xs font-medium text-accent-ivory hover:text-accent-cyan"
         >
           Save 3D PNG
         </button>
         <button
           type="button"
           onClick={() => requestGlbRef.current?.()}
-          className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
+          className="glass-btn rounded-lg px-3 py-1 text-xs font-medium text-accent-ivory hover:text-accent-cyan"
         >
           Download 3D (.glb)
         </button>

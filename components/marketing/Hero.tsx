@@ -117,13 +117,13 @@ export default function Hero() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/dashboard"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-6 text-sm font-semibold text-charcoal-900 shadow-[0_0_32px_rgba(46,230,214,0.25)] transition hover:brightness-110"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-6 text-sm font-semibold text-charcoal-900 shadow-[0_0_32px_rgba(46,230,214,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:brightness-110"
             >
               <Sparkles size={16} /> Start Forging <ArrowRight size={16} />
             </Link>
             <Link
               href="#examples"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/12 bg-charcoal-800/70 px-6 text-sm font-semibold text-accent-ivory transition hover:border-white/25"
+              className="glass-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-accent-ivory"
             >
               <Star size={15} /> View Examples
             </Link>
