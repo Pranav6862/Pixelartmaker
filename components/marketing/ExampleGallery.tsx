@@ -12,19 +12,19 @@ interface Example {
 
 const EXAMPLES: Example[] = [
   {
-    src: "/examples/sample.png",
+    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/sample.png`,
     alt: "Sample artwork converted with a flat poster palette",
     caption: "Poster look",
     settings: { pixelSize: 6, colorCount: 12, palette: "Original", dithering: "off" },
   },
   {
-    src: "/examples/portrait.jpg",
+    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.jpg`,
     alt: "Pet portrait converted with the Game Boy palette and Bayer dithering",
     caption: "Retro avatar",
     settings: { pixelSize: 10, colorCount: 4, palette: "Game Boy", dithering: "bayer" },
   },
   {
-    src: "/examples/landscape.jpg",
+    src: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/landscape.jpg`,
     alt: "Landscape photo converted with the Cyberpunk palette and Floyd–Steinberg dithering",
     caption: "Neon scene",
     settings: { pixelSize: 12, colorCount: 7, palette: "Cyberpunk", dithering: "floyd-steinberg" },

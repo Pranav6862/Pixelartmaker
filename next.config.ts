@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   ],
   // Keep the developer overlay out of the creative preview UI.
   devIndicators: false,
+  // Static export for GitHub Pages: set NEXT_OUTPUT=export and
+  // NEXT_PUBLIC_BASE_PATH=/Pixelartmaker when building for deployment.
+  ...(process.env.NEXT_OUTPUT === "export" ? { output: "export" as const } : {}),
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
 };
 
 export default nextConfig;
