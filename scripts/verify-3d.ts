@@ -6,7 +6,7 @@
  * Each check encodes a bug that actually happened or a contract the 3D relies
  * on. If one fails, fix the code — do NOT delete the check.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = "") {
@@ -27,7 +27,6 @@ function code(path: string): string {
   return read(path).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 }
 
-const treeHero = code("components/marketing/PixelTreeHero.tsx");
 const threePreview = code("components/editor/ThreePixelPreview.tsx");
 const scrollAnimations = code("components/shared/ScrollAnimations.tsx");
 const editorCanvas = code("components/editor/EditorCanvas.tsx");
@@ -40,7 +39,7 @@ check("three is a dependency", Boolean(pkg.dependencies?.three));
 check("animejs is a dependency", Boolean(pkg.dependencies?.animejs));
 
 console.log("three.js scene contracts");
-for (const [name, source] of [["PixelTreeHero", treeHero], ["ThreePixelPreview", threePreview]] as const) {
+for (const [name, source] of [["ThreePixelPreview", threePreview]] as const) {
   // Regression: vertexColors:true on geometry without a color attribute renders
   // every InstancedMesh cube black (three r1xx shader chunks multiply by the
   // missing attribute). Per-instance setColorAt works without it.
@@ -57,7 +56,6 @@ console.log("anime.js v4 contracts");
 // and the v3 default-export API was removed.
 check("ScrollAnimations imports from the animejs root", /from "animejs"/.test(scrollAnimations) && !/animejs\/lib/.test(scrollAnimations));
 check("ScrollAnimations never hides content without JS (fallback reveal)", scrollAnimations.includes("try") && scrollAnimations.includes("catch"));
-check("PixelTreeHero animates with anime.js v4 `animate()`", /import \{ animate \} from "animejs"/.test(treeHero));
 
 console.log("display contracts");
 // Regression: without image-rendering:pixelated the CSS-scaled canvas blurs
@@ -67,13 +65,13 @@ check("globals.css sets image-rendering: pixelated", /image-rendering:\s*pixelat
 check("EditorCanvas applies pixelated-canvas to previews", (editorCanvas.match(/pixelated-canvas/g) ?? []).length >= 2);
 
 console.log("safety contracts");
-check("Hero wraps the 3D tree in SceneErrorBoundary", hero.includes("SceneErrorBoundary"));
+check("Hero centerpiece is static PNGs (no WebGL on the landing)", hero.includes("/tree/") && !/three|WebGL|PixelTreeHero/.test(hero));
 check("EditorCanvas wraps the 3D preview in SceneErrorBoundary", editorCanvas.includes("SceneErrorBoundary"));
-check("3D components lazy-loaded (dynamic import, never in the main bundle)", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview") && hero.includes('import("./PixelTreeHero")'));
-check("PixelTreeSvg fallback exists", read("components/marketing/PixelTreeSvg.tsx").includes("TREE_MAP"));
-check("PixelTreeHero pauses while off-screen", treeHero.includes("IntersectionObserver") && treeHero.includes("document.hidden"));
+check("ThreePixelPreview lazy-loaded (dynamic import, never in the main bundle)", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview"));
+check("hero tree PNG variants exist", ["gameboy", "snes", "cyberpunk", "ghibli"].every((name) => existsSync(new URL(`../public/tree/${name}.png`, import.meta.url))));
 check("ThreePixelPreview pauses while off-screen", threePreview.includes("IntersectionObserver") && threePreview.includes("document.hidden"));
 check("ThreePixelPreview can save a 3D snapshot", threePreview.includes("toBlob"));
+check("ThreePixelPreview can export a 3D model (GLB)", threePreview.includes("GLTFExporter"));
 
 if (failures > 0) {
   console.error(`\n${failures} 3D guard check(s) failed`);

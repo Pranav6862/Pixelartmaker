@@ -118,14 +118,14 @@ export default function HomePage() {
               <p className="mt-4 leading-7 text-muted-foreground">No account, complicated setup or upload queue. Open the editor, refine the image, and save the format that fits your project.</p>
               <Link href="/dashboard" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Try the editor <ArrowRight size={16} /></Link>
             </div>
-            <ol className="scroll-reveal space-y-3">
+            <ol className="scroll-reveal scroll-clip space-y-3">
               {[
                 ["01", "Choose an image", "Drop in a photo or illustration from your device. PixelForge processes it locally in your browser."],
                 ["02", "Tune the pixel look", "Adjust pixel size, palette limit and palette preset. Use dithering when a gradient needs a little more texture."],
                 ["03", "Compare and export", "Check the original against the result, then download a PNG, palette sheet, SVG or code snippet."],
               ].map(([number, title, text]) => (
-                <li key={number} className="flex gap-4 rounded-2xl border border-white/5 bg-charcoal-800 p-5 sm:p-6">
-                  <span className="font-mono text-sm text-accent-cyan">{number}</span>
+                <li key={number} className="flex gap-4 rounded-2xl border border-white/8 bg-charcoal-800/70 p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-white/15 sm:p-6">
+                  <span className="h-fit rounded-lg border border-accent-cyan/25 bg-accent-cyan/10 px-2.5 py-1 font-mono text-xs text-accent-cyan">{number}</span>
                   <div><h3 className="font-semibold text-accent-ivory">{title}</h3><p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p></div>
                 </li>
               ))}
@@ -134,36 +134,6 @@ export default function HomePage() {
         </section>
 
         <AdSlot placement="landing" />
-
-        <section className="border-y border-white/5 bg-charcoal-800/45 px-4 py-20 sm:px-6 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className="scroll-reveal">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan">A practical starting point</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory">How to turn a photo into pixel art that still reads.</h2>
-              <p className="mt-5 leading-7 text-muted-foreground">Good pixel art is more than a small image enlarged. The pixel grid decides which details survive, and the palette decides where the eye goes. Begin with a clear subject and a simple composition; then reduce the detail until the important silhouette is easy to recognize.</p>
-              <p className="mt-4 leading-7 text-muted-foreground">In PixelForge, a smaller pixel-size value keeps more detail, while a larger value creates broader blocks. A lower palette limit can make colors feel intentional, but too few colors may flatten a face or a shaded object. Dithering can help bridge tonal steps, especially in skies and soft shadows, although it may look noisy on clean, graphic artwork.</p>
-              <p className="mt-4 leading-7 text-muted-foreground">There is no single correct setting for every source. Compare the result with the original, check it at the size where you plan to use it, and export a few variations before settling on a final version.</p>
-              <Link href="/guides/photo-to-pixel-art" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent-cyan hover:underline">Read the full photo-to-pixel-art guide <ArrowRight size={15} /></Link>
-              <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
-                <Link href="/guides/pixel-art-color-palettes" className="hover:text-accent-cyan hover:underline">Color palettes</Link>
-                <Link href="/guides/floyd-steinberg-dithering" className="hover:text-accent-cyan hover:underline">Dithering</Link>
-                <Link href="/guides/pixel-art-export-sizes" className="hover:text-accent-cyan hover:underline">Export sizes</Link>
-                <Link href="/guides" className="hover:text-accent-cyan hover:underline">All guides</Link>
-              </div>
-            </div>
-            <div className="scroll-reveal rounded-2xl border border-white/5 bg-charcoal-800 p-6 sm:p-8">
-              <h3 className="text-lg font-semibold text-accent-ivory">Quick settings guide</h3>
-              <ul className="mt-5 space-y-4">
-                {[
-                  ["Start around 6–12 px", "A moderate grid often keeps the subject recognizable. Increase it for a chunkier sprite."],
-                  ["Use fewer colors with care", "Try 8–16 colors first, then compare a smaller palette for a stronger retro feel."],
-                  ["Toggle dithering, don’t assume", "It can help gradients, but clean shapes and small icons may look better without it."],
-                  ["Check transparent edges", "Transparent PNG preserves existing alpha; it does not remove a solid background."],
-                ].map(([title, text]) => <li key={title} className="flex gap-3"><Check size={17} className="mt-0.5 shrink-0 text-accent-emerald" /><div><h4 className="text-sm font-medium text-accent-ivory">{title}</h4><p className="mt-1 text-sm leading-6 text-muted-foreground">{text}</p></div></li>)}
-              </ul>
-            </div>
-          </div>
-        </section>
 
         <section className="px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-4xl">

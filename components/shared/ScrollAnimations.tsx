@@ -20,7 +20,7 @@ export default function ScrollAnimations({ children }: ScrollAnimationsProps) {
     const container = containerRef.current;
     if (!container) return;
 
-    const elements = Array.from(container.querySelectorAll<HTMLElement>(".scroll-reveal"));
+    const elements = Array.from(container.querySelectorAll<HTMLElement>(".scroll-reveal, .scroll-clip"));
     if (elements.length === 0) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -28,9 +28,11 @@ export default function ScrollAnimations({ children }: ScrollAnimationsProps) {
     for (const element of elements) {
       element.style.opacity = "0";
       element.style.transform = "translateY(16px)";
+      if (element.classList.contains("scroll-clip")) element.style.clipPath = "inset(0 0 100% 0)";
     }
 
     const reveal = (element: HTMLElement) => {
+      if (element.classList.contains("scroll-clip")) element.style.clipPath = "inset(0 0 0% 0)";
       try {
         animate(element, {
           opacity: [0, 1],
@@ -62,6 +64,7 @@ export default function ScrollAnimations({ children }: ScrollAnimationsProps) {
       for (const element of elements) {
         element.style.opacity = "";
         element.style.transform = "";
+        element.style.clipPath = "";
       }
     };
   }, []);

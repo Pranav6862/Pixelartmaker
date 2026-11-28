@@ -30,7 +30,7 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
   };
 
   return (
-    <section className="flex h-full flex-col bg-charcoal-800">
+    <section className="flex h-full flex-col rounded-2xl border border-white/10 bg-charcoal-800 shadow-soft">
       <div className="border-b border-white/5 p-5">
         <div className="mb-1 flex items-center gap-2 text-accent-cyan">
           <Settings2 size={17} />

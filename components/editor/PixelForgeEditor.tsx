@@ -7,10 +7,8 @@ import {
   ChevronDown,
   Download,
   FilePlus2,
-  FolderOpen,
   GitCompareArrows,
   Redo2,
-  Save,
   Share2,
   SlidersHorizontal,
   Undo2,
@@ -39,18 +37,6 @@ const initialProject: EditorProject = {
   settings: DEFAULT_SETTINGS,
 };
 
-function downloadJson(data: unknown, fileName: string) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = fileName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-}
-
 export default function PixelForgeEditor() {
   const [project, setProject] = useState<EditorProject>(initialProject);
   const projectRef = useRef(project);
@@ -59,7 +45,6 @@ export default function PixelForgeEditor() {
   const lastEditAt = useRef(0);
   const settingsCommitTimer = useRef<number | null>(null);
   const lastSettingsCommitAt = useRef(0);
-  const projectInputRef = useRef<HTMLInputElement>(null);
   const [rendered, setRendered] = useState<PixelRender | null>(null);
   const [comparison, setComparison] = useState(false);
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
@@ -163,75 +148,6 @@ export default function PixelForgeEditor() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [redo, undo]);
 
-  const handleSaveProject = () => {
-    if (!project.imageData) {
-      setNotice("Choose an image before saving a project.");
-      return;
-    }
-    const payload = {
-      format: "pixelforge-project",
-      version: 1,
-      fileName: project.fileName,
-      settings: project.settings,
-      imageData: project.imageData,
-    };
-    const base = project.fileName.replace(/\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-") || "pixel-art";
-    downloadJson(payload, `${base}.pixelforge.json`);
-    setNotice("Project saved as a local .pixelforge.json file.");
-  };
-
-  const handleOpenProject = (file?: File) => {
-    if (!file) return;
-    if (file.size > 30 * 1024 * 1024) {
-      setNotice("That project file is larger than 30 MB.");
-      return;
-    }
-    void file.text().then((text) => {
-      const parsed = JSON.parse(text) as {
-        format?: string;
-        fileName?: string;
-        settings?: Partial<PixelSettings>;
-        imageData?: string;
-      };
-      if (parsed.format !== "pixelforge-project" || typeof parsed.imageData !== "string" || !parsed.imageData.startsWith("data:image/")) {
-        throw new Error("This file is not a valid PixelForge project.");
-      }
-      const img = new window.Image();
-      img.onerror = () => setNotice("The project image could not be decoded.");
-      img.onload = () => {
-        if (img.naturalWidth * img.naturalHeight > 40_000_000) {
-          setNotice("This project image exceeds the 40-megapixel safety limit.");
-          return;
-        }
-        const rawDither = parsed.settings?.dithering as unknown;
-        const validSettings: PixelSettings = {
-          pixelSize: Math.max(2, Math.min(48, Number(parsed.settings?.pixelSize) || DEFAULT_SETTINGS.pixelSize)),
-          colorCount: Math.max(2, Math.min(32, Number(parsed.settings?.colorCount) || DEFAULT_SETTINGS.colorCount)),
-          palette: ["Original", "Game Boy", "SNES-inspired", "Cyberpunk", "Warm", "Pastel"].includes(String(parsed.settings?.palette))
-            ? parsed.settings?.palette as PixelSettings["palette"]
-            : DEFAULT_SETTINGS.palette,
-          dithering: rawDither === "off" || rawDither === "floyd-steinberg" || rawDither === "bayer"
-            ? rawDither
-            : rawDither === true ? "floyd-steinberg"
-            : rawDither === false ? "off"
-            : DEFAULT_SETTINGS.dithering,
-        };
-        setRendered(null);
-        setComparison(false);
-        commit({
-          image: img,
-          imageData: parsed.imageData as string,
-          fileName: parsed.fileName || "restored-project-image",
-          settings: validSettings,
-        }, true);
-        setNotice("PixelForge project opened.");
-      };
-      img.src = parsed.imageData;
-    }).catch((caught: unknown) => {
-      setNotice(caught instanceof Error ? caught.message : "Could not open this project file.");
-    });
-  };
-
   const shareEditor = async () => {
     const url = `${window.location.origin}/dashboard`;
     try {
@@ -283,19 +199,6 @@ export default function PixelForgeEditor() {
             <button type="button" onClick={shareEditor} aria-label="Share editor" title="Share editor" className="toolbar-action inline-flex h-9 w-9 justify-center px-0 sm:h-auto sm:w-auto sm:justify-start sm:px-3">
               {shared ? <Check size={15} className="text-accent-emerald" /> : <Share2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Share"}</span>
             </button>
-            <button type="button" onClick={() => projectInputRef.current?.click()} aria-label="Open a saved PixelForge project" title="Open project" className="toolbar-action inline-flex h-9 w-9 justify-center px-0 md:h-auto md:w-auto md:justify-start md:px-3">
-              <FolderOpen size={15} /><span className="hidden md:inline">Open project</span>
-            </button>
-            <button type="button" onClick={handleSaveProject} disabled={!project.image} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 sm:px-3.5">
-              <Save size={15} /><span className="hidden sm:inline">Save project</span><span className="sm:hidden">Save</span>
-            </button>
-            <input
-              ref={projectInputRef}
-              type="file"
-              accept=".pixelforge.json,application/json"
-              className="sr-only"
-              onChange={(event) => { handleOpenProject(event.target.files?.[0]); event.target.value = ""; }}
-            />
           </div>
         </div>
 
@@ -312,15 +215,15 @@ export default function PixelForgeEditor() {
           </div>
 
           {mobilePanel && (
-            <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 lg:hidden">
+            <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-3 lg:hidden">
               {mobilePanel === "settings"
                 ? <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
                 : <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />}
             </div>
           )}
 
-          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-120px)] lg:grid-cols-[260px_minmax(0,1fr)_290px]">
-            <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 lg:block">
+          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-120px)] lg:grid-cols-[280px_minmax(0,1fr)_310px]">
+            <aside className="hidden min-h-0 overflow-y-auto p-3 lg:block">
               <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
             </aside>
 
@@ -333,15 +236,21 @@ export default function PixelForgeEditor() {
               onProcessed={handleProcessed}
             />
 
-            <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 lg:block">
+            <aside className="hidden min-h-0 overflow-y-auto p-3 lg:block">
               <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
             </aside>
           </div>
 
           <div className="flex items-center justify-between gap-4 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
             <span>Runs locally in your browser · images are not uploaded</span>
-            <div className="hidden items-center gap-4 sm:flex"><span>Undo: Ctrl/⌘ Z</span><span>Redo: Ctrl/⌘ Shift Z</span><span>Export: choose a format</span></div>
-            <button type="button" onClick={openImagePicker} className="inline-flex items-center gap-1.5 font-medium text-accent-cyan hover:underline"><Upload size={13} /> Replace image</button>
+            <div className="hidden items-center gap-2 sm:flex">
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">Undo: Ctrl/⌘ Z</span>
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">Redo: Ctrl/⌘ Shift Z</span>
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">Export: choose a format</span>
+            </div>
+            <button type="button" onClick={openImagePicker} className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-ivory">
+              <Upload size={13} /> Replace image
+            </button>
           </div>
         </div>
 

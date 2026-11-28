@@ -1,52 +1,43 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useState } from "react";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
-import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
-import PixelTreeSvg from "./PixelTreeSvg";
 
-// three.js only loads for the hero centerpiece; everything else renders instantly.
-function TreeLoadingPanel() {
-  return (
-    <div className="aspect-[4/5] w-full animate-pulse rounded-[1.75rem] border border-white/10 bg-charcoal-800/60 sm:aspect-[5/5]" />
-  );
-}
+const TREE_IMAGES = [
+  { id: "GAME BOY", file: "gameboy" },
+  { id: "SNES", file: "snes" },
+  { id: "CYBERPUNK", file: "cyberpunk" },
+  { id: "GHIBLI", file: "ghibli" },
+] as const;
 
-// Mount the 3D centerpiece only once the browser is idle after first paint, so
-// its bundle download and WebGL setup never compete with hydration and the
-// initial render. The panel renders identically on server and client (keeping
-// hydration exact) and holds the space until the scene arrives.
-function IdleTree() {
-  const [Tree, setTree] = useState<ComponentType | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    const start = () => {
-      void import("./PixelTreeHero").then((mod) => {
-        if (!cancelled) setTree(() => mod.default);
-      });
-    };
-    if (typeof window.requestIdleCallback === "function") {
-      const idleId = window.requestIdleCallback(start, { timeout: 1500 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(idleId);
-      };
-    }
-    const timerId = window.setTimeout(start, 250);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timerId);
-    };
-  }, []);
-  return Tree ? <Tree /> : <TreeLoadingPanel />;
-}
-
-function TreeFallbackPanel() {
+// The hero centerpiece: the shared pixel-tree art as tiny palette-swap PNGs.
+// Static images keep the landing page free of WebGL and download in
+// milliseconds; the interactive 3D preview lives in the editor.
+function HeroTree() {
+  const [active, setActive] = useState(3); // GHIBLI, matching the design reference
+  const palette = TREE_IMAGES[active];
   return (
     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft sm:aspect-[5/5]">
-      <div className="flex h-full w-full items-center justify-center p-8">
-        <PixelTreeSvg paletteIndex={3} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        key={palette.file}
+        src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/tree/${palette.file}.png`}
+        alt={`Pixel-art tree in the ${palette.id} palette`}
+        className="pf-swap absolute inset-0 h-full w-full object-contain p-8 sm:p-10"
+      />
+      <div className="absolute inset-x-0 bottom-4 flex flex-wrap items-center justify-center gap-1.5 px-4">
+        {TREE_IMAGES.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setActive(index)}
+            aria-pressed={index === active}
+            className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold tracking-wide transition ${index === active ? "border-accent-cyan/50 bg-accent-cyan/15 text-accent-cyan" : "border-white/10 bg-charcoal-900/70 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}
+          >
+            {item.id}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -139,9 +130,7 @@ export default function Hero() {
 
         <div className="pf-enter-lg relative mx-auto w-full max-w-[480px]">
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/[0.06] blur-3xl" />
-          <SceneErrorBoundary fallback={<TreeFallbackPanel />}>
-            <IdleTree />
-          </SceneErrorBoundary>
+          <HeroTree />
         </div>
       </div>
     </section>
