@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import { AmbientLight, BoxGeometry, CanvasTexture, Color, DirectionalLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { animate } from "animejs";
 import { TREE_MAP, TREE_PALETTES, cellHex } from "@/lib/pixel-tree";
 import PixelTreeSvg from "./PixelTreeSvg";
@@ -17,16 +17,16 @@ import PixelTreeSvg from "./PixelTreeSvg";
  *  - prefers-reduced-motion disables the idle sway and entrance animation
  */
 
-function cellColors(specIndex: number): Record<number, THREE.Color> {
+function cellColors(specIndex: number): Record<number, Color> {
   const spec = TREE_PALETTES[specIndex];
   return {
-    1: new THREE.Color(cellHex(spec, 1)),
-    2: new THREE.Color(cellHex(spec, 2)),
-    3: new THREE.Color(cellHex(spec, 3)),
-    4: new THREE.Color(cellHex(spec, 4)),
-    5: new THREE.Color(cellHex(spec, 5)),
-    6: new THREE.Color(cellHex(spec, 6)),
-    7: new THREE.Color(cellHex(spec, 7)),
+    1: new Color(cellHex(spec, 1)),
+    2: new Color(cellHex(spec, 2)),
+    3: new Color(cellHex(spec, 3)),
+    4: new Color(cellHex(spec, 4)),
+    5: new Color(cellHex(spec, 5)),
+    6: new Color(cellHex(spec, 6)),
+    7: new Color(cellHex(spec, 7)),
   };
 }
 
@@ -51,32 +51,32 @@ export default function PixelTreeHero() {
     if (!container || !canvas || webglFailed) return;
 
     let cancelled = false;
-    let renderer: THREE.WebGLRenderer | null = null;
-    let geometry: THREE.BoxGeometry | null = null;
-    let material: THREE.MeshStandardMaterial | null = null;
-    let mesh: THREE.InstancedMesh | null = null;
-    let floor: THREE.Mesh | null = null;
-    let floorGeometry: THREE.PlaneGeometry | null = null;
-    let floorMaterial: THREE.MeshBasicMaterial | null = null;
-    let floorTexture: THREE.CanvasTexture | null = null;
+    let renderer: WebGLRenderer | null = null;
+    let geometry: BoxGeometry | null = null;
+    let material: MeshStandardMaterial | null = null;
+    let mesh: InstancedMesh | null = null;
+    let floor: Mesh | null = null;
+    let floorGeometry: PlaneGeometry | null = null;
+    let floorMaterial: MeshBasicMaterial | null = null;
+    let floorTexture: CanvasTexture | null = null;
     let frameId = 0;
 
     try {
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      const scene = new Scene();
+      const camera = new PerspectiveCamera(40, 1, 0.1, 100);
       camera.position.set(0, 1.2, 21);
       camera.lookAt(0, -0.4, 0);
 
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-      const key = new THREE.DirectionalLight(0xffffff, 1.5);
+      scene.add(new AmbientLight(0xffffff, 1.15));
+      const key = new DirectionalLight(0xffffff, 1.5);
       key.position.set(6, 9, 8);
       scene.add(key);
-      const rim = new THREE.DirectionalLight(0x7cf0ff, 0.55);
+      const rim = new DirectionalLight(0x7cf0ff, 0.55);
       rim.position.set(-7, 3, -5);
       scene.add(rim);
 
@@ -91,10 +91,10 @@ export default function PixelTreeHero() {
         glow.addColorStop(1, "rgba(124, 232, 160, 0)");
         floorCtx.fillStyle = glow;
         floorCtx.fillRect(0, 0, 128, 128);
-        floorTexture = new THREE.CanvasTexture(floorCanvas);
-        floorGeometry = new THREE.PlaneGeometry(30, 14);
-        floorMaterial = new THREE.MeshBasicMaterial({ map: floorTexture, transparent: true, depthWrite: false });
-        floor = new THREE.Mesh(floorGeometry, floorMaterial);
+        floorTexture = new CanvasTexture(floorCanvas);
+        floorGeometry = new PlaneGeometry(30, 14);
+        floorMaterial = new MeshBasicMaterial({ map: floorTexture, transparent: true, depthWrite: false });
+        floor = new Mesh(floorGeometry, floorMaterial);
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -(TREE_MAP.length / 2) + 0.4;
         scene.add(floor);
@@ -112,13 +112,13 @@ export default function PixelTreeHero() {
       }
       cells.sort((a, b) => b.y - a.y || a.x - b.x);
 
-      geometry = new THREE.BoxGeometry(0.96, 0.96, 1.35);
-      material = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.06 });
-      mesh = new THREE.InstancedMesh(geometry, material, cells.length);
-      const matrix = new THREE.Matrix4();
-      const position = new THREE.Vector3();
-      const quaternion = new THREE.Quaternion();
-      const scale = new THREE.Vector3(1, 1, 1);
+      geometry = new BoxGeometry(0.96, 0.96, 1.35);
+      material = new MeshStandardMaterial({ roughness: 0.5, metalness: 0.06 });
+      mesh = new InstancedMesh(geometry, material, cells.length);
+      const matrix = new Matrix4();
+      const position = new Vector3();
+      const quaternion = new Quaternion();
+      const scale = new Vector3(1, 1, 1);
 
       const offsets: { px: number; py: number; colorIndex: number }[] = [];
       cells.forEach((cell, index) => {
@@ -139,11 +139,11 @@ export default function PixelTreeHero() {
       const entrance = { v: reducedMotion ? 1 : 0 };
 
       const writeColors = () => {
-        const blended: Record<number, THREE.Color> = {};
+        const blended: Record<number, Color> = {};
         for (const key of [1, 2, 3, 4, 5, 6, 7] as const) {
           blended[key] = fromColors[key].clone().lerp(toColors[key], mix.v);
         }
-        const scratch = new THREE.Color();
+        const scratch = new Color();
         offsets.forEach((offset, index) => {
           mesh!.setColorAt(index, scratch.copy(blended[offset.colorIndex]));
         });
@@ -153,7 +153,7 @@ export default function PixelTreeHero() {
 
       recolorRef.current = () => {
         // Snapshot what is on screen right now, then tween to the pressed palette.
-        const blendedNow: Record<number, THREE.Color> = {};
+        const blendedNow: Record<number, Color> = {};
         for (const key of [1, 2, 3, 4, 5, 6, 7] as const) {
           blendedNow[key] = fromColors[key].clone().lerp(toColors[key], mix.v);
         }

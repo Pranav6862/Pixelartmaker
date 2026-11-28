@@ -131,7 +131,7 @@ export default function EditorCanvas({
 
   const loadSample = useCallback(() => {
     setError(null);
-    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.jpg`)
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.webp`)
       .then((response) => {
         if (!response.ok) throw new Error("sample");
         return response.blob();

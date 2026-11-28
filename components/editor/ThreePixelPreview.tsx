@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import { AmbientLight, BoxGeometry, Color, DirectionalLight, InstancedMesh, Matrix4, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
@@ -18,6 +18,7 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
+  const requestGlbRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -35,22 +36,22 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     const stride = Math.max(1, Math.ceil(Math.sqrt(totalCells / MAX_INSTANCES)));
 
     // Scene setup.
-    const scene = new THREE.Scene();
+    const scene = new Scene();
     const fov = 45;
-    const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 10000);
-    let renderer: THREE.WebGLRenderer;
+    const camera = new PerspectiveCamera(fov, 1, 0.1, 10000);
+    let renderer: WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
     } catch {
       return; // WebGL unavailable; the 2D preview still works.
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    scene.add(new AmbientLight(0xffffff, 1.1));
+    const keyLight = new DirectionalLight(0xffffff, 1.4);
     keyLight.position.set(5, 10, 7.5);
     scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight(0x88bbff, 0.5);
+    const fillLight = new DirectionalLight(0x88bbff, 0.5);
     fillLight.position.set(-6, -4, 6);
     scene.add(fillLight);
 
@@ -58,13 +59,13 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     // (setColorAt) work without `vertexColors: true` — enabling it without a
     // geometry color attribute renders every cube black.
     const cubeEdge = pixelSize * stride * 0.85;
-    const boxGeometry = new THREE.BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
-    const material = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+    const boxGeometry = new BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
+    const material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
     const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
-    const instancedMesh = new THREE.InstancedMesh(boxGeometry, material, capacity);
+    const instancedMesh = new InstancedMesh(boxGeometry, material, capacity);
 
-    const color = new THREE.Color();
-    const matrix = new THREE.Matrix4();
+    const color = new Color();
+    const matrix = new Matrix4();
     let count = 0;
     for (let y = 0; y < gridHeight; y += stride) {
       for (let x = 0; x < gridWidth; x += stride) {
@@ -117,6 +118,35 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
     const capture = { wanted: false };
     requestCaptureRef.current = () => { capture.wanted = true; };
 
+    // "Download 3D (.glb)": exports the voxel model as a standard 3D file
+    // (opens in Blender, online viewers, game engines). Loaded on demand.
+    requestGlbRef.current = () => {
+      void (async () => {
+        try {
+          const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
+          const exporter = new GLTFExporter();
+          exporter.parse(
+            instancedMesh,
+            (result) => {
+              const blob = new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
+              const url = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = url;
+              anchor.download = "pixelforge-model.glb";
+              document.body.appendChild(anchor);
+              anchor.click();
+              anchor.remove();
+              window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+            },
+            () => undefined,
+            { binary: true },
+          );
+        } catch {
+          // Export is a convenience; the preview keeps working without it.
+        }
+      })();
+    };
+
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
       const width = Math.max(1, rect.width);
@@ -157,6 +187,7 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
       window.removeEventListener("resize", handleResize);
       visibility.disconnect();
       requestCaptureRef.current = null;
+      requestGlbRef.current = null;
       controls.dispose();
       boxGeometry.dispose();
       material.dispose();
@@ -181,6 +212,13 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
           className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
         >
           Save 3D PNG
+        </button>
+        <button
+          type="button"
+          onClick={() => requestGlbRef.current?.()}
+          className="rounded-lg border border-white/10 bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-ivory backdrop-blur transition hover:border-accent-cyan/50 hover:text-accent-cyan"
+        >
+          Download 3D (.glb)
         </button>
       </div>
     </div>

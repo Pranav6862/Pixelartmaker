@@ -1,19 +1,47 @@
 "use client";
 
+import { useEffect, useState, type ComponentType } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 import PixelTreeSvg from "./PixelTreeSvg";
 
 // three.js only loads for the hero centerpiece; everything else renders instantly.
-const PixelTreeHero = dynamic(() => import("./PixelTreeHero"), {
-  ssr: false,
-  loading: () => (
+function TreeLoadingPanel() {
+  return (
     <div className="aspect-[4/5] w-full animate-pulse rounded-[1.75rem] border border-white/10 bg-charcoal-800/60 sm:aspect-[5/5]" />
-  ),
-});
+  );
+}
+
+// Mount the 3D centerpiece only once the browser is idle after first paint, so
+// its bundle download and WebGL setup never compete with hydration and the
+// initial render. The panel renders identically on server and client (keeping
+// hydration exact) and holds the space until the scene arrives.
+function IdleTree() {
+  const [Tree, setTree] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const start = () => {
+      void import("./PixelTreeHero").then((mod) => {
+        if (!cancelled) setTree(() => mod.default);
+      });
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(start, { timeout: 1500 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+    const timerId = window.setTimeout(start, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, []);
+  return Tree ? <Tree /> : <TreeLoadingPanel />;
+}
 
 function TreeFallbackPanel() {
   return (
@@ -118,7 +146,7 @@ export default function Hero() {
         >
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/[0.06] blur-3xl" />
           <SceneErrorBoundary fallback={<TreeFallbackPanel />}>
-            <PixelTreeHero />
+            <IdleTree />
           </SceneErrorBoundary>
         </motion.div>
       </div>
