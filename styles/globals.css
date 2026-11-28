@@ -101,6 +101,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prose-pixel code { border-radius: 0.3rem; background: rgb(var(--pf-panel-rgb)); padding: 0.12rem 0.35rem; color: var(--pf-cyan); font-family: ui-monospace, monospace; font-size: 0.88em; }
 .prose-pixel .legal-note { margin-top: 2rem; border-left: 2px solid var(--pf-orange); padding: 0.15rem 0 0.15rem 1rem; font-size: 0.83rem; }
 
+/* Entrance fades (same timing as the entrance motion props). */
+@keyframes pf-fade-up {
+  from { opacity: 0; transform: translateY(var(--pf-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pf-enter { animation: pf-fade-up 0.5s ease-out both; }
+.pf-enter-lg { --pf-rise: 18px; animation: pf-fade-up 0.55s ease-out 0.1s both; }
+.pf-panel { --pf-rise: 8px; animation: pf-fade-up 0.2s ease-out both; }
+
 /* Glass buttons: frost + lit edge + depth. Hover animates only cheap
    properties (never the blur radius), and solid fallbacks keep text legible
    when transparency is reduced or backdrop-filter is unsupported. */

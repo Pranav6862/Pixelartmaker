@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
 import { ImagePlus, LoaderCircle, Minus, Plus, Upload } from "lucide-react";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
@@ -187,15 +186,9 @@ export default function EditorCanvas({
         </div>
       )}
 
-      <AnimatePresence mode="wait">
         {!image ? (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className={`m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
+          <div
+            className={`pf-panel m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
             onClick={() => document.getElementById("pixel-upload-input")?.click()}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
@@ -223,14 +216,9 @@ export default function EditorCanvas({
               Try a sample image
             </button>
             <p className="mt-2 text-xs text-muted-foreground">or drag and drop it anywhere in this workspace</p>
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            key="image"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex min-h-0 flex-1 flex-col"
-          >
+          <div className="pf-panel flex min-h-0 flex-1 flex-col">
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 sm:p-6">
               {comparison ? (
                 <div className="grid w-full max-w-5xl grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">
@@ -322,9 +310,8 @@ export default function EditorCanvas({
                 </>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {processing && image && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/45 backdrop-blur-[2px]" aria-live="polite">

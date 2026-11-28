@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
-import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
@@ -92,7 +91,7 @@ export default function Hero() {
       ))}
 
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="max-w-2xl">
+        <div className="pf-enter max-w-2xl">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-800/80 px-3.5 py-2 text-xs font-medium text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
             Premium pixel art engine
@@ -136,19 +135,14 @@ export default function Hero() {
             <span aria-hidden="true" className="text-white/15">/</span>
             <span>Free PNG, SVG &amp; code export</span>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="relative mx-auto w-full max-w-[480px]"
-        >
+        <div className="pf-enter-lg relative mx-auto w-full max-w-[480px]">
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/[0.06] blur-3xl" />
           <SceneErrorBoundary fallback={<TreeFallbackPanel />}>
             <IdleTree />
           </SceneErrorBoundary>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
