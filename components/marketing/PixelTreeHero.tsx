@@ -156,23 +156,40 @@ export default function PixelTreeHero() {
       handleResize();
 
       const startTime = performance.now();
+
+      // Performance: rewrite instance matrices/colors only while a transition
+      // runs, and pause the whole scene while it is scrolled off-screen.
+      let lastEntrance = -1;
+      let lastMix = -1;
+      let sceneVisible = true;
+      const visibility = new IntersectionObserver(([entry]) => {
+        sceneVisible = entry.isIntersecting;
+      }, { threshold: 0 });
+      visibility.observe(container);
+
       const tick = () => {
         frameId = window.requestAnimationFrame(tick);
-        if (cancelled || !mesh) return;
+        if (cancelled || !mesh || !sceneVisible) return;
 
-        // Entrance: cubes pop in bottom-up, one small overshoot each.
-        const reveal = entrance.v * (cells.length + 6);
-        offsets.forEach((offset, index) => {
-          const local = Math.max(0, Math.min(1, reveal - index));
-          const pop = local < 1 ? local * local * (3 - 2 * local) : 1; // smoothstep
-          position.set(offset.px, offset.py, 0);
-          scale.setScalar(Math.max(0.001, pop));
-          matrix.compose(position, quaternion, scale);
-          mesh!.setMatrixAt(index, matrix);
-        });
-        mesh.instanceMatrix.needsUpdate = true;
+        if (entrance.v !== lastEntrance) {
+          // Entrance: cubes pop in bottom-up, one small overshoot each.
+          const reveal = entrance.v * (cells.length + 6);
+          offsets.forEach((offset, index) => {
+            const local = Math.max(0, Math.min(1, reveal - index));
+            const pop = local < 1 ? local * local * (3 - 2 * local) : 1; // smoothstep
+            position.set(offset.px, offset.py, 0);
+            scale.setScalar(Math.max(0.001, pop));
+            matrix.compose(position, quaternion, scale);
+            mesh!.setMatrixAt(index, matrix);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+          lastEntrance = entrance.v;
+        }
 
-        writeColors();
+        if (mix.v !== lastMix) {
+          writeColors();
+          lastMix = mix.v;
+        }
 
         if (!reducedMotion) {
           const t = (performance.now() - startTime) / 1000;
@@ -188,6 +205,7 @@ export default function PixelTreeHero() {
         cancelled = true;
         window.cancelAnimationFrame(frameId);
         window.removeEventListener("resize", handleResize);
+        visibility.disconnect();
         recolorRef.current = null;
         geometry?.dispose();
         material?.dispose();

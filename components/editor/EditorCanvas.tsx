@@ -237,6 +237,9 @@ export default function EditorCanvas({
                   >
                     <ThreePixelPreview rendered={rendered} pixelSize={settings.pixelSize} />
                   </SceneErrorBoundary>
+                  <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted-foreground">
+                    Drag to rotate · transparent cells are skipped · very large grids are simplified · exports stay 2D
+                  </p>
                 </div>
               ) : (
                 <div className="relative max-h-full max-w-full overflow-auto rounded-xl border border-white/10 bg-charcoal-800 shadow-soft">

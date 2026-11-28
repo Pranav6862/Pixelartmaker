@@ -5,12 +5,14 @@ import {
   ArrowLeft,
   Check,
   ChevronDown,
+  Download,
   FilePlus2,
   FolderOpen,
   GitCompareArrows,
   Redo2,
   Save,
   Share2,
+  SlidersHorizontal,
   Undo2,
   Upload,
 } from "lucide-react";
@@ -299,11 +301,11 @@ export default function PixelForgeEditor() {
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
           <div className="grid grid-cols-4 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
-            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-white/5 bg-charcoal-900 text-[11px] font-medium text-accent-ivory">
-              Settings <ChevronDown size={12} className={mobilePanel === "settings" ? "rotate-180 transition" : "transition"} />
+            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition ${mobilePanel === "settings" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/5 bg-charcoal-900 text-accent-ivory"}`}>
+              <SlidersHorizontal size={14} /> Settings <ChevronDown size={12} className={mobilePanel === "settings" ? "rotate-180 transition" : "transition"} />
             </button>
-            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-white/5 bg-charcoal-900 text-[11px] font-medium text-accent-ivory">
-              Exports <ChevronDown size={12} className={mobilePanel === "exports" ? "rotate-180 transition" : "transition"} />
+            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition ${mobilePanel === "exports" ? "border-accent-emerald/50 bg-accent-emerald/10 text-accent-emerald" : "border-white/5 bg-charcoal-900 text-accent-ivory"}`}>
+              <Download size={14} /> Exports <ChevronDown size={12} className={mobilePanel === "exports" ? "rotate-180 transition" : "transition"} />
             </button>
             <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo · Ctrl/⌘ Z" className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-white/5 bg-charcoal-900 text-[11px] font-medium text-accent-ivory disabled:opacity-40"><Undo2 size={14} /> Undo</button>
             <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo · Ctrl/⌘ Shift Z" className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-white/5 bg-charcoal-900 text-[11px] font-medium text-accent-ivory disabled:opacity-40"><Redo2 size={14} /> Redo</button>

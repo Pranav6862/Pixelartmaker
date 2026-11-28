@@ -248,24 +248,31 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         {tab === "files" ? (
           <div className="space-y-2.5">
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="export-row group">
-              <span className="flex items-center gap-3"><FileImage size={17} className="text-accent-cyan" /><span><strong>PNG image</strong><small>Full-size pixel preview</small></span></span>
-              <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
+            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="group flex w-full items-center justify-between gap-3 rounded-xl bg-accent-cyan px-4 py-3.5 text-left transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+              <span className="flex items-center gap-3">
+                <FileImage size={18} className="text-charcoal-900" />
+                <span>
+                  <strong className="block text-sm font-semibold text-charcoal-900">PNG image</strong>
+                  <small className="block text-[11px] text-charcoal-900/70">Best quality — lossless, keeps every pixel crisp</small>
+                </span>
+              </span>
+              <Download size={16} className="text-charcoal-900/70 transition group-hover:translate-y-0.5" />
             </button>
             <button type="button" disabled={!ready} onClick={() => void handleDownloadPng("-transparent")} className="export-row group">
-              <span className="flex items-center gap-3"><FileImage size={17} className="text-accent-emerald" /><span><strong>Transparent PNG</strong><small>Preserves source alpha</small></span></span>
+              <span className="flex items-center gap-3"><FileImage size={17} className="text-accent-emerald" /><span><strong>Transparent PNG</strong><small>Same quality, keeps the background empty</small></span></span>
               <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
             </button>
+            <p className="pb-0.5 pt-2 text-[11px] font-medium text-muted-foreground">More formats</p>
             <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row group">
-              <span className="flex items-center gap-3"><Layers3 size={17} className="text-accent-orange" /><span><strong>Palette sheet</strong><small>2 × 2, four palette variants</small></span></span>
+              <span className="flex items-center gap-3"><Layers3 size={17} className="text-accent-orange" /><span><strong>Palette sheet</strong><small>Four palette variants — for game assets</small></span></span>
               <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
             </button>
             <button type="button" disabled={!ready} onClick={handleSvg} className="export-row group">
-              <span className="flex items-center gap-3"><Code2 size={17} className="text-accent-cyan" /><span><strong>SVG artwork</strong><small>Vector pixels when compact</small></span></span>
+              <span className="flex items-center gap-3"><Code2 size={17} className="text-accent-cyan" /><span><strong>SVG artwork</strong><small>Scales to any size (big images embed a PNG)</small></span></span>
               <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
             </button>
             <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row group">
-              <span className="flex items-center gap-3"><Share2 size={17} className="text-accent-emerald" /><span><strong>Share artwork</strong><small>Native share or PNG download</small></span></span>
+              <span className="flex items-center gap-3"><Share2 size={17} className="text-accent-emerald" /><span><strong>Share artwork</strong><small>Sends the PNG to another app</small></span></span>
               <Share2 size={15} className="opacity-60 transition group-hover:opacity-100" />
             </button>
             {!ready && <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-xs leading-relaxed text-muted-foreground">Upload an image to enable exports.</p>}
