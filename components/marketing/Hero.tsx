@@ -95,7 +95,7 @@ export default function Hero() {
             <Sparkles size={14} className="text-accent-cyan" /> Free pixel-art maker · no account needed
           </div>
           <h1 className="text-5xl font-semibold leading-[1.04] tracking-[-0.055em] text-accent-ivory sm:text-6xl lg:text-7xl">
-            Give your images a <span className="text-accent-cyan">pixel-perfect</span> second life.
+            Transform images into <span className="text-accent-cyan">stunning pixel art</span>.
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
             Turn a photo into a crisp, retro-inspired image. Tune pixel size, palettes and dithering, compare the result, then export PNG, SVG or ready-to-use code.

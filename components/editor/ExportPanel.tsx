@@ -129,7 +129,9 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
   const handleDownloadPng = async (suffix = "") => {
     if (!rendered) return;
     try {
-      downloadBlob(await canvasToBlob(rendered.preview), `${baseName}${suffix}.png`);
+      // Use Blob streaming directly from canvas to avoid base64 memory overhead
+      const blob = await canvasToBlob(rendered.preview);
+      downloadBlob(blob, `${baseName}${suffix}.png`);
       setNotice(suffix ? "Transparent PNG downloaded. Existing transparency is preserved." : "PNG downloaded.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "PNG export failed.");
@@ -156,6 +158,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
         const y = Math.floor(index / 2) * tileHeight;
         context.drawImage(frame.preview, x, y, tileWidth, tileHeight);
       });
+      // Stream directly to Blob
       downloadBlob(await canvasToBlob(sheet), `${baseName}-sprite-sheet.png`);
       setNotice("2 × 2 palette sprite sheet downloaded.");
     } catch (caught) {
@@ -167,6 +170,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     if (!rendered) return;
     try {
       const svg = pixelGridToSvg(rendered);
+      // Stream SVG directly as Blob
       downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${baseName}.svg`);
       setNotice("SVG downloaded. Highly detailed images are embedded as PNG to keep the SVG manageable.");
     } catch (caught) {
@@ -190,6 +194,8 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     if (!rendered) return;
     const extension = CODE_OPTIONS.find((option) => option.id === language)?.extension ?? "txt";
     const mime = language === "svg" ? "image/svg+xml" : "text/plain;charset=utf-8";
+    
+    // Stream code as Blob to avoid base64 memory overhead for large SVG/HTML
     downloadBlob(new Blob([code], { type: mime }), `${baseName}-pixel-art.${extension}`);
     setNotice("Code file downloaded.");
   };
@@ -198,6 +204,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     if (!rendered) return;
     try {
       const blob = await canvasToBlob(rendered.preview);
+      // Stream directly to File API
       const file = new File([blob], `${baseName}-pixel-art.png`, { type: "image/png" });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ title: "Pixel art made with PixelForge", files: [file] });

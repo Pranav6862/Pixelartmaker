@@ -17,9 +17,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy",
     "/terms",
   ];
+  const now = new Date();
   return pages.map((path, index) => ({
     url: `${configuredUrl}${path}`,
-    lastModified: new Date("2026-05-26T00:00:00.000Z"),
+    lastModified: now,
     changeFrequency: index === 0 ? "weekly" : "monthly",
     priority: index === 0 ? 1 : index < 3 ? 0.8 : 0.4,
   }));

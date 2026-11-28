@@ -10,3 +10,17 @@ playwright-report/
 playwright/.cache/
 
 *.tsbuildinfo
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+
+# Build and tool output
+coverage/
+dist/
+out/
+.vercel/
+.turbo/
+.cache/

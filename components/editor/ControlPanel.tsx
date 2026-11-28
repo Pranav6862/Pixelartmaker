@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { RotateCcw, Settings2, SlidersHorizontal, Sparkles } from "lucide-react";
 import { DEFAULT_SETTINGS, PALETTE_NAMES, type PixelSettings } from "@/lib/pixel-art";
 
@@ -18,8 +19,14 @@ const swatches: Record<string, string[]> = {
 };
 
 export default function ControlPanel({ settings, onChange }: ControlPanelProps) {
-  const update = <K extends keyof PixelSettings>(key: K, value: PixelSettings[K]) => {
-    onChange({ ...settings, [key]: value });
+  const [localSettings, setLocalSettings] = useState<PixelSettings>(settings);
+  useEffect(() => {
+    setLocalSettings(settings);
+  }, [settings]);
+
+  const handleLocalChange = <K extends keyof PixelSettings>(key: K, value: PixelSettings[K]) => {
+    setLocalSettings((prev: PixelSettings) => ({ ...prev, [key]: value }));
+    onChange({ ...localSettings, [key]: value });
   };
 
   return (
@@ -33,7 +40,10 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           <h2 className="text-lg font-semibold text-accent-ivory">Shape your image</h2>
           <button
             type="button"
-            onClick={() => onChange(DEFAULT_SETTINGS)}
+            onClick={() => {
+              setLocalSettings(DEFAULT_SETTINGS);
+              onChange(DEFAULT_SETTINGS);
+            }}
             className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
             title="Reset all settings"
           >
@@ -46,7 +56,7 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-2">
             <label htmlFor="pixel-size" className="text-sm font-medium text-accent-ivory">Pixel size</label>
-            <span className="rounded-md bg-charcoal-900 px-2 py-1 font-mono text-xs text-accent-cyan">{settings.pixelSize} px</span>
+            <span className="rounded-md bg-charcoal-900 px-2 py-1 font-mono text-xs text-accent-cyan">{localSettings.pixelSize} px</span>
           </div>
           <input
             id="pixel-size"
@@ -54,8 +64,8 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
             min={2}
             max={48}
             step={1}
-            value={settings.pixelSize}
-            onChange={(event) => update("pixelSize", Number(event.target.value))}
+            value={localSettings.pixelSize}
+            onChange={(event) => handleLocalChange("pixelSize", Number(event.target.value))}
             className="w-full cursor-pointer accent-accent-cyan"
           />
           <div className="flex justify-between text-[11px] text-muted-foreground"><span>Fine</span><span>Chunky</span></div>
@@ -64,7 +74,7 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-2">
             <label htmlFor="color-count" className="text-sm font-medium text-accent-ivory">Palette limit</label>
-            <span className="rounded-md bg-charcoal-900 px-2 py-1 font-mono text-xs text-accent-emerald">{settings.colorCount} colors</span>
+            <span className="rounded-md bg-charcoal-900 px-2 py-1 font-mono text-xs text-accent-emerald">{localSettings.colorCount} colors</span>
           </div>
           <input
             id="color-count"
@@ -72,8 +82,8 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
             min={2}
             max={32}
             step={1}
-            value={settings.colorCount}
-            onChange={(event) => update("colorCount", Number(event.target.value))}
+            value={localSettings.colorCount}
+            onChange={(event) => handleLocalChange("colorCount", Number(event.target.value))}
             className="w-full cursor-pointer accent-accent-emerald"
           />
           <p className="text-[11px] leading-relaxed text-muted-foreground">The Original palette is sampled from your image. Presets use up to their available colors.</p>
@@ -85,13 +95,13 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           </legend>
           <div className="grid grid-cols-2 gap-2">
             {PALETTE_NAMES.map((palette) => {
-              const selected = settings.palette === palette;
+              const selected = localSettings.palette === palette;
               return (
                 <button
                   key={palette}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => update("palette", palette)}
+                  onClick={() => handleLocalChange("palette", palette)}
                   className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
                 >
                   <span className="mb-1.5 flex gap-1" aria-hidden="true">
@@ -117,11 +127,11 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
               type="button"
               role="switch"
               aria-label="Toggle Floyd–Steinberg dithering"
-              aria-checked={settings.dithering}
-              onClick={() => update("dithering", !settings.dithering)}
-              className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${settings.dithering ? "bg-accent-emerald" : "bg-charcoal-700"}`}
+              aria-checked={localSettings.dithering}
+              onClick={() => handleLocalChange("dithering", !localSettings.dithering)}
+              className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${localSettings.dithering ? "bg-accent-emerald" : "bg-charcoal-700"}`}
             >
-              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${settings.dithering ? "left-6" : "left-1"}`} />
+              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${localSettings.dithering ? "left-6" : "left-1"}`} />
             </button>
           </div>
         </div>

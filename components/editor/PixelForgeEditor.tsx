@@ -55,6 +55,8 @@ export default function PixelForgeEditor() {
   const undoStack = useRef<EditorProject[]>([]);
   const redoStack = useRef<EditorProject[]>([]);
   const lastEditAt = useRef(0);
+  const settingsCommitTimer = useRef<number | null>(null);
+  const lastSettingsCommitAt = useRef(0);
   const projectInputRef = useRef<HTMLInputElement>(null);
   const [rendered, setRendered] = useState<PixelRender | null>(null);
   const [comparison, setComparison] = useState(false);
@@ -75,7 +77,19 @@ export default function PixelForgeEditor() {
     setProject(next);
   }, []);
 
+  const clearPendingSettingsCommit = useCallback(() => {
+    if (settingsCommitTimer.current !== null) {
+      window.clearTimeout(settingsCommitTimer.current);
+      settingsCommitTimer.current = null;
+    }
+  }, []);
+
+  // Cancel any trailing settings commit when history or the image changes, so a
+  // stale timer can never overwrite a fresh undo/redo/upload.
+  useEffect(() => () => clearPendingSettingsCommit(), [clearPendingSettingsCommit]);
+
   const undo = useCallback(() => {
+    clearPendingSettingsCommit();
     const previous = undoStack.current.pop();
     if (!previous) return;
     redoStack.current.push(projectRef.current);
@@ -83,9 +97,10 @@ export default function PixelForgeEditor() {
     setProject(previous);
     setRendered(null);
     lastEditAt.current = 0;
-  }, []);
+  }, [clearPendingSettingsCommit]);
 
   const redo = useCallback(() => {
+    clearPendingSettingsCommit();
     const next = redoStack.current.pop();
     if (!next) return;
     undoStack.current.push(projectRef.current);
@@ -93,13 +108,31 @@ export default function PixelForgeEditor() {
     setProject(next);
     setRendered(null);
     lastEditAt.current = 0;
-  }, []);
+  }, [clearPendingSettingsCommit]);
+
 
   const handleSettingsChange = useCallback((settings: PixelSettings) => {
-    commit({ ...projectRef.current, settings });
-  }, [commit]);
+    // Throttle commits to at most one per 100ms (leading + trailing) so slider
+    // drags stay smooth instead of re-rendering the full pipeline per event.
+    // The project ref is only advanced inside commit(), keeping undo snapshots correct.
+    const next = { ...projectRef.current, settings };
+    const now = Date.now();
+    if (now - lastSettingsCommitAt.current >= 100) {
+      clearPendingSettingsCommit();
+      lastSettingsCommitAt.current = now;
+      commit(next);
+    } else {
+      clearPendingSettingsCommit();
+      settingsCommitTimer.current = window.setTimeout(() => {
+        settingsCommitTimer.current = null;
+        lastSettingsCommitAt.current = Date.now();
+        commit({ ...projectRef.current, settings });
+      }, 100);
+    }
+  }, [commit, clearPendingSettingsCommit]);
 
   const handleImageUpload = useCallback((image: HTMLImageElement, fileName: string, dataUrl: string) => {
+    clearPendingSettingsCommit();
     setComparison(false);
     setRendered(null);
     commit({
@@ -108,7 +141,7 @@ export default function PixelForgeEditor() {
       imageData: dataUrl,
       fileName: fileName || "pixel-art-image",
     }, true);
-  }, [commit]);
+  }, [commit, clearPendingSettingsCommit]);
 
   const handleProcessed = useCallback((result: PixelRender | null) => {
     setRendered(result);

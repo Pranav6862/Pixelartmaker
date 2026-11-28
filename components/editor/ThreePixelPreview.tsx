@@ -1,0 +1,146 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { PixelRender } from "@/lib/pixel-art";
+
+interface ThreePixelPreviewProps {
+  rendered: PixelRender;
+  pixelSize: number;
+}
+
+/** Cap instanced cubes so huge grids stay smooth; larger grids are strided evenly. */
+const MAX_INSTANCES = 20_000;
+
+export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPreviewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!rendered || !container || !canvas) return;
+
+    // Read the pixel grid (small canvas: one cell per output block).
+    const context = rendered.pixelGrid.getContext("2d", { willReadFrequently: true });
+    if (!context) return;
+    const gridWidth = rendered.pixelGrid.width;
+    const gridHeight = rendered.pixelGrid.height;
+    const gridData = context.getImageData(0, 0, gridWidth, gridHeight).data;
+
+    const totalCells = gridWidth * gridHeight;
+    const stride = Math.max(1, Math.ceil(Math.sqrt(totalCells / MAX_INSTANCES)));
+
+    // Scene setup.
+    const scene = new THREE.Scene();
+    const fov = 45;
+    const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 10000);
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    } catch {
+      return; // WebGL unavailable; the 2D preview still works.
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    keyLight.position.set(5, 10, 7.5);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x88bbff, 0.5);
+    fillLight.position.set(-6, -4, 6);
+    scene.add(fillLight);
+
+    // One cube per sampled pixel via InstancedMesh. Note: per-instance colors
+    // (setColorAt) work without `vertexColors: true` — enabling it without a
+    // geometry color attribute renders every cube black.
+    const cubeEdge = pixelSize * stride * 0.85;
+    const boxGeometry = new THREE.BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
+    const material = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+    const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
+    const instancedMesh = new THREE.InstancedMesh(boxGeometry, material, capacity);
+
+    const color = new THREE.Color();
+    const matrix = new THREE.Matrix4();
+    let count = 0;
+    for (let y = 0; y < gridHeight; y += stride) {
+      for (let x = 0; x < gridWidth; x += stride) {
+        const offset = (y * gridWidth + x) * 4;
+        if (gridData[offset + 3] === 0) continue; // skip transparent cells
+        color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
+        matrix.setPosition(
+          (x - gridWidth / 2) * pixelSize,
+          -(y - gridHeight / 2) * pixelSize,
+          0
+        );
+        instancedMesh.setMatrixAt(count, matrix);
+        instancedMesh.setColorAt(count, color);
+        count++;
+      }
+    }
+    instancedMesh.count = count;
+    instancedMesh.instanceMatrix.needsUpdate = true;
+    if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
+    scene.add(instancedMesh);
+
+    // Fit the camera so the whole artwork is in frame.
+    const worldWidth = gridWidth * pixelSize + cubeEdge;
+    const worldHeight = gridHeight * pixelSize + cubeEdge;
+    const fitHeightDistance = (worldHeight / 2) / Math.tan(((fov / 2) * Math.PI) / 180);
+    const fitWidthDistance = (worldWidth / 2) / Math.tan(((fov / 2) * Math.PI) / 180) / camera.aspect;
+    camera.position.set(0, 0, Math.max(fitHeightDistance, fitWidthDistance) * 1.25);
+    camera.lookAt(0, 0, 0);
+
+    // Drag to rotate; gentle idle spin unless the user prefers reduced motion.
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    controls.autoRotate = !reducedMotion;
+    controls.autoRotateSpeed = 0.8;
+
+    const handleResize = () => {
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(1, rect.width);
+      const height = Math.max(1, rect.height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    };
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    let frameId = 0;
+    const tick = () => {
+      frameId = window.requestAnimationFrame(tick);
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", handleResize);
+      controls.dispose();
+      boxGeometry.dispose();
+      material.dispose();
+      instancedMesh.dispose();
+      renderer.dispose();
+    };
+  }, [rendered, pixelSize]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft"
+    >
+      <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+        <span className="rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
+          Drag to rotate the 3D view
+        </span>
+      </div>
+    </div>
+  );
+}
