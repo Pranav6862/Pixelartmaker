@@ -1,0 +1,273 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ImagePlus, LoaderCircle, Minus, Plus, Upload } from "lucide-react";
+import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+
+interface EditorCanvasProps {
+  image: HTMLImageElement | null;
+  settings: PixelSettings;
+  rendered: PixelRender | null;
+  comparison: boolean;
+  onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string) => void;
+  onProcessed: (render: PixelRender | null) => void;
+}
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+
+function drawPreviewCanvas(canvas: HTMLCanvasElement | null, render: PixelRender | null) {
+  if (!canvas || !render) return;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  canvas.width = render.width;
+  canvas.height = render.height;
+  context.imageSmoothingEnabled = false;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(render.preview, 0, 0);
+}
+
+export default function EditorCanvas({
+  image,
+  settings,
+  rendered,
+  comparison,
+  onImageUpload,
+  onProcessed,
+}: EditorCanvasProps) {
+  const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [error, setError] = useState<string | null>(null);
+  const attachVisibleCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
+    visibleCanvasRef.current = canvas;
+    // AnimatePresence can mount its child after the render state updates; draw again on ref attach.
+    drawPreviewCanvas(canvas, rendered);
+  }, [rendered]);
+
+  useEffect(() => {
+    if (!image) {
+      onProcessed(null);
+      setProcessing(false);
+      return;
+    }
+
+    let cancelled = false;
+    setProcessing(true);
+    setError(null);
+    onProcessed(null);
+    const frame = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      try {
+        const nextRender = renderPixelArt(image, settings);
+        if (!cancelled) onProcessed(nextRender);
+      } catch (caught) {
+        if (!cancelled) {
+          setError(caught instanceof Error && caught.message ? caught.message : "Could not process this image.");
+        }
+      } finally {
+        if (!cancelled) setProcessing(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [image, settings, onProcessed]);
+
+  useEffect(() => {
+    drawPreviewCanvas(visibleCanvasRef.current, rendered);
+  }, [rendered, comparison, image]);
+
+  const loadFile = useCallback((file?: File) => {
+    if (!file) return;
+    setError(null);
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file such as PNG, JPEG or WebP.");
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      setError("This image is larger than 20 MB. Please choose a smaller file.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => setError("The file could not be read. Try another image.");
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      if (typeof dataUrl !== "string") {
+        setError("The selected file could not be loaded.");
+        return;
+      }
+      const nextImage = new window.Image();
+      nextImage.onerror = () => setError("Your browser could not decode this image.");
+      nextImage.onload = () => {
+        if (nextImage.naturalWidth * nextImage.naturalHeight > 40_000_000) {
+          setError("This image has too many pixels to process safely. Please use an image under 40 megapixels.");
+          return;
+        }
+        onImageUpload(nextImage, file.name, dataUrl);
+      };
+      nextImage.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  }, [onImageUpload]);
+
+  const handleInput = (event: React.ChangeEvent<HTMLInputElement>) => {
+    loadFile(event.target.files?.[0]);
+    // Let the same file be selected again after replacing or clearing it.
+    event.target.value = "";
+  };
+
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    loadFile(event.dataTransfer.files?.[0]);
+  };
+
+  return (
+    <section
+      className="relative flex min-h-[460px] flex-1 flex-col overflow-hidden bg-charcoal-900"
+      onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
+      onDragOver={(event) => event.preventDefault()}
+      onDragLeave={(event) => {
+        if (event.currentTarget === event.target) setDragging(false);
+      }}
+      onDrop={handleDrop}
+      aria-label="Image preview workspace"
+    >
+      <input
+        id="pixel-upload-input"
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif,image/*"
+        className="sr-only"
+        onChange={handleInput}
+      />
+
+      {error && (
+        <div role="alert" className="mx-4 mt-4 rounded-lg border border-red-400/30 bg-red-950/30 px-4 py-3 text-sm text-red-200 sm:mx-6">
+          {error}
+        </div>
+      )}
+
+      <AnimatePresence mode="wait">
+        {!image ? (
+          <motion.div
+            key="empty"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className={`m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
+            onClick={() => document.getElementById("pixel-upload-input")?.click()}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                document.getElementById("pixel-upload-input")?.click();
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="Choose an image or drop it here"
+          >
+            <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal-700 text-accent-cyan shadow-soft">
+              {dragging ? <ImagePlus size={28} /> : <Upload size={27} />}
+            </span>
+            <h2 className="mb-2 text-xl font-semibold text-accent-ivory sm:text-2xl">Drop an image to start</h2>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Your image stays in this browser. Choose a PNG, JPEG, WebP or GIF up to 20 MB.</p>
+            <span className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+              <ImagePlus size={16} /> Choose an image
+            </span>
+            <p className="mt-4 text-xs text-muted-foreground">or drag and drop it anywhere in this workspace</p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="image"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 sm:p-6">
+              {comparison ? (
+                <div className="grid w-full max-w-5xl grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">
+                  <figure className="min-w-0 rounded-xl border border-white/5 bg-charcoal-800 p-3 sm:p-4">
+                    <figcaption className="mb-3 flex items-center justify-between text-xs font-medium text-muted-foreground">
+                      <span>Original</span><span>{image.naturalWidth} × {image.naturalHeight}</span>
+                    </figcaption>
+                    {/* Uploaded files are decoded locally and never sent to an image host. */}
+                    <div className="checkerboard flex items-center justify-center overflow-auto rounded-lg p-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={image.src} alt="Original uploaded image" className="mx-auto max-h-[48vh] max-w-full object-contain transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} />
+                    </div>
+                  </figure>
+                  <figure className="min-w-0 rounded-xl border border-white/5 bg-charcoal-800 p-3 sm:p-4">
+                    <figcaption className="mb-3 flex items-center justify-between text-xs font-medium text-muted-foreground">
+                      <span className="text-accent-cyan">Pixel art</span>
+                      {rendered && <span>{rendered.width} × {rendered.height}</span>}
+                    </figcaption>
+                    <div className="checkerboard flex min-h-40 items-center justify-center overflow-auto rounded-lg p-3">
+                      <canvas ref={attachVisibleCanvas} width={rendered?.width ?? 1} height={rendered?.height ?? 1} className="block max-h-[48vh] max-w-full object-contain transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} aria-label="Pixel art result" />
+                    </div>
+                  </figure>
+                </div>
+              ) : (
+                <div className="relative max-h-full max-w-full overflow-auto rounded-xl border border-white/10 bg-charcoal-800 shadow-soft">
+                  <div className="checkerboard flex min-h-64 min-w-64 items-center justify-center p-4">
+                    <canvas
+                      ref={attachVisibleCanvas}
+                      width={rendered?.width ?? 1}
+                      height={rendered?.height ?? 1}
+                      className="block max-h-[68vh] max-w-[min(76vw,1100px)] object-contain transition-transform"
+                      style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
+                      aria-label="Pixel art preview"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="pointer-events-none absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/95 p-1 shadow-soft backdrop-blur sm:bottom-6 sm:right-6">
+              <button
+                type="button"
+                onClick={() => setZoom((value) => Math.max(0.5, Math.round((value - 0.1) * 10) / 10))}
+                disabled={zoom <= 0.5}
+                aria-label="Zoom out"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+              ><Minus size={16} /></button>
+              <span className="w-12 text-center font-mono text-[11px] text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                onClick={() => setZoom((value) => Math.min(2, Math.round((value + 0.1) * 10) / 10))}
+                disabled={zoom >= 2}
+                aria-label="Zoom in"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+              ><Plus size={16} /></button>
+              <span className="mx-1 h-5 w-px bg-white/10" />
+              <button
+                type="button"
+                onClick={() => setZoom(1)}
+                aria-label="Reset zoom"
+                className="pointer-events-auto flex h-9 items-center justify-center rounded-lg px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
+              >Fit</button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {processing && image && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/45 backdrop-blur-[2px]" aria-live="polite">
+          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-charcoal-800 px-4 py-3 text-sm text-accent-ivory shadow-soft">
+            <LoaderCircle className="animate-spin text-accent-cyan" size={18} /> Rendering pixel art…
+          </div>
+        </div>
+      )}
+
+      {dragging && image && (
+        <div className="pointer-events-none absolute inset-3 z-30 flex items-center justify-center rounded-2xl border-2 border-dashed border-accent-cyan bg-charcoal-900/90 text-lg font-semibold text-accent-cyan">
+          Drop to replace the current image
+        </div>
+      )}
+    </section>
+  );
+}

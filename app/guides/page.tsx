@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight, BookOpen } from "lucide-react";
+import Navbar from "@/components/shared/Navbar";
+import Footer from "@/components/shared/Footer";
+
+export const metadata: Metadata = {
+  title: "Pixel Art Guides",
+  description: "Practical, plain-language guides to converting photos, choosing pixel art palettes, using dithering and exporting artwork.",
+  alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides" } : undefined,
+};
+
+const articles = [
+  { href: "/guides/photo-to-pixel-art", category: "Getting started", title: "How to turn a photo into pixel art", description: "Choose a source image, tune pixel size, reduce colors and decide whether dithering helps." },
+  { href: "/guides/pixel-art-color-palettes", category: "Color", title: "Choosing a color palette for pixel art", description: "Learn how limited palettes create hierarchy, contrast and a cohesive retro look." },
+  { href: "/guides/floyd-steinberg-dithering", category: "Technique", title: "Floyd–Steinberg dithering, explained", description: "Understand error diffusion, when it can improve a gradient and when to leave it off." },
+  { href: "/guides/pixel-art-export-sizes", category: "Exporting", title: "Pixel art export sizes and formats", description: "Compare PNG, transparent PNG, SVG, code and the four-palette comparison sheet." },
+];
+
+export default function GuidesIndexPage() {
+  return (
+    <>
+      <Navbar />
+      <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">PixelForge field notes</p>
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+              <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-accent-ivory sm:text-5xl">Practical notes for making better pixels.</h1>
+              <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">Clear, hands-on explanations for image conversion, palette choices, dithering and exports. Each guide describes what the editor actually does and where its limits are.</p>
+            </div>
+            <Link href="/dashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900">Open the editor <ArrowUpRight size={16} /></Link>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {articles.map((article) => (
+              <Link key={article.href} href={article.href} className="group rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/30">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><BookOpen size={18} /></span>
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.17em] text-accent-emerald">{article.category}</p>
+                <h2 className="mt-2 text-xl font-semibold tracking-tight text-accent-ivory group-hover:text-accent-cyan">{article.title}</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{article.description}</p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-cyan">Read guide <ArrowUpRight size={14} /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

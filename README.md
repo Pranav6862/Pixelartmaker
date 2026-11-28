@@ -1,0 +1,87 @@
+# PixelForge
+
+PixelForge is a browser-based image-to-pixel-art editor. Upload a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs in the browser; this version does not upload images to a PixelForge processing API.
+
+## Run locally
+
+### Requirements
+
+- Node.js **20.9 or newer** (Next.js 16 requirement)
+- npm
+
+### Install and start
+
+```bash
+cd pixelforge
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The dev server binds to `0.0.0.0` so it can also be used by a workspace preview proxy.
+
+Production checks and run:
+
+```bash
+npm run lint       # TypeScript check
+npm run build      # Optimized Next.js production build
+npm start          # Start the production build on port 3000
+```
+
+Optional browser-based smoke tests (install Chromium once):
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+## What works in this version
+
+- Drag-and-drop and file-picker image input (20 MB file limit; 40-megapixel decode limit)
+- Browser-side pixelation, median-cut palette reduction, preset palettes and Floyd–Steinberg dithering
+- Pixel-size and color-limit controls with live preview
+- Original/result comparison, zoom, responsive editor and dark/light theme
+- Undo/redo for settings and image changes; keyboard shortcuts: `Ctrl/⌘ Z` and `Ctrl/⌘ Shift Z`
+- Save/open a `.pixelforge.json` project file locally
+- PNG, alpha-preserving PNG, four-palette comparison sheet and SVG export
+- Code snippets for CSS, HTML Canvas, JavaScript, SVG, Python/Pillow and p5.js, with copy/download actions
+- Landing page, guides, about/contact/legal pages, metadata, JSON-LD, sitemap and robots routes
+
+### Export notes
+
+- Images are processed at their source dimensions up to a 2,048-pixel longest side.
+- Transparent PNG preserves transparency that already exists in the input; it does not remove an opaque background.
+- The 2 × 2 palette sheet compares four palette treatments. It is not an animation atlas.
+- Compact SVGs use vector pixel shapes. For a grid above 40,000 cells, the SVG embeds the PNG output to keep the file manageable.
+- Python/Pillow code recreates a similar conversion; different libraries may produce slightly different pixels.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and replace the example values before a public deployment:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Your real HTTPS canonical site URL. Enables the public sitemap and allows indexing. Without it, the preview is intentionally noindex and `robots.txt` disallows crawling. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Monitored email shown on `/contact`. |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense client ID, only after Google approves the site. |
+| `NEXT_PUBLIC_ADSENSE_SLOT_LANDING` | Approved landing-page ad slot. |
+| `NEXT_PUBLIC_ADSENSE_SLOT_GUIDE` | Approved guide-page ad slot. |
+| `ADSENSE_PUBLISHER_ID` | Publisher ID used to serve `/ads.txt`. |
+| `NEXT_PUBLIC_ADSENSE_CONSENT_READY` | Keep `false` until a suitable consent platform is installed and configured. For regions where Google requires it, use a Google-certified CMP before enabling ads. |
+
+No AdSense IDs are included and ads are disabled by default. Ad approval and search traffic are not guaranteed. A temporary workspace preview is not a substitute for a stable, owner-controlled domain.
+
+## Architecture
+
+- `app/`: Next.js App Router pages, metadata, sitemap/robots and optional `ads.txt`
+- `components/editor/`: image workspace, controls, history and exports
+- `components/marketing/`: landing page presentation
+- `components/ads/`: optional, environment-gated ad slot
+- `components/shared/`: navigation, theme toggle and footer
+- `lib/pixel-art.ts`: client-side palette and pixel conversion pipeline
+- `styles/globals.css`: responsive styling and theme tokens
+
+The current product intentionally has no image-processing API: keeping the files local improves privacy and removes server upload/storage costs. If server-side processing, user accounts or cloud projects are added later, the privacy policy, security model and API architecture must be updated first.
+
+## Public launch
+
+See [`LAUNCH-CHECKLIST.md`](./LAUNCH-CHECKLIST.md) for a practical domain, deployment, indexing, contact, consent and AdSense checklist. The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
