@@ -101,6 +101,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prose-pixel code { border-radius: 0.3rem; background: rgb(var(--pf-panel-rgb)); padding: 0.12rem 0.35rem; color: var(--pf-cyan); font-family: ui-monospace, monospace; font-size: 0.88em; }
 .prose-pixel .legal-note { margin-top: 2rem; border-left: 2px solid var(--pf-orange); padding: 0.15rem 0 0.15rem 1rem; font-size: 0.83rem; }
 
+/* Entrance fades (same timing as the entrance motion props). */
+@keyframes pf-fade-up {
+  from { opacity: 0; transform: translateY(var(--pf-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pf-enter { animation: pf-fade-up 0.5s ease-out both; }
+.pf-enter-lg { --pf-rise: 18px; animation: pf-fade-up 0.55s ease-out 0.1s both; }
+.pf-panel { --pf-rise: 8px; animation: pf-fade-up 0.2s ease-out both; }
+
+/* Glass buttons: frost + lit edge + depth. Hover animates only cheap
+   properties (never the blur radius), and solid fallbacks keep text legible
+   when transparency is reduced or backdrop-filter is unsupported. */
+.glass-btn {
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.2s ease;
+}
+.glass-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+.glass-btn:focus-visible {
+  outline: 2px solid rgba(46, 230, 214, 0.7);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-btn {
+    background: rgba(24, 34, 31, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-btn { background: rgba(24, 34, 31, 0.92); }
+}
+
 /* Retint dark-mode alpha utilities when a visitor selects light mode. */
 html[data-theme="light"] [class*="border-white/"] { border-color: rgba(20, 38, 30, 0.13) !important; }
 html[data-theme="light"] [class*="bg-white/"] { background-color: rgba(20, 38, 30, 0.045); }

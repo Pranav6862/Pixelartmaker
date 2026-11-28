@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { renderPixelArt, type PixelSettings } from "@/lib/pixel-art";
+import { type PixelSettings } from "@/lib/pixel-art";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -65,6 +65,8 @@ function LivePair() {
           }
         });
         if (cancelled) return;
+        // Loaded on demand so the landing page ships without the quantize pipeline.
+        const { renderPixelArt } = await import("@/lib/pixel-art");
         const rendered = renderPixelArt(image, RETRO_AVATAR);
         canvas.width = rendered.width;
         canvas.height = rendered.height;
