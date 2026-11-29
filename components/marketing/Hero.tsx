@@ -5,101 +5,87 @@ import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import type { PixelRender } from "@/lib/pixel-art";
 
-const TREE_IMAGES = [
-  { id: "GAME BOY", file: "gameboy" },
-  { id: "SNES", file: "snes" },
-  { id: "CYBERPUNK", file: "cyberpunk" },
-  { id: "GHIBLI", file: "ghibli" },
+// The hero centerpiece: a calm, professional illustration PNG that shows
+// instantly and stays put. Nothing animates until a visitor interacts —
+// tapping a palette chip converts the image with the shared pipeline and
+// swaps in the editor's rotatable 3D scene (lazy-loaded on that first tap,
+// never in the landing bundle; paused off-screen, disposed on unmount).
+// Tapping ORIGINAL returns to the plain PNG and tears the scene down.
+const SHOWCASE_FILE = "examples/hero-car.png";
+const DEMO_PALETTES = [
+  { label: "ORIGINAL", palette: null },
+  { label: "GAME BOY", palette: "Game Boy" },
+  { label: "SNES-INSPIRED", palette: "SNES-inspired" },
+  { label: "CYBERPUNK", palette: "Cyberpunk" },
+  { label: "PASTEL", palette: "Pastel" },
 ] as const;
 
-// The hero centerpiece: the shared pixel-tree art shown instantly as a
-// palette-swap PNG, then upgraded to the editor's live, slowly rotating 3D
-// scene once the hero is on screen. The 3D code and pipeline are lazy-loaded
-// (never in the landing bundle), work stops when the card leaves the screen,
-// and everything is disposed on unmount. Reduced motion keeps the static PNGs.
 type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number }>;
 
-function HeroTree() {
-  const [active, setActive] = useState(3); // GHIBLI, matching the design reference
+function HeroShowcase() {
+  const [active, setActive] = useState(0); // ORIGINAL — the plain PNG
   const [live, setLive] = useState<{ Preview: Preview3D; grids: Record<string, PixelRender> } | null>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const palette = TREE_IMAGES[active];
+  const [loading, setLoading] = useState(false);
+  const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  const gridKey = DEMO_PALETTES[active].palette;
+  const showing3d = live !== null && gridKey !== null;
 
-  useEffect(() => {
-    const host = cardRef.current;
-    if (!host) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let cancelled = false;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting) return;
-        io.disconnect();
-        const start = () => {
-          void (async () => {
-            try {
-              const [three, pix] = await Promise.all([
-                import("@/components/editor/ThreePixelPreview"),
-                import("@/lib/pixel-art"),
-              ]);
-              const grids: Record<string, PixelRender> = {};
-              for (const item of TREE_IMAGES) {
-                const image = new Image();
-                image.src = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/tree/${item.file}.png`;
-                await image.decode();
-                grids[item.file] = await pix.renderPixelArt(image, {
-                  pixelSize: 4,
-                  palette: "Original",
-                  colorCount: 32,
-                  dithering: "off",
-                });
-                if (cancelled) return;
-              }
-              setLive({ Preview: three.default, grids });
-            } catch {
-              // Static PNGs stand in if anything fails.
-            }
-          })();
-        };
-        const w = window as Window & { requestIdleCallback?: (cb: () => void) => void };
-        if (w.requestIdleCallback) w.requestIdleCallback(start);
-        else w.setTimeout(start, 250);
-      },
-      { rootMargin: "160px" },
-    );
-    io.observe(host);
-    return () => {
-      cancelled = true;
-      io.disconnect();
-    };
-  }, []);
+  const pick = (index: number) => {
+    setActive(index);
+    if (index === 0 || live || loading) return;
+    setLoading(true);
+    void (async () => {
+      try {
+        const [three, pix] = await Promise.all([
+          import("@/components/editor/ThreePixelPreview"),
+          import("@/lib/pixel-art"),
+        ]);
+        const image = new Image();
+        image.src = `${base}/${SHOWCASE_FILE}`;
+        await image.decode();
+        const pixelSize = Math.max(8, Math.round(image.naturalWidth / 64));
+        const grids: Record<string, PixelRender> = {};
+        for (const entry of DEMO_PALETTES) {
+          if (!entry.palette) continue;
+          grids[entry.palette] = await pix.renderPixelArt(image, {
+            pixelSize,
+            palette: entry.palette,
+            colorCount: 32,
+            dithering: "off",
+          });
+        }
+        setLive({ Preview: three.default, grids });
+      } catch {
+        setActive(0); // Fall back to the plain PNG.
+      } finally {
+        setLoading(false);
+      }
+    })();
+  };
 
   return (
-    <div
-      ref={cardRef}
-      className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft sm:aspect-[5/5]"
-    >
+    <div className="relative aspect-square w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        key={palette.file}
-        src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/tree/${palette.file}.png`}
-        alt={`Pixel-art tree in the ${palette.id} palette`}
-        className="pf-swap absolute inset-0 h-full w-full object-contain p-8 sm:p-10"
+        src={`${base}/${SHOWCASE_FILE}`}
+        alt="Illustration of a bright orange sports coupe on a dark background"
+        className={`absolute inset-0 h-full w-full object-contain ${showing3d ? "invisible" : ""}`}
       />
-      {live ? (
+      {showing3d && live && gridKey ? (
         <div className="pf-swap absolute inset-0">
-          <live.Preview rendered={live.grids[palette.file]} pixelSize={9} />
+          <live.Preview rendered={live.grids[gridKey]} pixelSize={8} />
         </div>
       ) : null}
       <div className="absolute inset-x-0 bottom-4 z-[2] flex flex-wrap items-center justify-center gap-1.5 px-4">
-        {TREE_IMAGES.map((item, index) => (
+        {DEMO_PALETTES.map((entry, index) => (
           <button
-            key={item.id}
+            key={entry.label}
             type="button"
-            onClick={() => setActive(index)}
+            onClick={() => pick(index)}
             aria-pressed={index === active}
             className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold tracking-wide transition ${index === active ? "border-accent-cyan/50 bg-accent-cyan/15 text-accent-cyan" : "border-white/10 bg-charcoal-900/70 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}
           >
-            {item.id}
+            {entry.label}
           </button>
         ))}
       </div>
@@ -190,7 +176,7 @@ export default function Hero() {
 
         <div className="pf-enter-lg relative mx-auto w-full max-w-[480px]">
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/6 blur-3xl" />
-          <HeroTree />
+          <HeroShowcase />
         </div>
       </div>
     </section>
