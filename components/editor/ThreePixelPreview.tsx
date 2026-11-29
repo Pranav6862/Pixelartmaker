@@ -63,36 +63,42 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     // shared basis for the smooth solid and the voxel body's bevel.
     const mask = new Uint8Array(totalCells);
     for (let i = 0; i < totalCells; i++) mask[i] = gridData[i * 4 + 3] === 0 ? 0 : 1;
-    const dist = new Float32Array(totalCells);
-    for (let i = 0; i < totalCells; i++) dist[i] = mask[i] ? 1e9 : 0;
-    for (let y = 0; y < gridHeight; y++) {
-      for (let x = 0; x < gridWidth; x++) {
-        const i = y * gridWidth + x;
-        if (!mask[i]) continue;
-        let d = dist[i];
-        if (x > 0) d = Math.min(d, dist[i - 1] + 1);
-        if (y > 0) {
-          d = Math.min(d, dist[i - gridWidth] + 1);
-          if (x > 0) d = Math.min(d, dist[i - gridWidth - 1] + 1.414);
-          if (x < gridWidth - 1) d = Math.min(d, dist[i - gridWidth + 1] + 1.414);
+    // Distance from the silhouette edge (0 at the edge): the shared basis for
+    // the smooth solid's bulge and the voxel body's bevel.
+    function chamferDistance(w: number, h: number, m: Uint8Array): Float32Array {
+      const d = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) d[i] = m[i] ? 1e9 : 0;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          if (!m[i]) continue;
+          let v = d[i];
+          if (x > 0) v = Math.min(v, d[i - 1] + 1);
+          if (y > 0) {
+            v = Math.min(v, d[i - w] + 1);
+            if (x > 0) v = Math.min(v, d[i - w - 1] + 1.414);
+            if (x < w - 1) v = Math.min(v, d[i - w + 1] + 1.414);
+          }
+          d[i] = v;
         }
-        dist[i] = d;
       }
-    }
-    for (let y = gridHeight - 1; y >= 0; y--) {
-      for (let x = gridWidth - 1; x >= 0; x--) {
-        const i = y * gridWidth + x;
-        if (!mask[i]) continue;
-        let d = dist[i];
-        if (x < gridWidth - 1) d = Math.min(d, dist[i + 1] + 1);
-        if (y < gridHeight - 1) {
-          d = Math.min(d, dist[i + gridWidth] + 1);
-          if (x < gridWidth - 1) d = Math.min(d, dist[i + gridWidth + 1] + 1.414);
-          if (x > 0) d = Math.min(d, dist[i + gridWidth - 1] + 1.414);
+      for (let y = h - 1; y >= 0; y--) {
+        for (let x = w - 1; x >= 0; x--) {
+          const i = y * w + x;
+          if (!m[i]) continue;
+          let v = d[i];
+          if (x < w - 1) v = Math.min(v, d[i + 1] + 1);
+          if (y < h - 1) {
+            v = Math.min(v, d[i + w] + 1);
+            if (x < w - 1) v = Math.min(v, d[i + w + 1] + 1.414);
+            if (x > 0) v = Math.min(v, d[i + w - 1] + 1.414);
+          }
+          d[i] = v;
         }
-        dist[i] = d;
       }
+      return d;
     }
+    const dist = chamferDistance(gridWidth, gridHeight, mask);
     const BEVEL_CELLS = 7;
 
     const cubeEdge = pixelSize * stride * 0.85;
@@ -100,48 +106,95 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     let subject: Mesh | InstancedMesh;
 
     if (texture) {
-      // Showcase mode: the original artwork inflated into a smooth solid.
-      // A UV-mapped heightfield — the artwork's own texture on the surface,
-      // soft baked shading, gentle depth (~7% of the artwork's width) — cut
-      // to the silhouette by the texture's own alpha.
+      // Showcase mode: a closed solid built from the artwork itself.
+      // The artwork's alpha defines the silhouette at high resolution; its own
+      // pixels are mapped onto a gently inflated front surface with a flat
+      // back and side walls stitched along the edge — smooth, crisp, and
+      // solid from every angle.
+      const texW = (texture as HTMLImageElement).naturalWidth || texture.width || 1;
+      const texH = (texture as HTMLImageElement).naturalHeight || texture.height || 1;
+      const sampleLong = 288;
+      const sampleW = Math.max(2, Math.round((texW / Math.max(texW, texH)) * sampleLong));
+      const sampleH = Math.max(2, Math.round((texH / Math.max(texW, texH)) * sampleLong));
+      const sampleTotal = sampleW * sampleH;
+      const cellW = (gridWidth * pixelSize) / sampleW;
+      const cellH = (gridHeight * pixelSize) / sampleH;
+
+      const source = document.createElement("canvas");
+      source.width = texW;
+      source.height = texH;
+      const sourceContext = source.getContext("2d");
+      if (!sourceContext) return;
+      sourceContext.drawImage(texture, 0, 0, texW, texH);
+      const sourceImage = sourceContext.getImageData(0, 0, texW, texH);
+      const sourcePixels = sourceImage.data;
+
+      const solid = new Uint8Array(sampleTotal);
+      for (let y = 0; y < sampleH; y++) {
+        for (let x = 0; x < sampleW; x++) {
+          const px = Math.min(texW - 1, Math.floor(((x + 0.5) / sampleW) * texW));
+          const py = Math.min(texH - 1, Math.floor(((y + 0.5) / sampleH) * texH));
+          solid[y * sampleW + x] = sourcePixels[(py * texW + px) * 4 + 3] >= 128 ? 1 : 0;
+        }
+      }
+      const bevelCells = Math.max(3, Math.round((7 * sampleW) / gridWidth));
+      const sampleDist = chamferDistance(sampleW, sampleH, solid);
       const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.07;
-      const positions = new Float32Array(totalCells * 2 * 3);
-      const uvs = new Float32Array(totalCells * 2 * 2);
-      const colors = new Float32Array(totalCells * 2 * 3);
+
+      const positions = new Float32Array(sampleTotal * 2 * 3);
+      const uvs = new Float32Array(sampleTotal * 2 * 2);
+      const colors = new Float32Array(sampleTotal * 2 * 3);
       const indices: number[] = [];
-      for (let y = 0; y < gridHeight; y++) {
-        for (let x = 0; x < gridWidth; x++) {
-          const i = y * gridWidth + x;
-          const bevel = Math.min(dist[i], BEVEL_CELLS) / BEVEL_CELLS;
-          const wx = (x - gridWidth / 2) * pixelSize;
-          const wy = -(y - gridHeight / 2) * pixelSize;
-          const u = gridWidth > 1 ? x / (gridWidth - 1) : 0;
-          const v = gridHeight > 1 ? 1 - y / (gridHeight - 1) : 0;
+      for (let y = 0; y < sampleH; y++) {
+        for (let x = 0; x < sampleW; x++) {
+          const i = y * sampleW + x;
+          const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
+          const wx = (x - sampleW / 2) * cellW;
+          const wy = -(y - sampleH / 2) * cellH;
+          const u = sampleW > 1 ? x / (sampleW - 1) : 0;
+          const v = sampleH > 1 ? 1 - y / (sampleH - 1) : 0;
           positions[i * 3] = wx;
           positions[i * 3 + 1] = wy;
           positions[i * 3 + 2] = maxBulge * (0.3 + 0.7 * Math.sqrt(bevel)) - maxBulge / 2;
           uvs[i * 2] = u;
           uvs[i * 2 + 1] = v;
-          const j = (totalCells + i) * 3;
+          const j = (sampleTotal + i) * 3;
           positions[j] = wx;
           positions[j + 1] = wy;
           positions[j + 2] = -maxBulge / 2;
-          uvs[(totalCells + i) * 2] = u;
-          uvs[(totalCells + i) * 2 + 1] = v;
+          uvs[(sampleTotal + i) * 2] = u;
+          uvs[(sampleTotal + i) * 2 + 1] = v;
         }
       }
-      for (let y = 0; y < gridHeight - 1; y++) {
-        for (let x = 0; x < gridWidth - 1; x++) {
-          const a = y * gridWidth + x;
+      for (let y = 0; y < sampleH - 1; y++) {
+        for (let x = 0; x < sampleW - 1; x++) {
+          const a = y * sampleW + x;
           const b = a + 1;
-          const c = a + gridWidth;
+          const c = a + sampleW;
           const d = c + 1;
+          if (!(solid[a] || solid[b] || solid[c] || solid[d])) continue;
           indices.push(a, c, b, b, c, d);
-          const A = totalCells + a;
-          const B = totalCells + b;
-          const C = totalCells + c;
-          const D = totalCells + d;
+          const A = sampleTotal + a;
+          const B = sampleTotal + b;
+          const C = sampleTotal + c;
+          const D = sampleTotal + d;
           indices.push(A, B, C, B, D, C);
+        }
+      }
+      // Side walls stitch the front surface to the back along the silhouette
+      // so the solid is closed from every angle — no see-through at the rim.
+      const wall = (a: number, b: number) => {
+        indices.push(a, b, sampleTotal + b, a, sampleTotal + b, sampleTotal + a);
+      };
+      for (let y = 0; y < sampleH; y++) {
+        for (let x = 0; x < sampleW; x++) {
+          const a = y * sampleW + x;
+          if (x + 1 < sampleW && solid[a] !== solid[a + 1]) wall(a, a + 1);
+          if (y + 1 < sampleH && solid[a] !== solid[a + sampleW]) wall(a, a + sampleW);
+          if (x === 0 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW);
+          if (x === sampleW - 1 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW);
+          if (y === 0 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1);
+          if (y === sampleH - 1 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1);
         }
       }
       const geometry = new BufferGeometry();
@@ -152,17 +205,47 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       // Bake soft shading into vertex colors so slopes and the back read as
       // gently lit while the texture itself stays the exact artwork.
       const normals = geometry.getAttribute("normal");
-      for (let i = 0; i < totalCells * 2; i++) {
+      for (let i = 0; i < sampleTotal * 2; i++) {
         const lambert = Math.max(0, normals.getX(i) * 0.32 + normals.getY(i) * 0.5 + normals.getZ(i) * 0.8);
-        const shade = i < totalCells ? 0.78 + 0.22 * lambert : 0.66;
+        const shade = i < sampleTotal ? 0.78 + 0.22 * lambert : 0.66;
         colors[i * 3] = shade;
         colors[i * 3 + 1] = shade;
         colors[i * 3 + 2] = shade;
       }
       geometry.setAttribute("color", new BufferAttribute(colors, 3));
-      const solidTexture = new CanvasTexture(texture);
+      // Fill the transparent rim with its nearest opaque colors so the last
+      // sliver of geometry never samples empty texels.
+      for (let pass = 0; pass < 3; pass++) {
+        const fill: { x: number; y: number; r: number; g: number; b: number }[] = [];
+        for (let y = 0; y < texH; y++) {
+          for (let x = 0; x < texW; x++) {
+            const p = (y * texW + x) * 4;
+            if (sourcePixels[p + 3] > 0) continue;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= texW || ny >= texH) continue;
+              const q = (ny * texW + nx) * 4;
+              if (sourcePixels[q + 3] > 0) {
+                fill.push({ x, y, r: sourcePixels[q], g: sourcePixels[q + 1], b: sourcePixels[q + 2] });
+                break;
+              }
+            }
+          }
+        }
+        for (const f of fill) {
+          const p = (f.y * texW + f.x) * 4;
+          sourcePixels[p] = f.r;
+          sourcePixels[p + 1] = f.g;
+          sourcePixels[p + 2] = f.b;
+          sourcePixels[p + 3] = 255;
+        }
+        if (fill.length === 0) break;
+      }
+      sourceContext.putImageData(sourceImage, 0, 0);
+      const solidTexture = new CanvasTexture(source);
       solidTexture.colorSpace = SRGBColorSpace;
-      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, alphaTest: 0.5, side: DoubleSide });
+      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
       subject = new Mesh(geometry, solidMaterial);
       disposables.push(geometry, solidMaterial, solidTexture);
     } else {
