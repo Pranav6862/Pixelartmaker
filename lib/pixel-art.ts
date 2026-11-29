@@ -299,9 +299,72 @@ export function quantizeGrid(
 }
 
 /** Convert an already-loaded image to a pixel grid and a nearest-neighbour output canvas. */
-export function renderPixelArt(image: HTMLImageElement, settings: PixelSettings): PixelRender {
-  const sourceWidth = image.naturalWidth || image.width;
-  const sourceHeight = image.naturalHeight || image.height;
+/** Anything canvas-drawable with known pixel dimensions. */
+export type PixelSource = HTMLImageElement | HTMLCanvasElement;
+
+/**
+ * Flood-fill the background out from the four corners with a colour
+ * tolerance, leaving the subject on a transparent canvas. Solid or
+ * near-solid backgrounds clear cleanly; busy backgrounds keep their pixels.
+ */
+export function keyOutBackground(image: PixelSource, tolerance = 40): HTMLCanvasElement {
+  const sourceWidth = (("naturalWidth" in image && image.naturalWidth) || image.width);
+  const sourceHeight = (("naturalHeight" in image && image.naturalHeight) || image.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = sourceWidth;
+  canvas.height = sourceHeight;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) throw new Error("Your browser could not create a canvas for this image.");
+  context.drawImage(image, 0, 0, sourceWidth, sourceHeight);
+  const imageData = context.getImageData(0, 0, sourceWidth, sourceHeight);
+  const data = imageData.data;
+  const visited = new Uint8Array(sourceWidth * sourceHeight);
+  const limit = tolerance * tolerance * 3;
+  const seeds: number[] = [
+    0,
+    sourceWidth - 1,
+    (sourceHeight - 1) * sourceWidth,
+    sourceHeight * sourceWidth - 1,
+  ];
+  const queue: number[] = [];
+  for (const seed of seeds) {
+    if (visited[seed]) continue;
+    visited[seed] = 1;
+    queue.push(seed);
+  }
+  while (queue.length > 0) {
+    const index = queue.pop() as number;
+    const offset = index * 4;
+    const r = data[offset];
+    const g = data[offset + 1];
+    const b = data[offset + 2];
+    data[offset + 3] = 0;
+    const x = index % sourceWidth;
+    const y = (index / sourceWidth) | 0;
+    const neighbors = [
+      x > 0 ? index - 1 : -1,
+      x < sourceWidth - 1 ? index + 1 : -1,
+      y > 0 ? index - sourceWidth : -1,
+      y < sourceHeight - 1 ? index + sourceWidth : -1,
+    ];
+    for (const neighbor of neighbors) {
+      if (neighbor < 0 || visited[neighbor]) continue;
+      const n = neighbor * 4;
+      const dr = data[n] - r;
+      const dg = data[n + 1] - g;
+      const db = data[n + 2] - b;
+      if (dr * dr + dg * dg + db * db > limit) continue;
+      visited[neighbor] = 1;
+      queue.push(neighbor);
+    }
+  }
+  context.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+export function renderPixelArt(image: PixelSource, settings: PixelSettings): PixelRender {
+  const sourceWidth = (("naturalWidth" in image && image.naturalWidth) || image.width);
+  const sourceHeight = (("naturalHeight" in image && image.naturalHeight) || image.height);
   if (!sourceWidth || !sourceHeight) throw new Error("The selected image could not be decoded.");
 
   const scale = Math.min(1, MAX_OUTPUT_SIDE / Math.max(sourceWidth, sourceHeight));

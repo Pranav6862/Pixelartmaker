@@ -143,7 +143,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .pf-enter { animation: pf-fade-up 0.5s ease-out both; }
 .pf-enter-lg { --pf-rise: 18px; animation: pf-fade-up 0.55s ease-out 0.1s both; }
-.pf-panel { --pf-rise: 8px; animation: pf-fade-up 0.2s ease-out both; }
+/* Motion follows a single spring curve: it starts instantly, settles softly,
+   and every transition is interruptible mid-flight. */
+:root { --ease-spring: cubic-bezier(0.32, 0.72, 0, 1); }
+.pf-panel { --pf-rise: 8px; animation: pf-fade-up 0.26s var(--ease-spring) both; }
 
 /* Glass buttons: frost + lit edge + depth. Hover animates only cheap
    properties (never the blur radius), and solid fallbacks keep text legible
@@ -254,3 +257,28 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
     transition-duration: 0.01ms !important;
   }
 }
+
+.glass-btn { transition-timing-function: var(--ease-spring); }
+
+.pf-switch {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.28s var(--ease-spring);
+}
+.pf-switch-on { background: var(--pf-cyan); }
+.pf-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.28s var(--ease-spring);
+}
+.pf-switch-on .pf-switch-knob { transform: translateX(16px); }
