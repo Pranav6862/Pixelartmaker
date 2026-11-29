@@ -5,14 +5,14 @@ import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import type { PixelRender } from "@/lib/pixel-art";
 
-// The hero centerpiece: a small cherry blossom tree (Kenney foliage art,
-// CC0) shown as the editor's rotatable 3D scene, gently rotating from the
-// moment it loads. The subject sits on the card's own theme — no buttons, no
-// chrome, just the object. The 3D code and pipeline lazy-load once the hero
-// is on screen (never in the landing bundle); the scene pauses off-screen
-// and on hidden tabs and is disposed with the card. Reduced motion keeps the
-// static PNG.
-const SHOWCASE_FILE = "examples/sakura-tree.png";
+// The hero centerpiece: a CC0 voxel gold sword (Kenney Voxel Pack — free
+// for personal and commercial use) shown as the editor's rotatable 3D
+// scene, gently rotating from the moment it loads. The subject sits on the
+// card's own theme — no buttons, no chrome, just the object. The 3D code
+// and pipeline lazy-load once the hero is on screen (never in the landing
+// bundle); the scene pauses off-screen and on hidden tabs and is disposed
+// with the card. Reduced motion keeps the static PNG.
+const SHOWCASE_FILE = "examples/gold-sword.png";
 
 type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean }>;
 
@@ -74,8 +74,9 @@ function HeroShowcase() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`${base}/${SHOWCASE_FILE}`}
-        alt="A small cherry blossom tree with a soft pink canopy"
-        className={`absolute inset-0 h-full w-full object-contain p-10 sm:p-12 ${live ? "invisible" : ""}`}
+        alt="A gold sword drawn in voxel pixel art"
+        className={`absolute inset-0 h-full w-full object-contain p-12 sm:p-16 ${live ? "invisible" : ""}`}
+        style={{ imageRendering: "pixelated" }}
       />
       {live ? (
         <div className="pf-swap absolute inset-0">

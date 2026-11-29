@@ -65,11 +65,11 @@ check("globals.css sets image-rendering: pixelated", /image-rendering:\s*pixelat
 check("EditorCanvas applies pixelated-canvas to previews", (editorCanvas.match(/pixelated-canvas/g) ?? []).length >= 2);
 
 console.log("safety contracts");
-check("Hero shows its showcase PNG instantly (the calm first impression)", hero.includes("examples/sakura-tree.png"));
+check("Hero shows its showcase PNG instantly (the calm first impression)", hero.includes("examples/gold-sword.png"));
 check("Hero 3D demo lazy-loads ThreePixelPreview (never in the main bundle)", hero.includes('import("@/components/editor/ThreePixelPreview")') && !/import ThreePixelPreview|from\s+"@\/components\/editor\/ThreePixelPreview"/.test(hero));
 check("EditorCanvas wraps the 3D preview in SceneErrorBoundary", editorCanvas.includes("SceneErrorBoundary"));
 check("ThreePixelPreview lazy-loaded (dynamic import, never in the main bundle)", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview"));
-check("hero showcase PNG exists", existsSync(new URL("../public/examples/sakura-tree.png", import.meta.url)));
+check("hero showcase PNG exists", existsSync(new URL("../public/examples/gold-sword.png", import.meta.url)));
 check("ThreePixelPreview pauses while off-screen", threePreview.includes("IntersectionObserver") && threePreview.includes("document.hidden"));
 check("ThreePixelPreview can save a 3D snapshot", threePreview.includes("toBlob"));
 check("ThreePixelPreview can export a 3D model (GLB)", threePreview.includes("GLTFExporter"));
