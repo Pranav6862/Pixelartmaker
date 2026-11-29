@@ -9,7 +9,7 @@ import {
   FilePlus2,
   GitCompareArrows,
   Redo2,
-  Share2,
+  Link2,
   SlidersHorizontal,
   Undo2,
   Upload,
@@ -183,8 +183,8 @@ export default function PixelForgeEditor() {
             </div>
             <span className="mx-1 hidden h-5 w-px bg-white/10 sm:block" />
             <div className="hidden items-center gap-1 sm:flex">
-              <button type="button" onClick={undo} disabled={!canUndo} title="Undo · Ctrl/⌘ Z" aria-label="Undo" className="toolbar-icon"><Undo2 size={17} /></button>
-              <button type="button" onClick={redo} disabled={!canRedo} title="Redo · Ctrl/⌘ Shift Z" aria-label="Redo" className="toolbar-icon"><Redo2 size={17} /></button>
+              <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" aria-label="Undo" className="glass-btn toolbar-icon"><Undo2 size={17} /></button>
+              <button type="button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo" className="glass-btn toolbar-icon"><Redo2 size={17} /></button>
             </div>
           </div>
 
@@ -194,24 +194,24 @@ export default function PixelForgeEditor() {
               onClick={() => setComparison((value) => !value)}
               disabled={!project.image}
               aria-pressed={comparison}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition sm:px-3 ${comparison ? "border-accent-cyan/40 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-800 text-muted-foreground hover:text-accent-ivory"} disabled:cursor-not-allowed disabled:opacity-40`}
+              className={`glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition sm:px-3 ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"} disabled:cursor-not-allowed disabled:opacity-40`}
             ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
-            <button type="button" onClick={shareEditor} aria-label="Share editor" title="Share editor" className="toolbar-action inline-flex h-9 w-9 justify-center px-0 sm:h-auto sm:w-auto sm:justify-start sm:px-3">
-              {shared ? <Check size={15} className="text-accent-emerald" /> : <Share2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Share"}</span>
+            <button type="button" onClick={shareEditor} aria-label="Copy link" title="Copy link" className="glass-btn inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-muted-foreground transition hover:text-accent-ivory sm:w-auto sm:px-3">
+              {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
             </button>
           </div>
         </div>
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
           <div className="grid grid-cols-4 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
-            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition ${mobilePanel === "settings" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/5 bg-charcoal-900 text-accent-ivory"}`}>
+            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition">
               <SlidersHorizontal size={14} /> Settings <ChevronDown size={12} className={mobilePanel === "settings" ? "rotate-180 transition" : "transition"} />
             </button>
-            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border text-[11px] font-medium transition ${mobilePanel === "exports" ? "border-accent-emerald/50 bg-accent-emerald/10 text-accent-emerald" : "border-white/5 bg-charcoal-900 text-accent-ivory"}`}>
+            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition">
               <Download size={14} /> Exports <ChevronDown size={12} className={mobilePanel === "exports" ? "rotate-180 transition" : "transition"} />
             </button>
-            <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo · Ctrl/⌘ Z" className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-white/5 bg-charcoal-900 text-[11px] font-medium text-accent-ivory disabled:opacity-40"><Undo2 size={14} /> Undo</button>
-            <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo · Ctrl/⌘ Shift Z" className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-white/5 bg-charcoal-900 text-[11px] font-medium text-accent-ivory disabled:opacity-40"><Redo2 size={14} /> Redo</button>
+            <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-accent-ivory transition disabled:cursor-not-allowed disabled:opacity-40"><Undo2 size={14} /> Undo</button>
+            <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-accent-ivory transition disabled:cursor-not-allowed disabled:opacity-40"><Redo2 size={14} /> Redo</button>
           </div>
 
           {mobilePanel && (
@@ -241,12 +241,12 @@ export default function PixelForgeEditor() {
             </aside>
           </div>
 
-          <div className="flex items-center justify-between gap-4 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
-            <span>Runs locally in your browser · images are not uploaded</span>
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">Undo: Ctrl/⌘ Z</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">Redo: Ctrl/⌘ Shift Z</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">Export: choose a format</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
+            <span>Runs locally in your browser. Images are not uploaded.</span>
+            <div className="hidden flex-1 flex-wrap items-center justify-center gap-2 lg:flex">
+              <span className="glass-chip">Undo <kbd>Ctrl/⌘ Z</kbd></span>
+              <span className="glass-chip">Redo <kbd>Ctrl/⌘ Shift Z</kbd></span>
+              <span className="glass-chip">Export <span className="glass-chip-hint">choose a format</span></span>
             </div>
             <button type="button" onClick={openImagePicker} className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-ivory">
               <Upload size={13} /> Replace image

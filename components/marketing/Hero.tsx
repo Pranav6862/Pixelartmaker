@@ -20,7 +20,7 @@ const DEMO_PALETTES = [
   { label: "PASTEL", palette: "Pastel" },
 ] as const;
 
-type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number }>;
+type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean }>;
 
 function HeroShowcase() {
   const [active, setActive] = useState(0); // ORIGINAL — the plain PNG
@@ -73,7 +73,7 @@ function HeroShowcase() {
       />
       {showing3d && live && gridKey ? (
         <div className="pf-swap absolute inset-0">
-          <live.Preview rendered={live.grids[gridKey]} pixelSize={8} />
+          <live.Preview rendered={live.grids[gridKey]} pixelSize={8} chrome={false} />
         </div>
       ) : null}
       <div className="absolute inset-x-0 bottom-4 z-[2] flex flex-wrap items-center justify-center gap-1.5 px-4">

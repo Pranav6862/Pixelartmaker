@@ -9,12 +9,14 @@ import { PixelRender } from "@/lib/pixel-art";
 interface ThreePixelPreviewProps {
   rendered: PixelRender;
   pixelSize: number;
+  /** false = bare scene for display (hero demo): no panel chrome, no action buttons. */
+  chrome?: boolean;
 }
 
 /** Cap instanced cubes so huge grids stay smooth; larger grids are strided evenly. */
 const MAX_INSTANCES = 20_000;
 
-export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPreviewProps) {
+export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }: ThreePixelPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
@@ -199,9 +201,10 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
   return (
     <div
       ref={containerRef}
-      className="relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft"
+      className={chrome ? "relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft" : "relative h-full w-full overflow-hidden"}
     >
       <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
+      {chrome ? (
       <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
         <span className="pointer-events-none rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
           Drag to rotate the 3D view
@@ -221,6 +224,7 @@ export default function ThreePixelPreview({ rendered, pixelSize }: ThreePixelPre
           Download 3D (.glb)
         </button>
       </div>
+      ) : null}
     </div>
   );
 }
