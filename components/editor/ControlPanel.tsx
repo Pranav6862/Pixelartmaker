@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS, PALETTE_NAMES, type PixelSettings } from "@/lib/pixel
 interface ControlPanelProps {
   settings: PixelSettings;
   onChange: (settings: PixelSettings) => void;
+  imageLongSide?: number;
 }
 
 const swatches: Record<string, string[]> = {
@@ -18,8 +19,17 @@ const swatches: Record<string, string[]> = {
   Pastel: ["#53777a", "#84a99a", "#f0d2a2", "#e8a88c"],
 };
 
-export default function ControlPanel({ settings, onChange }: ControlPanelProps) {
+export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: ControlPanelProps) {
   const [localSettings, setLocalSettings] = useState<PixelSettings>(settings);
+  // Offer only usable pixel sizes for the loaded image: the fine end stops
+  // where blocks get too small to read as pixels (and grids get too dense to
+  // stay quick), the chunky end stops where the image dissolves into slabs.
+  const pixelMin = imageLongSide > 0 ? Math.max(2, Math.ceil(imageLongSide / 480)) : 2;
+  const pixelMax = imageLongSide > 0 ? Math.min(48, Math.max(pixelMin, Math.ceil(imageLongSide / 16))) : 48;
+  useEffect(() => {
+    const clamped = Math.min(pixelMax, Math.max(pixelMin, settings.pixelSize));
+    if (clamped !== settings.pixelSize) onChange({ ...settings, pixelSize: clamped });
+  }, [settings, onChange, pixelMin, pixelMax]);
   useEffect(() => {
     setLocalSettings(settings);
   }, [settings]);
@@ -41,8 +51,12 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           <button
             type="button"
             onClick={() => {
-              setLocalSettings(DEFAULT_SETTINGS);
-              onChange(DEFAULT_SETTINGS);
+              const reset = {
+                ...DEFAULT_SETTINGS,
+                pixelSize: Math.min(pixelMax, Math.max(pixelMin, DEFAULT_SETTINGS.pixelSize)),
+              };
+              setLocalSettings(reset);
+              onChange(reset);
             }}
             className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
             title="Reset all settings"
@@ -61,10 +75,10 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           <input
             id="pixel-size"
             type="range"
-            min={2}
-            max={48}
+            min={pixelMin}
+            max={pixelMax}
             step={1}
-            value={localSettings.pixelSize}
+            value={Math.min(pixelMax, Math.max(pixelMin, localSettings.pixelSize))}
             onChange={(event) => handleLocalChange("pixelSize", Number(event.target.value))}
             className="w-full cursor-pointer accent-accent-cyan"
           />
@@ -113,14 +127,14 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           <input
             id="color-count"
             type="range"
-            min={2}
+            min={4}
             max={32}
             step={1}
             value={localSettings.colorCount}
             onChange={(event) => handleLocalChange("colorCount", Number(event.target.value))}
             className="w-full cursor-pointer accent-accent-emerald"
           />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">The Original palette is sampled from your image. Presets use up to their available colors.</p>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">Caps how many colors your pixel version uses — Original samples your image, presets use up to their available colors.</p>
         </div>
 
         <fieldset className="space-y-3">
