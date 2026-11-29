@@ -65,7 +65,8 @@ check("globals.css sets image-rendering: pixelated", /image-rendering:\s*pixelat
 check("EditorCanvas applies pixelated-canvas to previews", (editorCanvas.match(/pixelated-canvas/g) ?? []).length >= 2);
 
 console.log("safety contracts");
-check("Hero centerpiece is static PNGs (no WebGL on the landing)", hero.includes("/tree/") && !/three|WebGL|PixelTreeHero/.test(hero));
+check("Hero keeps static PNG stand-ins (instant first paint)", hero.includes("/tree/"));
+check("Hero 3D demo lazy-loads ThreePixelPreview (never in the main bundle)", hero.includes('import("@/components/editor/ThreePixelPreview")') && !/import ThreePixelPreview|from\s+"@\/components\/editor\/ThreePixelPreview"/.test(hero));
 check("EditorCanvas wraps the 3D preview in SceneErrorBoundary", editorCanvas.includes("SceneErrorBoundary"));
 check("ThreePixelPreview lazy-loaded (dynamic import, never in the main bundle)", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview"));
 check("hero tree PNG variants exist", ["gameboy", "snes", "cyberpunk", "ghibli"].every((name) => existsSync(new URL(`../public/tree/${name}.png`, import.meta.url))));

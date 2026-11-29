@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
+import type { PixelRender } from "@/lib/pixel-art";
 
 const TREE_IMAGES = [
   { id: "GAME BOY", file: "gameboy" },
@@ -11,14 +12,72 @@ const TREE_IMAGES = [
   { id: "GHIBLI", file: "ghibli" },
 ] as const;
 
-// The hero centerpiece: the shared pixel-tree art as tiny palette-swap PNGs.
-// Static images keep the landing page free of WebGL and download in
-// milliseconds; the interactive 3D preview lives in the editor.
+// The hero centerpiece: the shared pixel-tree art shown instantly as a
+// palette-swap PNG, then upgraded to the editor's live, slowly rotating 3D
+// scene once the hero is on screen. The 3D code and pipeline are lazy-loaded
+// (never in the landing bundle), work stops when the card leaves the screen,
+// and everything is disposed on unmount. Reduced motion keeps the static PNGs.
+type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number }>;
+
 function HeroTree() {
   const [active, setActive] = useState(3); // GHIBLI, matching the design reference
+  const [live, setLive] = useState<{ Preview: Preview3D; grids: Record<string, PixelRender> } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const palette = TREE_IMAGES[active];
+
+  useEffect(() => {
+    const host = cardRef.current;
+    if (!host) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        io.disconnect();
+        const start = () => {
+          void (async () => {
+            try {
+              const [three, pix] = await Promise.all([
+                import("@/components/editor/ThreePixelPreview"),
+                import("@/lib/pixel-art"),
+              ]);
+              const grids: Record<string, PixelRender> = {};
+              for (const item of TREE_IMAGES) {
+                const image = new Image();
+                image.src = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/tree/${item.file}.png`;
+                await image.decode();
+                grids[item.file] = await pix.renderPixelArt(image, {
+                  pixelSize: 4,
+                  palette: "Original",
+                  colorCount: 32,
+                  dithering: "off",
+                });
+                if (cancelled) return;
+              }
+              setLive({ Preview: three.default, grids });
+            } catch {
+              // Static PNGs stand in if anything fails.
+            }
+          })();
+        };
+        const w = window as Window & { requestIdleCallback?: (cb: () => void) => void };
+        if (w.requestIdleCallback) w.requestIdleCallback(start);
+        else w.setTimeout(start, 250);
+      },
+      { rootMargin: "160px" },
+    );
+    io.observe(host);
+    return () => {
+      cancelled = true;
+      io.disconnect();
+    };
+  }, []);
+
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft sm:aspect-[5/5]">
+    <div
+      ref={cardRef}
+      className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft sm:aspect-[5/5]"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         key={palette.file}
@@ -26,7 +85,12 @@ function HeroTree() {
         alt={`Pixel-art tree in the ${palette.id} palette`}
         className="pf-swap absolute inset-0 h-full w-full object-contain p-8 sm:p-10"
       />
-      <div className="absolute inset-x-0 bottom-4 flex flex-wrap items-center justify-center gap-1.5 px-4">
+      {live ? (
+        <div className="pf-swap absolute inset-0">
+          <live.Preview rendered={live.grids[palette.file]} pixelSize={9} />
+        </div>
+      ) : null}
+      <div className="absolute inset-x-0 bottom-4 z-[2] flex flex-wrap items-center justify-center gap-1.5 px-4">
         {TREE_IMAGES.map((item, index) => (
           <button
             key={item.id}
