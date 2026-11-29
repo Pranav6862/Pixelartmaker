@@ -61,8 +61,8 @@ export default function Hero() {
         style={{ backgroundSize: "32px 32px" }}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] overflow-hidden">
-        <div className="absolute left-[8%] top-16 h-80 w-80 rounded-full bg-accent-cyan/[0.07] blur-[110px]" />
-        <div className="absolute right-[6%] top-36 h-80 w-80 rounded-full bg-emerald-400/[0.06] blur-[120px]" />
+        <div className="absolute left-[8%] top-16 h-80 w-80 rounded-full bg-accent-cyan/7 blur-[110px]" />
+        <div className="absolute right-[6%] top-36 h-80 w-80 rounded-full bg-emerald-400/6 blur-[120px]" />
       </div>
       {accentPixels.map((pixel, index) => (
         <span
@@ -129,7 +129,7 @@ export default function Hero() {
         </div>
 
         <div className="pf-enter-lg relative mx-auto w-full max-w-[480px]">
-          <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/[0.06] blur-3xl" />
+          <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/6 blur-3xl" />
           <HeroTree />
         </div>
       </div>
