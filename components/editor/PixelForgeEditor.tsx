@@ -8,8 +8,8 @@ import {
   Download,
   FilePlus2,
   GitCompareArrows,
-  Redo2,
   Link2,
+  Redo2,
   SlidersHorizontal,
   Undo2,
   Upload,
@@ -19,12 +19,13 @@ import Navbar from "@/components/shared/Navbar";
 import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
-import { DEFAULT_SETTINGS, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import { DEFAULT_SETTINGS, keyOutBackground, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 
 interface EditorProject {
   image: HTMLImageElement | null;
   imageData: string | null;
   fileName: string;
+  fileSize: number;
   settings: PixelSettings;
 }
 
@@ -34,8 +35,15 @@ const initialProject: EditorProject = {
   image: null,
   imageData: null,
   fileName: "",
+  fileSize: 0,
   settings: DEFAULT_SETTINGS,
 };
+
+function formatBytes(bytes: number): string {
+  if (!bytes) return "";
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
 
 export default function PixelForgeEditor() {
   const [project, setProject] = useState<EditorProject>(initialProject);
@@ -50,6 +58,9 @@ export default function PixelForgeEditor() {
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
   const [notice, setNotice] = useState("");
   const [shared, setShared] = useState(false);
+  const [removeBg, setRemoveBg] = useState(false);
+  const [form, setForm] = useState<"pixel" | "smooth">("pixel");
+  const [keyed, setKeyed] = useState<HTMLCanvasElement | null>(null);
 
   const commit = useCallback((next: EditorProject, forceHistory = false) => {
     const previous = projectRef.current;
@@ -97,7 +108,6 @@ export default function PixelForgeEditor() {
     lastEditAt.current = 0;
   }, [clearPendingSettingsCommit]);
 
-
   const handleSettingsChange = useCallback((settings: PixelSettings) => {
     // Throttle commits to at most one per 100ms (leading + trailing) so slider
     // drags stay smooth instead of re-rendering the full pipeline per event.
@@ -118,7 +128,7 @@ export default function PixelForgeEditor() {
     }
   }, [commit, clearPendingSettingsCommit]);
 
-  const handleImageUpload = useCallback((image: HTMLImageElement, fileName: string, dataUrl: string) => {
+  const handleImageUpload = useCallback((image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => {
     clearPendingSettingsCommit();
     setComparison(false);
     setRendered(null);
@@ -127,12 +137,38 @@ export default function PixelForgeEditor() {
       image,
       imageData: dataUrl,
       fileName: fileName || "pixel-art-image",
+      fileSize,
     }, true);
   }, [commit, clearPendingSettingsCommit]);
 
   const handleProcessed = useCallback((result: PixelRender | null) => {
     setRendered(result);
   }, []);
+
+  // "Remove background" runs locally: flood-fill the solid background out from
+  // the corners. The keyed cutout feeds both the pixel pipeline and the 3D.
+  useEffect(() => {
+    if (!project.image || !removeBg) {
+      setKeyed(null);
+      return;
+    }
+    let cancelled = false;
+    const frame = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      try {
+        const canvas = keyOutBackground(project.image!);
+        if (!cancelled) setKeyed(canvas);
+      } catch {
+        if (!cancelled) setKeyed(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [project.image, removeBg]);
+
+  const source = removeBg && keyed ? keyed : project.image;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -167,6 +203,44 @@ export default function PixelForgeEditor() {
   const openImagePicker = () => document.getElementById("pixel-upload-input")?.click();
   const canUndo = undoStack.current.length > 0;
   const canRedo = redoStack.current.length > 0;
+
+  const sourceControls = (
+    <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-3.5">
+      <div className="flex items-center gap-3">
+        <div className="checkerboard h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-white/10">
+          {project.imageData ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={project.imageData} alt="" className="h-full w-full object-cover" />
+          ) : null}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-accent-ivory">{project.fileName || "No image selected"}</p>
+          <p className="text-[11px] text-muted-foreground">
+            {project.image ? `${project.image.naturalWidth} × ${project.image.naturalHeight}${project.fileSize ? ` · ${formatBytes(project.fileSize)}` : ""}` : "Drop an image in the workspace to start"}
+          </p>
+        </div>
+        <button type="button" onClick={openImagePicker} disabled={!project.image} className="glass-btn shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">Replace</button>
+      </div>
+      <button type="button" onClick={() => setRemoveBg((value) => !value)} aria-pressed={removeBg} disabled={!project.image} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40">
+        <span>
+          <strong className="block text-xs font-semibold text-accent-ivory">Remove background</strong>
+          <small className="block text-[11px] text-muted-foreground">Clears a solid background to transparent, in this browser</small>
+        </span>
+        <span className={`pf-switch ${removeBg ? "pf-switch-on" : ""}`} aria-hidden="true"><span className="pf-switch-knob" /></span>
+      </button>
+    </section>
+  );
+
+  const formControls = (
+    <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-3.5">
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">3D form</p>
+      <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-charcoal-900 p-1">
+        <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} className={`rounded-lg px-2 py-2 text-xs font-medium transition ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
+        <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} className={`rounded-lg px-2 py-2 text-xs font-medium transition ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
+      </div>
+      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Pixel blocks rebuild your styled pixels as 3D cubes. Smooth solid inflates the image itself into a solid object.</p>
+    </section>
+  );
 
   return (
     <div className="min-h-screen bg-charcoal-900 text-accent-ivory">
@@ -216,29 +290,38 @@ export default function PixelForgeEditor() {
 
           {mobilePanel && (
             <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-3 lg:hidden">
-              {mobilePanel === "settings"
-                ? <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
-                : <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />}
+              {mobilePanel === "settings" ? (
+                <div className="space-y-2.5">
+                  {sourceControls}
+                  {formControls}
+                  <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+                </div>
+              ) : (
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+              )}
             </div>
           )}
 
-          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-120px)] lg:grid-cols-[280px_minmax(0,1fr)_310px]">
-            <aside className="hidden min-h-0 overflow-y-auto p-3 lg:block">
-              <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-120px)] lg:grid-cols-[360px_minmax(0,1fr)]">
+            <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-3 lg:block">
+              <div className="space-y-2.5">
+                {sourceControls}
+                <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+                {formControls}
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+              </div>
             </aside>
 
             <EditorCanvas
               image={project.image}
+              source={source}
+              form={form}
               settings={project.settings}
               rendered={rendered}
               comparison={comparison}
               onImageUpload={handleImageUpload}
               onProcessed={handleProcessed}
             />
-
-            <aside className="hidden min-h-0 overflow-y-auto p-3 lg:block">
-              <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
-            </aside>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">

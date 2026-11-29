@@ -11,17 +11,21 @@ const ThreePixelPreview = dynamic(() => import("@/components/editor/ThreePixelPr
   ssr: false,
   loading: () => (
     <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 text-sm text-muted-foreground">
-      Loading 3D view…
+      Building 3D…
     </div>
   ),
 });
 
 interface EditorCanvasProps {
   image: HTMLImageElement | null;
+  /** What the pipeline consumes: the original, or the keyed cutout. */
+  source: HTMLImageElement | HTMLCanvasElement | null;
+  /** 3D form: styled pixel blocks, or the image inflated into a smooth solid. */
+  form: "pixel" | "smooth";
   settings: PixelSettings;
   rendered: PixelRender | null;
   comparison: boolean;
-  onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string) => void;
+  onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => void;
   onProcessed: (render: PixelRender | null) => void;
 }
 
@@ -40,6 +44,8 @@ function drawPreviewCanvas(canvas: HTMLCanvasElement | null, render: PixelRender
 
 export default function EditorCanvas({
   image,
+  source,
+  form,
   settings,
   rendered,
   comparison,
@@ -49,7 +55,9 @@ export default function EditorCanvas({
   const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const [view3d, setView3d] = useState(false);
+  const [view3d, setView3d] = useState(true);
+  const [readyFor, setReadyFor] = useState<{ render: PixelRender | null; form: string }>({ render: null, form: "" });
+  const sceneReady = readyFor.render === rendered && readyFor.form === form;
   const [zoom, setZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const attachVisibleCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
@@ -59,7 +67,7 @@ export default function EditorCanvas({
   }, [rendered]);
 
   useEffect(() => {
-    if (!image) {
+    if (!source) {
       onProcessed(null);
       setProcessing(false);
       return;
@@ -74,7 +82,7 @@ export default function EditorCanvas({
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;
       try {
-        const nextRender = renderPixelArt(image, settings);
+        const nextRender = renderPixelArt(source, settings);
         if (!cancelled) onProcessed(nextRender);
       } catch (caught) {
         if (!cancelled) {
@@ -88,7 +96,7 @@ export default function EditorCanvas({
       cancelled = true;
       window.cancelAnimationFrame(frame);
     };
-  }, [image, settings, onProcessed]);
+  }, [source, settings, onProcessed]);
 
   useEffect(() => {
     drawPreviewCanvas(visibleCanvasRef.current, rendered);
@@ -121,7 +129,7 @@ export default function EditorCanvas({
           setError("This image has too many pixels to process safely. Please use an image under 40 megapixels.");
           return;
         }
-        onImageUpload(nextImage, file.name, dataUrl);
+        onImageUpload(nextImage, file.name, dataUrl, file.size);
       };
       nextImage.src = dataUrl;
     };
@@ -141,7 +149,7 @@ export default function EditorCanvas({
           const dataUrl = reader.result;
           if (typeof dataUrl !== "string") return;
           const sampleImage = new window.Image();
-          sampleImage.onload = () => onImageUpload(sampleImage, "sample-portrait.jpg", dataUrl);
+          sampleImage.onload = () => onImageUpload(sampleImage, "sample-portrait.jpg", dataUrl, blob.size);
           sampleImage.src = dataUrl;
         };
         reader.readAsDataURL(blob);
@@ -179,6 +187,13 @@ export default function EditorCanvas({
         className="sr-only"
         onChange={handleInput}
       />
+
+      {!comparison && image && (
+        <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+          <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
+          <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="mx-4 mt-4 rounded-lg border border-red-400/30 bg-red-950/30 px-4 py-3 text-sm text-red-200 sm:mx-6">
@@ -251,10 +266,16 @@ export default function EditorCanvas({
                       </div>
                     }
                   >
-                    <ThreePixelPreview rendered={rendered} pixelSize={settings.pixelSize} />
+                    <ThreePixelPreview
+                      rendered={rendered}
+                      pixelSize={settings.pixelSize}
+                      texture={form === "smooth" ? source ?? undefined : undefined}
+                      showFloor
+                      onReady={() => setReadyFor({ render: rendered, form })}
+                    />
                   </SceneErrorBoundary>
                   <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted-foreground">
-                    Drag to rotate · transparent cells are skipped · very large grids are simplified · exports stay 2D
+                    Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
                   </p>
                 </div>
               ) : (
@@ -273,6 +294,7 @@ export default function EditorCanvas({
               )}
             </div>
 
+            {(!view3d || comparison) && (
             <div className="pointer-events-none absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/95 p-1 shadow-soft backdrop-blur sm:bottom-6 sm:right-6">
               <button
                 type="button"
@@ -296,27 +318,15 @@ export default function EditorCanvas({
                 aria-label="Reset zoom"
                 className="pointer-events-auto flex h-9 items-center justify-center rounded-lg px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
               >Fit</button>
-              {!comparison && rendered && (
-                <>
-                  <span className="mx-1 h-5 w-px bg-white/10" />
-                  <button
-                    type="button"
-                    onClick={() => setView3d((value) => !value)}
-                    aria-pressed={view3d}
-                    aria-label="Toggle 3D view"
-                    title="View the pixel grid as 3D blocks (drag to rotate)"
-                    className={`pointer-events-auto flex h-9 items-center justify-center rounded-lg px-2.5 text-[11px] font-medium transition ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:bg-charcoal-700 hover:text-accent-ivory"}`}
-                  >3D</button>
-                </>
-              )}
             </div>
+            )}
           </div>
         )}
 
-      {processing && image && (
+      {((processing && image) || (view3d && rendered && !comparison && !sceneReady)) && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/45 backdrop-blur-[2px]" aria-live="polite">
           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-charcoal-800 px-4 py-3 text-sm text-accent-ivory shadow-soft">
-            <LoaderCircle className="animate-spin text-accent-cyan" size={18} /> Rendering pixel art…
+            <LoaderCircle className="animate-spin text-accent-cyan" size={18} /> {processing ? "Building pixels…" : "Building 3D…"}
           </div>
         </div>
       )}

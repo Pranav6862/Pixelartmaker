@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { useEffect, useRef, useState } from "react";
+import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
+import { ChevronDown } from "lucide-react";
 import { PixelRender } from "@/lib/pixel-art";
+
+interface ThreePreviewStats {
+  triangles: number;
+  vertices: number;
+}
 
 interface ThreePixelPreviewProps {
   rendered: PixelRender;
@@ -13,16 +19,32 @@ interface ThreePixelPreviewProps {
   chrome?: boolean;
   /** Optional artwork texture mapped onto the front face of the extrusion. */
   texture?: HTMLImageElement | HTMLCanvasElement;
+  /** Studio only: a quiet floor grid and a soft contact shadow under the model. */
+  showFloor?: boolean;
+  /** Fires once the scene is built, with its size stats. */
+  onReady?: (stats: ThreePreviewStats) => void;
 }
 
 /** Cap instanced cubes so huge grids stay smooth; larger grids are strided evenly. */
 const MAX_INSTANCES = 20_000;
 
-export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, texture }: ThreePixelPreviewProps) {
+function formatCount(value: number): string {
+  return value >= 10_000 ? `${(value / 1000).toFixed(1)}k` : value.toLocaleString();
+}
+
+export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, texture, showFloor = false, onReady }: ThreePixelPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
-  const requestGlbRef = useRef<(() => void) | null>(null);
+  const requestModelRef = useRef<((format: "glb" | "obj" | "stl") => void) | null>(null);
+  const apiRef = useRef<{ setWireframe: (on: boolean) => void; setClay: (on: boolean) => void; setSpin: (on: boolean) => void; resetCamera: () => void } | null>(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
+  const [wireframe, setWireframe] = useState(false);
+  const [clayView, setClayView] = useState(false);
+  const [spin, setSpin] = useState(true);
+  const [stats, setStats] = useState<ThreePreviewStats | null>(null);
+  const [downloadOpen, setDownloadOpen] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -31,13 +53,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
 
     // Read the pixel grid (small canvas: one cell per output block).
     const context = rendered.pixelGrid.getContext("2d", { willReadFrequently: true });
-    if (!context) return;
+    if (!context) {
+      onReadyRef.current?.({ triangles: 0, vertices: 0 });
+      return;
+    }
     const gridWidth = rendered.pixelGrid.width;
     const gridHeight = rendered.pixelGrid.height;
     const gridData = context.getImageData(0, 0, gridWidth, gridHeight).data;
 
     const totalCells = gridWidth * gridHeight;
     const stride = Math.max(1, Math.ceil(Math.sqrt(totalCells / MAX_INSTANCES)));
+    let triangleCount = 0;
+    let vertexCount = 0;
 
     // Scene setup.
     const scene = new Scene();
@@ -47,6 +74,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     try {
       renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
     } catch {
+      onReadyRef.current?.({ triangles: 0, vertices: 0 });
       return; // WebGL unavailable; the 2D preview still works.
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -248,6 +276,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
       subject = new Mesh(geometry, solidMaterial);
       disposables.push(geometry, solidMaterial, solidTexture);
+      triangleCount = indices.length / 3;
+      vertexCount = sampleTotal * 2;
     } else {
       // Voxel mode (studio): one cube per sampled pixel via InstancedMesh.
       // Note: per-instance colors (setColorAt) work without `vertexColors:
@@ -288,6 +318,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       instancedMesh.count = count;
       instancedMesh.instanceMatrix.needsUpdate = true;
       if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
+      triangleCount = count * 12;
+      vertexCount = count * 24;
       subject = instancedMesh;
       disposables.push(boxGeometry, voxelMaterial);
     }
@@ -308,6 +340,78 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     controls.autoRotate = !reducedMotion;
     controls.autoRotateSpeed = 0.8;
+    controls.saveState();
+
+    // Studio floor: a quiet grid and a soft contact shadow ground the model.
+    if (showFloor) {
+      const floorSize = Math.max(worldWidth, worldHeight) * 1.5;
+      const grid = new GridHelper(floorSize, 22, 0x39423f, 0x2c3431);
+      const gridMaterial = grid.material as unknown as { transparent: boolean; opacity: number };
+      gridMaterial.transparent = true;
+      gridMaterial.opacity = 0.5;
+      grid.position.y = -worldHeight / 2 - worldHeight * 0.08;
+      scene.add(grid);
+      const shadowCanvas = document.createElement("canvas");
+      shadowCanvas.width = 128;
+      shadowCanvas.height = 128;
+      const shadowContext = shadowCanvas.getContext("2d");
+      if (shadowContext) {
+        const gradient = shadowContext.createRadialGradient(64, 64, 8, 64, 64, 64);
+        gradient.addColorStop(0, "rgba(0,0,0,0.42)");
+        gradient.addColorStop(1, "rgba(0,0,0,0)");
+        shadowContext.fillStyle = gradient;
+        shadowContext.fillRect(0, 0, 128, 128);
+      }
+      const shadowTexture = new CanvasTexture(shadowCanvas);
+      const shadowGeometry = new PlaneGeometry(worldWidth * 1.25, worldWidth * 1.25);
+      const shadowMaterial = new MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false });
+      const shadow = new Mesh(shadowGeometry, shadowMaterial);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = grid.position.y + worldHeight * 0.012;
+      scene.add(shadow);
+      disposables.push(grid, shadowGeometry, shadowMaterial, shadowTexture);
+    }
+
+    // View controls drive the live scene without rebuilding it.
+    const subjectMaterials = (Array.isArray(subject.material) ? subject.material : [subject.material]) as (MeshBasicMaterial | MeshStandardMaterial)[];
+    const savedMaps = subjectMaterials.map((material) => material.map ?? null);
+    const savedInstanceColors = subject instanceof InstancedMesh ? subject.instanceColor?.array.slice(0) : undefined;
+    apiRef.current = {
+      setWireframe(on) {
+        for (const material of subjectMaterials) material.wireframe = on;
+      },
+      setClay(on) {
+        for (let i = 0; i < subjectMaterials.length; i++) {
+          const material = subjectMaterials[i];
+          material.map = on ? null : savedMaps[i];
+          material.color.set(on ? 0xd8d1c4 : 0xffffff);
+          material.needsUpdate = true;
+        }
+        if (subject instanceof InstancedMesh && subject.instanceColor && savedInstanceColors) {
+          const colors = subject.instanceColor.array as Float32Array;
+          if (on) {
+            for (let i = 0; i < colors.length; i += 3) {
+              colors[i] = 0.85;
+              colors[i + 1] = 0.82;
+              colors[i + 2] = 0.76;
+            }
+          } else {
+            colors.set(savedInstanceColors);
+          }
+          subject.instanceColor.needsUpdate = true;
+        }
+      },
+      setSpin(on) {
+        controls.autoRotate = on && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      },
+      resetCamera() {
+        controls.reset();
+      },
+    };
+
+    const statsResult = { triangles: triangleCount, vertices: vertexCount };
+    setStats(statsResult);
+    onReadyRef.current?.(statsResult);
 
     // Smooth intro: the scene eases in from a slight angle (skipped for reduced motion).
     const intro = { t: reducedMotion ? 1 : 0 };
@@ -324,29 +428,33 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     const capture = { wanted: false };
     requestCaptureRef.current = () => { capture.wanted = true; };
 
-    // "Download 3D (.glb)": exports the voxel model as a standard 3D file
-    // (opens in Blender, online viewers, game engines). Loaded on demand.
-    requestGlbRef.current = () => {
+    // 3D downloads: exported from the live scene, each exporter loaded on demand.
+    requestModelRef.current = (format) => {
       void (async () => {
         try {
-          const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
-          const exporter = new GLTFExporter();
-          exporter.parse(
-            subject,
-            (result) => {
-              const blob = new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
-              const url = URL.createObjectURL(blob);
-              const anchor = document.createElement("a");
-              anchor.href = url;
-              anchor.download = "pixelforge-model.glb";
-              document.body.appendChild(anchor);
-              anchor.click();
-              anchor.remove();
-              window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-            },
-            () => undefined,
-            { binary: true },
-          );
+          let blob: Blob;
+          if (format === "glb") {
+            const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
+            const data = await new Promise<ArrayBuffer>((resolve, reject) => {
+              new GLTFExporter().parse(subject, (value) => resolve(value as ArrayBuffer), () => reject(new Error("export failed")), { binary: true });
+            });
+            blob = new Blob([data], { type: "model/gltf-binary" });
+          } else if (format === "obj") {
+            const { OBJExporter } = await import("three/examples/jsm/exporters/OBJExporter.js");
+            blob = new Blob([new OBJExporter().parse(subject)], { type: "text/plain" });
+          } else {
+            const { STLExporter } = await import("three/examples/jsm/exporters/STLExporter.js");
+            const data = new STLExporter().parse(subject, { binary: true });
+            blob = new Blob([data], { type: "model/stl" });
+          }
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = `pixelforge-model.${format}`;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
         } catch {
           // Export is a convenience; the preview keeps working without it.
         }
@@ -393,13 +501,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       window.removeEventListener("resize", handleResize);
       visibility.disconnect();
       requestCaptureRef.current = null;
-      requestGlbRef.current = null;
+      requestModelRef.current = null;
+      apiRef.current = null;
       controls.dispose();
       scene.remove(subject);
       for (const item of disposables) item.dispose();
       renderer.dispose();
     };
-  }, [rendered, pixelSize]);
+  }, [rendered, pixelSize, texture, showFloor]);
+
+  useEffect(() => { apiRef.current?.setWireframe(wireframe); }, [wireframe]);
+  useEffect(() => { apiRef.current?.setClay(clayView); }, [clayView]);
+  useEffect(() => { apiRef.current?.setSpin(spin); }, [spin]);
 
   return (
     <div
@@ -408,25 +521,36 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     >
       <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
       {chrome ? (
-      <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-2">
-        <span className="pointer-events-none rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
-          Drag to rotate the 3D view
-        </span>
-        <button
-          type="button"
-          onClick={() => requestCaptureRef.current?.()}
-          className="glass-btn rounded-lg px-3 py-1 text-xs font-medium text-accent-ivory hover:text-accent-cyan"
-        >
-          Save 3D PNG
-        </button>
-        <button
-          type="button"
-          onClick={() => requestGlbRef.current?.()}
-          className="glass-btn rounded-lg px-3 py-1 text-xs font-medium text-accent-ivory hover:text-accent-cyan"
-        >
-          Download 3D (.glb)
-        </button>
-      </div>
+        <>
+          <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
+            Drag to rotate
+          </span>
+          <div className="absolute inset-x-0 bottom-3 z-10 flex flex-wrap items-center justify-center gap-2 px-3">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+              <button type="button" onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${wireframe ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Wireframe</button>
+              <button type="button" onClick={() => setClayView((value) => !value)} aria-pressed={clayView} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${clayView ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Clay</button>
+              <button type="button" onClick={() => setSpin((value) => !value)} aria-pressed={spin} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${spin ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Spin</button>
+              <button type="button" onClick={() => apiRef.current?.resetCamera()} className="glass-btn rounded-lg px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-accent-ivory">Reset</button>
+              {stats ? <span className="glass-chip px-2.5 py-1 text-[11px] tabular-nums">{formatCount(stats.triangles)} tris · {formatCount(stats.vertices)} verts</span> : null}
+            </div>
+            <div className="relative">
+              <button type="button" onClick={() => setDownloadOpen((value) => !value)} aria-expanded={downloadOpen} className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium text-accent-ivory hover:text-accent-cyan">
+                Download 3D <ChevronDown size={13} className={downloadOpen ? "rotate-180 transition" : "transition"} />
+              </button>
+              {downloadOpen ? (
+                <>
+                  <button type="button" aria-label="Close download menu" tabIndex={-1} onClick={() => setDownloadOpen(false)} className="fixed inset-0 z-0 cursor-default" />
+                  <div className="absolute bottom-full right-0 z-10 mb-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-charcoal-900/95 shadow-soft backdrop-blur">
+                    <button type="button" onClick={() => { requestCaptureRef.current?.(); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Save 3D PNG</button>
+                    <button type="button" onClick={() => { requestModelRef.current?.("glb"); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Download .glb</button>
+                    <button type="button" onClick={() => { requestModelRef.current?.("obj"); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Download .obj</button>
+                    <button type="button" onClick={() => { requestModelRef.current?.("stl"); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Download .stl</button>
+                  </div>
+                </>
+              ) : null}
+            </div>
+          </div>
+        </>
       ) : null}
     </div>
   );
