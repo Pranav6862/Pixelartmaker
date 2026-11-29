@@ -31,6 +31,7 @@ const threePreview = code("components/editor/ThreePixelPreview.tsx");
 const scrollAnimations = code("components/shared/ScrollAnimations.tsx");
 const editorCanvas = code("components/editor/EditorCanvas.tsx");
 const hero = code("components/marketing/Hero.tsx");
+const gallery = code("components/marketing/ExampleGallery.tsx");
 const globals = read("styles/globals.css");
 const pkg = JSON.parse(read("package.json"));
 
@@ -72,6 +73,8 @@ check("hero tree PNG variants exist", ["gameboy", "snes", "cyberpunk", "ghibli"]
 check("ThreePixelPreview pauses while off-screen", threePreview.includes("IntersectionObserver") && threePreview.includes("document.hidden"));
 check("ThreePixelPreview can save a 3D snapshot", threePreview.includes("toBlob"));
 check("ThreePixelPreview can export a 3D model (GLB)", threePreview.includes("GLTFExporter"));
+check("Gallery 3D demo lazy-loads ThreePixelPreview (never in the main bundle)", gallery.includes('import("@/components/editor/ThreePixelPreview")') && !/import ThreePixelPreview/.test(gallery));
+check("Gallery 3D demo wraps the scene in SceneErrorBoundary with a static fallback", gallery.includes("SceneErrorBoundary") && gallery.includes("StaticShowcase"));
 
 if (failures > 0) {
   console.error(`\n${failures} 3D guard check(s) failed`);
