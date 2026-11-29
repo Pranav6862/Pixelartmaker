@@ -9,9 +9,8 @@ import {
   FilePlus2,
   GitCompareArrows,
   Link2,
-  Redo2,
   SlidersHorizontal,
-  Undo2,
+  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
@@ -206,17 +205,6 @@ export default function PixelForgeEditor() {
   const canUndo = undoStack.current.length > 0;
   const canRedo = redoStack.current.length > 0;
 
-  const historyControls = (
-    <div className="pf-panel grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-charcoal-800 p-1.5">
-      <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
-        <Undo2 size={15} /> Undo
-      </button>
-      <button type="button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
-        <Redo2 size={15} /> Redo
-      </button>
-    </div>
-  );
-
   const sourceControls = (
     <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-3.5">
       <div className="flex items-center gap-3">
@@ -268,6 +256,15 @@ export default function PixelForgeEditor() {
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${project.image ? "bg-accent-emerald" : "bg-muted-foreground"}`} />
               <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName || "No image selected"}</span>
             </div>
+            <button
+              type="button"
+              onClick={openImagePicker}
+              disabled={!project.image}
+              title="Replace image"
+              className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+            >
+              <Upload size={14} /> Replace
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -298,7 +295,6 @@ export default function PixelForgeEditor() {
             <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-3 lg:hidden">
               {mobilePanel === "settings" ? (
                 <div className="space-y-2.5">
-                  {historyControls}
                   {sourceControls}
                   {formControls}
                   <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
@@ -312,7 +308,6 @@ export default function PixelForgeEditor() {
           <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] lg:grid-cols-[340px_minmax(0,1fr)_310px]">
             <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-3 lg:block">
               <div className="space-y-2.5">
-                {historyControls}
                 {sourceControls}
                 {formControls}
                 <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
@@ -328,6 +323,10 @@ export default function PixelForgeEditor() {
               comparison={comparison}
               onImageUpload={handleImageUpload}
               onProcessed={handleProcessed}
+              onUndo={undo}
+              onRedo={redo}
+              canUndo={canUndo}
+              canRedo={canRedo}
             />
 
             <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-3 lg:block">
