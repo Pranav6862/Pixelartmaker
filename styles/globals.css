@@ -15,8 +15,8 @@
   --color-border: rgb(var(--pf-border-rgb));
   --color-input: rgb(var(--pf-border-rgb));
   --color-ring: rgb(var(--pf-cyan-rgb));
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-pixel: "Silkscreen", ui-monospace, monospace;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --shadow-soft: 0 16px 48px rgba(0, 0, 0, 0.18);
