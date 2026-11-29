@@ -10,7 +10,7 @@ const RETRO_AVATAR: PixelSettings = { pixelSize: 10, colorCount: 4, palette: "Ga
 /** A slim title bar that makes each demo look like a small app window. */
 function WindowFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <figure className="overflow-hidden rounded-2xl border border-white/10 bg-charcoal-900 shadow-soft">
+    <figure className="scroll-clip overflow-hidden rounded-2xl border border-white/10 bg-charcoal-900 shadow-soft">
       <div className="flex items-center gap-2.5 border-b border-white/8 bg-charcoal-800/80 px-4 py-2.5">
         <span className="flex gap-1.5" aria-hidden="true">
           <span className="h-2 w-2 rounded-full bg-white/15" />
@@ -133,14 +133,14 @@ function Showcase() {
       <div className="relative bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`${BASE}/examples/showcase.png`}
-          alt="Pixel art showcase: a cabin glowing under a starry night sky, drawn on a black editor grid"
+          src={`${BASE}/examples/showcase-3d.png`}
+          alt="3D-converted pixel art: a cabin at night rebuilt as chunky glowing cubes on a black grid"
           className="block h-44 w-full object-cover"
           loading="lazy"
           decoding="async"
         />
       </div>
-      <Caption title="Night cabin" chip="showcase · static" />
+      <Caption title="Night cabin, in 3D" chip="3D · showcase" />
     </WindowFrame>
   );
 }

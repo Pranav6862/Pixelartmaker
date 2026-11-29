@@ -101,6 +101,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prose-pixel code { border-radius: 0.3rem; background: rgb(var(--pf-panel-rgb)); padding: 0.12rem 0.35rem; color: var(--pf-cyan); font-family: ui-monospace, monospace; font-size: 0.88em; }
 .prose-pixel .legal-note { margin-top: 2rem; border-left: 2px solid var(--pf-orange); padding: 0.15rem 0 0.15rem 1rem; font-size: 0.83rem; }
 
+/* Soft crossfade when the hero tree swaps palette. */
+@keyframes pf-swap {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+.pf-swap { animation: pf-swap 0.25s ease-out both; }
+
+/* Clip reveal for showcase visuals (opened by ScrollAnimations). */
+.scroll-clip { transition: clip-path 0.75s cubic-bezier(0.16, 1, 0.3, 1); }
+
 /* Entrance fades (same timing as the entrance motion props). */
 @keyframes pf-fade-up {
   from { opacity: 0; transform: translateY(var(--pf-rise, 14px)); }
