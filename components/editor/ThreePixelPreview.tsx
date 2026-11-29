@@ -105,10 +105,12 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       }
     }
     const BEVEL_CELLS = 7;
-    // Cells are flush at the front face; the bevel tapers the back, so the
-    // silhouette reads as one solid with a sculpted underside — never a
-    // floating plate. The optional artwork texture sits flush on that face.
-    const faceZ = cubeEdge * 1.72;
+    // Real depth: the solid is about a fifth as deep as the artwork is wide
+    // (like a chunky 3D game item) — cells sit flush at the front face and
+    // bevel toward the back, never a floating plate. The optional artwork
+    // texture sits flush on that face.
+    const maxDepth = Math.min(gridWidth, gridHeight) * pixelSize * 0.22;
+    const faceZ = maxDepth / 2;
 
     const color = new Color();
     const matrix = new Matrix4();
@@ -123,13 +125,13 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
         color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
         const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
         const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
-        const thickness = (0.5 + 2.5 * Math.sqrt(bevel)) * (0.88 + 0.24 * luma);
+        const depth = maxDepth * (0.45 + 0.55 * Math.sqrt(bevel)) * (0.92 + 0.16 * luma);
         position.set(
           (x - gridWidth / 2) * pixelSize,
           -(y - gridHeight / 2) * pixelSize,
-          faceZ - (thickness * cubeEdge) / 2
+          faceZ - depth / 2
         );
-        scale.set(1, 1, thickness);
+        scale.set(1, 1, depth / cubeEdge);
         matrix.compose(position, orientation, scale);
         instancedMesh.setMatrixAt(count, matrix);
         instancedMesh.setColorAt(count, color);
