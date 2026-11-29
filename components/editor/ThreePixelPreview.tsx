@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
@@ -119,7 +119,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const v = gridHeight > 1 ? 1 - y / (gridHeight - 1) : 0;
           positions[i * 3] = wx;
           positions[i * 3 + 1] = wy;
-          positions[i * 3 + 2] = maxBulge * Math.sqrt(bevel) - maxBulge / 2;
+          positions[i * 3 + 2] = maxBulge * (0.3 + 0.7 * Math.sqrt(bevel)) - maxBulge / 2;
           uvs[i * 2] = u;
           uvs[i * 2 + 1] = v;
           const j = (totalCells + i) * 3;
@@ -162,7 +162,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       geometry.setAttribute("color", new BufferAttribute(colors, 3));
       const solidTexture = new CanvasTexture(texture);
       solidTexture.colorSpace = SRGBColorSpace;
-      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, alphaTest: 0.5 });
+      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, alphaTest: 0.5, side: DoubleSide });
       subject = new Mesh(geometry, solidMaterial);
       disposables.push(geometry, solidMaterial, solidTexture);
     } else {
