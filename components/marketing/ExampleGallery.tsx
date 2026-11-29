@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { type PixelSettings, type PixelRender } from "@/lib/pixel-art";
-import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { type PixelSettings } from "@/lib/pixel-art";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 const RETRO_AVATAR: PixelSettings = { pixelSize: 10, colorCount: 4, palette: "Game Boy", dithering: "bayer" };
-
-type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number }>;
 
 /** A slim title bar that makes each demo look like a small app window. */
 function WindowFrame({ title, delay = 0, children }: { title: string; delay?: number; children: ReactNode }) {
@@ -132,89 +129,20 @@ function LivePair() {
   );
 }
 
-function StaticShowcase() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={`${BASE}/examples/showcase-3d.png`}
-      alt="3D-converted pixel art: a cabin at night rebuilt as chunky glowing cubes on a black grid"
-      className="block h-64 w-full object-cover"
-      loading="lazy"
-      decoding="async"
-    />
-  );
-}
-
-/**
- * The finished piece: the showcase image turned into the editor's real,
- * rotatable 3D scene — loaded only when this card scrolls near, exported from
- * the shared pipeline, and torn down with the card. Until then (and if WebGL is
- * unavailable) the static image stands in.
- */
 function Showcase() {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const [live, setLive] = useState<{ Preview: Preview3D; rendered: PixelRender } | null>(null);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    const image = host.querySelector("img");
-    if (!image) return;
-    let cancelled = false;
-    let observer: IntersectionObserver | null = null;
-
-    const start = async () => {
-      try {
-        if (typeof image.decode === "function") await image.decode();
-        if (cancelled || !image.naturalWidth) return;
-        const [lib, mod] = await Promise.all([
-          import("@/lib/pixel-art"),
-          import("@/components/editor/ThreePixelPreview"),
-        ]);
-        if (cancelled) return;
-        // Aim for a grid of roughly 44 cells across; the 3D view auto-fits.
-        const cell = Math.max(6, Math.round(image.naturalWidth / 44));
-        const rendered = lib.renderPixelArt(image, {
-          pixelSize: cell,
-          colorCount: 16,
-          palette: "Original",
-          dithering: "off",
-        });
-        if (cancelled) return;
-        setLive({ Preview: mod.default, rendered });
-      } catch {
-        // The static showcase image remains — never a broken panel.
-      }
-    };
-
-    observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer?.disconnect();
-      observer = null;
-      void start();
-    }, { rootMargin: "160px" });
-    observer.observe(host);
-
-    return () => {
-      cancelled = true;
-      observer?.disconnect();
-    };
-  }, []);
-
   return (
-    <WindowFrame title="Finished piece" delay={0.15}>
-      <div ref={hostRef} className="relative h-64 bg-black">
-        {live ? (
-          <SceneErrorBoundary fallback={<StaticShowcase />}>
-            <live.Preview rendered={live.rendered} pixelSize={10} />
-          </SceneErrorBoundary>
-        ) : (
-          <div>
-            <StaticShowcase />
-          </div>
-        )}
+    <WindowFrame title="gallery · finished piece" delay={0.15}>
+      <div className="relative bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${BASE}/examples/showcase-3d.png`}
+          alt="3D-converted pixel art: a cabin at night rebuilt as chunky glowing cubes on a black grid"
+          className="block h-64 w-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
-      <Caption title="Night cabin" chip={live ? "Interactive 3D" : "3D showcase"} />
+      <Caption title="Night cabin, in 3D" chip="3D · showcase" />
     </WindowFrame>
   );
 }
