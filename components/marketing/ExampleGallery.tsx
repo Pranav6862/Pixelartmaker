@@ -8,9 +8,12 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const RETRO_AVATAR: PixelSettings = { pixelSize: 10, colorCount: 4, palette: "Game Boy", dithering: "bayer" };
 
 /** A slim title bar that makes each demo look like a small app window. */
-function WindowFrame({ title, children }: { title: string; children: ReactNode }) {
+function WindowFrame({ title, delay = 0, children }: { title: string; delay?: number; children: ReactNode }) {
   return (
-    <figure className="scroll-clip overflow-hidden rounded-2xl border border-white/10 bg-charcoal-900 shadow-soft">
+    <figure
+      className="scroll-clip overflow-hidden rounded-2xl border border-white/10 bg-charcoal-900 shadow-soft"
+      style={delay ? { transitionDelay: `${delay}s` } : undefined}
+    >
       <div className="flex items-center gap-2.5 border-b border-white/8 bg-charcoal-800/80 px-4 py-2.5">
         <span className="flex gap-1.5" aria-hidden="true">
           <span className="h-2 w-2 rounded-full bg-white/15" />
@@ -96,7 +99,7 @@ function LivePair() {
   }, []);
 
   return (
-    <WindowFrame title="studio · photo to pixel art">
+    <WindowFrame title="Photo to pixel art">
       <div className="grid grid-cols-2 gap-px bg-white/5">
         <div className="relative bg-charcoal-900">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,7 +107,7 @@ function LivePair() {
             ref={imageRef}
             src={`${BASE}/examples/portrait.webp`}
             alt="Pet portrait photo before conversion"
-            className="block h-44 w-full object-cover"
+            className="block h-64 w-full object-cover"
             loading="lazy"
             decoding="async"
           />
@@ -112,30 +115,29 @@ function LivePair() {
         </div>
         <div className="relative bg-charcoal-900">
           {failed ? (
-            <div className="flex h-44 items-center justify-center px-4 text-center text-[11px] leading-relaxed text-muted-foreground">
+            <div className="flex h-64 items-center justify-center px-4 text-center text-[11px] leading-relaxed text-muted-foreground">
               Live conversion isn&apos;t available on this device — the studio will walk you through it step by step.
             </div>
           ) : (
-            <canvas ref={canvasRef} className="pixelated-canvas block h-44 w-full object-cover" aria-label="Pixel art result — Game Boy palette with Bayer dithering" />
+            <canvas ref={canvasRef} className="pixelated-canvas block h-64 w-full object-cover" aria-label="Pixel art result — Game Boy palette with Bayer dithering" />
           )}
           <span className="absolute left-2 top-2 rounded-md bg-accent-cyan/15 px-2 py-1 text-[10px] font-medium text-accent-cyan backdrop-blur">Pixel art</span>
         </div>
       </div>
-      <Caption title="Retro avatar" chip="Game Boy · pattern" />
+      <Caption title="Retro avatar" chip="Game Boy palette" />
     </WindowFrame>
   );
 }
 
-/** A finished pixel-art piece, shown on the classic black editor grid. */
 function Showcase() {
   return (
-    <WindowFrame title="gallery · finished piece">
+    <WindowFrame title="gallery · finished piece" delay={0.15}>
       <div className="relative bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`${BASE}/examples/showcase-3d.png`}
           alt="3D-converted pixel art: a cabin at night rebuilt as chunky glowing cubes on a black grid"
-          className="block h-44 w-full object-cover"
+          className="block h-64 w-full object-cover"
           loading="lazy"
           decoding="async"
         />

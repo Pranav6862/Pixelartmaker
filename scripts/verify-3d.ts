@@ -73,6 +73,7 @@ check("ThreePixelPreview pauses while off-screen", threePreview.includes("Inters
 check("ThreePixelPreview can save a 3D snapshot", threePreview.includes("toBlob"));
 check("ThreePixelPreview can export a 3D model (GLB)", threePreview.includes("GLTFExporter"));
 
+
 if (failures > 0) {
   console.error(`\n${failures} 3D guard check(s) failed`);
   process.exit(1);

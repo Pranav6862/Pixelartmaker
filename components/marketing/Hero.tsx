@@ -120,11 +120,7 @@ export default function Hero() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span>No sign-up</span>
-            <span aria-hidden="true" className="text-white/15">/</span>
-            <span>Runs locally in your browser</span>
-            <span aria-hidden="true" className="text-white/15">/</span>
-            <span>Free PNG, SVG &amp; code export</span>
+            <span>No sign-up. Runs locally in your browser. Free PNG, SVG and code export.</span>
           </div>
         </div>
 
