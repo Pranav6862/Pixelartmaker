@@ -75,7 +75,7 @@ No AdSense IDs are included and ads are disabled by default. Ad approval and sea
 - Never commit `.env.local` or any file with real credentials. Only `.env.example` (empty placeholders) is tracked; `.env*` is git-ignored except for `.env.example`.
 - If a secret is ever committed or shared, revoke/rotate it at the provider first — deleting the file from Git alone does not un-expose it.
 - Dependencies are pinned in `package-lock.json`. Run `npm audit` before releases; Dependabot proposes weekly npm updates.
-- Privacy: image processing runs locally in the browser with no upload API. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup (see `LAUNCH-CHECKLIST.md`).
+- Privacy: image processing runs locally in the browser with no upload API. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup.
 
 ## Architecture
 
@@ -91,4 +91,4 @@ The current product intentionally has no image-processing API: keeping the files
 
 ## Public launch
 
-See [`LAUNCH-CHECKLIST.md`](./LAUNCH-CHECKLIST.md) for a practical domain, deployment, indexing, contact, consent and AdSense checklist. The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
+The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
