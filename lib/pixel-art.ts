@@ -307,7 +307,7 @@ export type PixelSource = HTMLImageElement | HTMLCanvasElement;
  * tolerance, leaving the subject on a transparent canvas. Solid or
  * near-solid backgrounds clear cleanly; busy backgrounds keep their pixels.
  */
-export function keyOutBackground(image: PixelSource, tolerance = 40): HTMLCanvasElement {
+export function keyOutBackground(image: PixelSource, tolerance = 45): HTMLCanvasElement {
   const sourceWidth = (("naturalWidth" in image && image.naturalWidth) || image.width);
   const sourceHeight = (("naturalHeight" in image && image.naturalHeight) || image.height);
   const canvas = document.createElement("canvas");
@@ -318,44 +318,67 @@ export function keyOutBackground(image: PixelSource, tolerance = 40): HTMLCanvas
   context.drawImage(image, 0, 0, sourceWidth, sourceHeight);
   const imageData = context.getImageData(0, 0, sourceWidth, sourceHeight);
   const data = imageData.data;
-  const visited = new Uint8Array(sourceWidth * sourceHeight);
-  const limit = tolerance * tolerance * 3;
-  const seeds: number[] = [
+  const total = sourceWidth * sourceHeight;
+  const visited = new Uint8Array(total);
+  // Two bounds keep the fill honest: a small step limit bridges sensor noise
+  // between neighbouring pixels, while the reference limit pins every removed
+  // pixel to the corner colour it started from — the fill can drift through a
+  // gradient but never far from the actual background tone.
+  const stepLimit = 12 * 12 * 3;
+  const referenceLimit = tolerance * tolerance * 3;
+  const seeds = [
     0,
     sourceWidth - 1,
     (sourceHeight - 1) * sourceWidth,
-    sourceHeight * sourceWidth - 1,
+    total - 1,
   ];
-  const queue: number[] = [];
+  const queue = new Int32Array(total);
   for (const seed of seeds) {
     if (visited[seed]) continue;
+    const seedOffset = seed * 4;
+    if (data[seedOffset + 3] < 8) continue; // already empty: nothing to clear
+    const referenceR = data[seedOffset];
+    const referenceG = data[seedOffset + 1];
+    const referenceB = data[seedOffset + 2];
+    let head = 0;
+    let tail = 0;
     visited[seed] = 1;
-    queue.push(seed);
-  }
-  while (queue.length > 0) {
-    const index = queue.pop() as number;
-    const offset = index * 4;
-    const r = data[offset];
-    const g = data[offset + 1];
-    const b = data[offset + 2];
-    data[offset + 3] = 0;
-    const x = index % sourceWidth;
-    const y = (index / sourceWidth) | 0;
-    const neighbors = [
-      x > 0 ? index - 1 : -1,
-      x < sourceWidth - 1 ? index + 1 : -1,
-      y > 0 ? index - sourceWidth : -1,
-      y < sourceHeight - 1 ? index + sourceWidth : -1,
-    ];
-    for (const neighbor of neighbors) {
-      if (neighbor < 0 || visited[neighbor]) continue;
-      const n = neighbor * 4;
-      const dr = data[n] - r;
-      const dg = data[n + 1] - g;
-      const db = data[n + 2] - b;
-      if (dr * dr + dg * dg + db * db > limit) continue;
-      visited[neighbor] = 1;
-      queue.push(neighbor);
+    queue[tail++] = seed;
+    while (head < tail) {
+      const index = queue[head++];
+      const offset = index * 4;
+      const wasTransparent = data[offset + 3] < 8;
+      data[offset + 3] = 0;
+      const x = index % sourceWidth;
+      const y = (index / sourceWidth) | 0;
+      const neighbors = [
+        x > 0 ? index - 1 : -1,
+        x < sourceWidth - 1 ? index + 1 : -1,
+        y > 0 ? index - sourceWidth : -1,
+        y < sourceHeight - 1 ? index + sourceWidth : -1,
+      ];
+      for (const neighbor of neighbors) {
+        if (neighbor < 0 || visited[neighbor]) continue;
+        const n = neighbor * 4;
+        // Pre-existing transparency is passable background regardless of colour.
+        if (data[n + 3] < 8) {
+          visited[neighbor] = 1;
+          queue[tail++] = neighbor;
+          continue;
+        }
+        // A popped transparent pixel carries no useful colour; keep stepping
+        // from the reference instead so nothing gets pulled in by the gap.
+        const dr = data[n] - (wasTransparent ? referenceR : data[offset]);
+        const dg = data[n + 1] - (wasTransparent ? referenceG : data[offset + 1]);
+        const db = data[n + 2] - (wasTransparent ? referenceB : data[offset + 2]);
+        if (dr * dr + dg * dg + db * db > stepLimit) continue;
+        const rr = data[n] - referenceR;
+        const rg = data[n + 1] - referenceG;
+        const rb = data[n + 2] - referenceB;
+        if (rr * rr + rg * rg + rb * rb > referenceLimit) continue;
+        visited[neighbor] = 1;
+        queue[tail++] = neighbor;
+      }
     }
   }
   context.putImageData(imageData, 0, 0);

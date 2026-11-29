@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -12,7 +12,6 @@ import {
   Redo2,
   SlidersHorizontal,
   Undo2,
-  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
@@ -169,6 +168,9 @@ export default function PixelForgeEditor() {
   }, [project.image, removeBg]);
 
   const source = removeBg && keyed ? keyed : project.image;
+  // The thumbnail shows the cutout while background removal is on, so the
+  // result is visible the moment it exists.
+  const keyedUrl = useMemo(() => (keyed ? keyed.toDataURL("image/png") : null), [keyed]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -204,13 +206,24 @@ export default function PixelForgeEditor() {
   const canUndo = undoStack.current.length > 0;
   const canRedo = redoStack.current.length > 0;
 
+  const historyControls = (
+    <div className="pf-panel grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-charcoal-800 p-1.5">
+      <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+        <Undo2 size={15} /> Undo
+      </button>
+      <button type="button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-2 rounded-xl text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+        <Redo2 size={15} /> Redo
+      </button>
+    </div>
+  );
+
   const sourceControls = (
     <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-3.5">
       <div className="flex items-center gap-3">
         <div className="checkerboard h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-white/10">
           {project.imageData ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={project.imageData} alt="" className="h-full w-full object-cover" />
+            <img src={keyedUrl ?? project.imageData} alt="" className="h-full w-full object-cover" />
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
@@ -255,11 +268,6 @@ export default function PixelForgeEditor() {
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${project.image ? "bg-accent-emerald" : "bg-muted-foreground"}`} />
               <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName || "No image selected"}</span>
             </div>
-            <span className="mx-1 hidden h-5 w-px bg-white/10 sm:block" />
-            <div className="hidden items-center gap-1 sm:flex">
-              <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" aria-label="Undo" className="glass-btn toolbar-icon"><Undo2 size={17} /></button>
-              <button type="button" onClick={redo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" aria-label="Redo" className="glass-btn toolbar-icon"><Redo2 size={17} /></button>
-            </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -277,21 +285,20 @@ export default function PixelForgeEditor() {
         </div>
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
-          <div className="grid grid-cols-4 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
+          <div className="grid grid-cols-2 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
             <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition">
               <SlidersHorizontal size={14} /> Settings <ChevronDown size={12} className={mobilePanel === "settings" ? "rotate-180 transition" : "transition"} />
             </button>
             <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition">
               <Download size={14} /> Exports <ChevronDown size={12} className={mobilePanel === "exports" ? "rotate-180 transition" : "transition"} />
             </button>
-            <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-accent-ivory transition disabled:cursor-not-allowed disabled:opacity-40"><Undo2 size={14} /> Undo</button>
-            <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-10 items-center justify-center gap-1 rounded-lg text-[11px] font-medium text-accent-ivory transition disabled:cursor-not-allowed disabled:opacity-40"><Redo2 size={14} /> Redo</button>
           </div>
 
           {mobilePanel && (
             <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-3 lg:hidden">
               {mobilePanel === "settings" ? (
                 <div className="space-y-2.5">
+                  {historyControls}
                   {sourceControls}
                   {formControls}
                   <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
@@ -302,13 +309,13 @@ export default function PixelForgeEditor() {
             </div>
           )}
 
-          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-120px)] lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] lg:grid-cols-[340px_minmax(0,1fr)_310px]">
             <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-3 lg:block">
               <div className="space-y-2.5">
+                {historyControls}
                 {sourceControls}
-                <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
                 {formControls}
-                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+                <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
               </div>
             </aside>
 
@@ -322,6 +329,10 @@ export default function PixelForgeEditor() {
               onImageUpload={handleImageUpload}
               onProcessed={handleProcessed}
             />
+
+            <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-3 lg:block">
+              <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+            </aside>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
@@ -331,9 +342,6 @@ export default function PixelForgeEditor() {
               <span className="glass-chip">Redo <kbd>Ctrl/⌘ Shift Z</kbd></span>
               <span className="glass-chip">Export <span className="glass-chip-hint">choose a format</span></span>
             </div>
-            <button type="button" onClick={openImagePicker} className="glass-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-accent-ivory">
-              <Upload size={13} /> Replace image
-            </button>
           </div>
         </div>
 
