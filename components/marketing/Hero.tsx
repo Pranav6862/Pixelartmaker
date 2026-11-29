@@ -5,90 +5,83 @@ import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import type { PixelRender } from "@/lib/pixel-art";
 
-// The hero centerpiece: a calm, professional illustration PNG that shows
-// instantly and stays put. Nothing animates until a visitor interacts —
-// tapping a palette chip converts the image with the shared pipeline and
-// swaps in the editor's rotatable 3D scene (lazy-loaded on that first tap,
-// never in the landing bundle; paused off-screen, disposed on unmount).
-// Tapping ORIGINAL returns to the plain PNG and tears the scene down.
-const SHOWCASE_FILE = "examples/hero-car.png";
-const DEMO_PALETTES = [
-  { label: "ORIGINAL", palette: null },
-  { label: "GAME BOY", palette: "Game Boy" },
-  { label: "SNES-INSPIRED", palette: "SNES-inspired" },
-  { label: "CYBERPUNK", palette: "Cyberpunk" },
-  { label: "PASTEL", palette: "Pastel" },
-] as const;
+// The hero centerpiece: an ornate crystal sword shown as the editor's
+// rotatable 3D scene, gently rotating from the moment it loads. The
+// subject sits on the card's own theme — no buttons, no chrome, just the
+// object. The 3D code and pipeline lazy-load once the hero is on screen
+// (never in the landing bundle); the scene pauses off-screen and on
+// hidden tabs and is disposed with the card. Reduced motion keeps the
+// static PNG.
+const SHOWCASE_FILE = "examples/crystal-sword.png";
 
-type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean }>;
+type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean; texture?: HTMLImageElement | HTMLCanvasElement }>;
 
 function HeroShowcase() {
-  const [active, setActive] = useState(0); // ORIGINAL — the plain PNG
-  const [live, setLive] = useState<{ Preview: Preview3D; grids: Record<string, PixelRender> } | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [live, setLive] = useState<{ Preview: Preview3D; rendered: PixelRender; texture: HTMLImageElement } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
-  const gridKey = DEMO_PALETTES[active].palette;
-  const showing3d = live !== null && gridKey !== null;
 
-  const pick = (index: number) => {
-    setActive(index);
-    if (index === 0 || live || loading) return;
-    setLoading(true);
-    void (async () => {
-      try {
-        const [three, pix] = await Promise.all([
-          import("@/components/editor/ThreePixelPreview"),
-          import("@/lib/pixel-art"),
-        ]);
-        const image = new Image();
-        image.src = `${base}/${SHOWCASE_FILE}`;
-        await image.decode();
-        const pixelSize = Math.max(8, Math.round(image.naturalWidth / 64));
-        const grids: Record<string, PixelRender> = {};
-        for (const entry of DEMO_PALETTES) {
-          if (!entry.palette) continue;
-          grids[entry.palette] = await pix.renderPixelArt(image, {
-            pixelSize,
-            palette: entry.palette,
-            colorCount: 32,
-            dithering: "off",
-          });
-        }
-        setLive({ Preview: three.default, grids });
-      } catch {
-        setActive(0); // Fall back to the plain PNG.
-      } finally {
-        setLoading(false);
-      }
-    })();
-  };
+  useEffect(() => {
+    const host = cardRef.current;
+    if (!host) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        io.disconnect();
+        const start = () => {
+          void (async () => {
+            try {
+              const [three, pix] = await Promise.all([
+                import("@/components/editor/ThreePixelPreview"),
+                import("@/lib/pixel-art"),
+              ]);
+              const image = new Image();
+              image.src = `${base}/${SHOWCASE_FILE}`;
+              await image.decode();
+              const rendered = await pix.renderPixelArt(image, {
+                pixelSize: Math.max(1, Math.round(Math.max(image.naturalWidth, image.naturalHeight) / 72)),
+                palette: "Original",
+                colorCount: 32,
+                dithering: "off",
+              });
+              if (cancelled) return;
+              setLive({ Preview: three.default, rendered, texture: image });
+            } catch {
+              // The static PNG stands in if anything fails.
+            }
+          })();
+        };
+        const w = window as Window & { requestIdleCallback?: (cb: () => void) => void };
+        if (w.requestIdleCallback) w.requestIdleCallback(start);
+        else w.setTimeout(start, 250);
+      },
+      { rootMargin: "160px" },
+    );
+    io.observe(host);
+    return () => {
+      cancelled = true;
+      io.disconnect();
+    };
+  }, [base]);
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft">
+    <div
+      ref={cardRef}
+      className="relative aspect-square w-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-b from-[#10161a] to-[#0b0f0e] shadow-soft"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`${base}/${SHOWCASE_FILE}`}
-        alt="Illustration of a bright orange sports coupe on a dark background"
-        className={`absolute inset-0 h-full w-full object-contain ${showing3d ? "invisible" : ""}`}
+        alt="An ornate crystal sword with teal gems set along its blade"
+        className={`absolute inset-0 h-full w-full object-contain p-8 sm:p-10 ${live ? "invisible" : ""}`}
       />
-      {showing3d && live && gridKey ? (
+      {live ? (
         <div className="pf-swap absolute inset-0">
-          <live.Preview rendered={live.grids[gridKey]} pixelSize={8} chrome={false} />
+          <live.Preview rendered={live.rendered} pixelSize={8} chrome={false} texture={live.texture} />
         </div>
       ) : null}
-      <div className="absolute inset-x-0 bottom-4 z-[2] flex flex-wrap items-center justify-center gap-1.5 px-4">
-        {DEMO_PALETTES.map((entry, index) => (
-          <button
-            key={entry.label}
-            type="button"
-            onClick={() => pick(index)}
-            aria-pressed={index === active}
-            className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold tracking-wide transition ${index === active ? "border-accent-cyan/50 bg-accent-cyan/15 text-accent-cyan" : "border-white/10 bg-charcoal-900/70 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}
-          >
-            {entry.label}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

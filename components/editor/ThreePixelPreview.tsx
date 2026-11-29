@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AmbientLight, BoxGeometry, Color, DirectionalLight, InstancedMesh, Matrix4, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
@@ -11,12 +11,14 @@ interface ThreePixelPreviewProps {
   pixelSize: number;
   /** false = bare scene for display (hero demo): no panel chrome, no action buttons. */
   chrome?: boolean;
+  /** Optional artwork texture mapped onto the front face of the extrusion. */
+  texture?: HTMLImageElement | HTMLCanvasElement;
 }
 
 /** Cap instanced cubes so huge grids stay smooth; larger grids are strided evenly. */
 const MAX_INSTANCES = 20_000;
 
-export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }: ThreePixelPreviewProps) {
+export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, texture }: ThreePixelPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
@@ -57,37 +59,156 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
     fillLight.position.set(-6, -4, 6);
     scene.add(fillLight);
 
-    // One cube per sampled pixel via InstancedMesh. Note: per-instance colors
-    // (setColorAt) work without `vertexColors: true` — enabling it without a
-    // geometry color attribute renders every cube black.
-    const cubeEdge = pixelSize * stride * 0.85;
-    const boxGeometry = new BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
-    const material = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
-    const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
-    const instancedMesh = new InstancedMesh(boxGeometry, material, capacity);
-
-    const color = new Color();
-    const matrix = new Matrix4();
-    let count = 0;
-    for (let y = 0; y < gridHeight; y += stride) {
-      for (let x = 0; x < gridWidth; x += stride) {
-        const offset = (y * gridWidth + x) * 4;
-        if (gridData[offset + 3] === 0) continue; // skip transparent cells
-        color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
-        matrix.setPosition(
-          (x - gridWidth / 2) * pixelSize,
-          -(y - gridHeight / 2) * pixelSize,
-          0
-        );
-        instancedMesh.setMatrixAt(count, matrix);
-        instancedMesh.setColorAt(count, color);
-        count++;
+    // How deep each cell sits inside the silhouette (0 at the edge) — the
+    // shared basis for the smooth solid and the voxel body's bevel.
+    const mask = new Uint8Array(totalCells);
+    for (let i = 0; i < totalCells; i++) mask[i] = gridData[i * 4 + 3] === 0 ? 0 : 1;
+    const dist = new Float32Array(totalCells);
+    for (let i = 0; i < totalCells; i++) dist[i] = mask[i] ? 1e9 : 0;
+    for (let y = 0; y < gridHeight; y++) {
+      for (let x = 0; x < gridWidth; x++) {
+        const i = y * gridWidth + x;
+        if (!mask[i]) continue;
+        let d = dist[i];
+        if (x > 0) d = Math.min(d, dist[i - 1] + 1);
+        if (y > 0) {
+          d = Math.min(d, dist[i - gridWidth] + 1);
+          if (x > 0) d = Math.min(d, dist[i - gridWidth - 1] + 1.414);
+          if (x < gridWidth - 1) d = Math.min(d, dist[i - gridWidth + 1] + 1.414);
+        }
+        dist[i] = d;
       }
     }
-    instancedMesh.count = count;
-    instancedMesh.instanceMatrix.needsUpdate = true;
-    if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
-    scene.add(instancedMesh);
+    for (let y = gridHeight - 1; y >= 0; y--) {
+      for (let x = gridWidth - 1; x >= 0; x--) {
+        const i = y * gridWidth + x;
+        if (!mask[i]) continue;
+        let d = dist[i];
+        if (x < gridWidth - 1) d = Math.min(d, dist[i + 1] + 1);
+        if (y < gridHeight - 1) {
+          d = Math.min(d, dist[i + gridWidth] + 1);
+          if (x < gridWidth - 1) d = Math.min(d, dist[i + gridWidth + 1] + 1.414);
+          if (x > 0) d = Math.min(d, dist[i + gridWidth - 1] + 1.414);
+        }
+        dist[i] = d;
+      }
+    }
+    const BEVEL_CELLS = 7;
+
+    const cubeEdge = pixelSize * stride * 0.85;
+    const disposables: { dispose(): void }[] = [];
+    let subject: Mesh | InstancedMesh;
+
+    if (texture) {
+      // Showcase mode: the original artwork inflated into a smooth solid.
+      // A UV-mapped heightfield — the artwork's own texture on the surface,
+      // soft baked shading, gentle depth (~7% of the artwork's width) — cut
+      // to the silhouette by the texture's own alpha.
+      const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.07;
+      const positions = new Float32Array(totalCells * 2 * 3);
+      const uvs = new Float32Array(totalCells * 2 * 2);
+      const colors = new Float32Array(totalCells * 2 * 3);
+      const indices: number[] = [];
+      for (let y = 0; y < gridHeight; y++) {
+        for (let x = 0; x < gridWidth; x++) {
+          const i = y * gridWidth + x;
+          const bevel = Math.min(dist[i], BEVEL_CELLS) / BEVEL_CELLS;
+          const wx = (x - gridWidth / 2) * pixelSize;
+          const wy = -(y - gridHeight / 2) * pixelSize;
+          const u = gridWidth > 1 ? x / (gridWidth - 1) : 0;
+          const v = gridHeight > 1 ? 1 - y / (gridHeight - 1) : 0;
+          positions[i * 3] = wx;
+          positions[i * 3 + 1] = wy;
+          positions[i * 3 + 2] = maxBulge * Math.sqrt(bevel) - maxBulge / 2;
+          uvs[i * 2] = u;
+          uvs[i * 2 + 1] = v;
+          const j = (totalCells + i) * 3;
+          positions[j] = wx;
+          positions[j + 1] = wy;
+          positions[j + 2] = -maxBulge / 2;
+          uvs[(totalCells + i) * 2] = u;
+          uvs[(totalCells + i) * 2 + 1] = v;
+        }
+      }
+      for (let y = 0; y < gridHeight - 1; y++) {
+        for (let x = 0; x < gridWidth - 1; x++) {
+          const a = y * gridWidth + x;
+          const b = a + 1;
+          const c = a + gridWidth;
+          const d = c + 1;
+          indices.push(a, c, b, b, c, d);
+          const A = totalCells + a;
+          const B = totalCells + b;
+          const C = totalCells + c;
+          const D = totalCells + d;
+          indices.push(A, B, C, B, D, C);
+        }
+      }
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new BufferAttribute(positions, 3));
+      geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      // Bake soft shading into vertex colors so slopes and the back read as
+      // gently lit while the texture itself stays the exact artwork.
+      const normals = geometry.getAttribute("normal");
+      for (let i = 0; i < totalCells * 2; i++) {
+        const lambert = Math.max(0, normals.getX(i) * 0.32 + normals.getY(i) * 0.5 + normals.getZ(i) * 0.8);
+        const shade = i < totalCells ? 0.78 + 0.22 * lambert : 0.66;
+        colors[i * 3] = shade;
+        colors[i * 3 + 1] = shade;
+        colors[i * 3 + 2] = shade;
+      }
+      geometry.setAttribute("color", new BufferAttribute(colors, 3));
+      const solidTexture = new CanvasTexture(texture);
+      solidTexture.colorSpace = SRGBColorSpace;
+      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, alphaTest: 0.5 });
+      subject = new Mesh(geometry, solidMaterial);
+      disposables.push(geometry, solidMaterial, solidTexture);
+    } else {
+      // Voxel mode (studio): one cube per sampled pixel via InstancedMesh.
+      // Note: per-instance colors (setColorAt) work without `vertexColors:
+      // true` — enabling it without a geometry color attribute renders every
+      // cube black.
+      const boxGeometry = new BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
+      const voxelMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+      const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
+      const instancedMesh = new InstancedMesh(boxGeometry, voxelMaterial, capacity);
+      const maxDepth = Math.min(gridWidth, gridHeight) * pixelSize * 0.14;
+      const faceZ = maxDepth / 2;
+      const color = new Color();
+      const matrix = new Matrix4();
+      const position = new Vector3();
+      const orientation = new Quaternion();
+      const scale = new Vector3();
+      let count = 0;
+      for (let y = 0; y < gridHeight; y += stride) {
+        for (let x = 0; x < gridWidth; x += stride) {
+          const offset = (y * gridWidth + x) * 4;
+          if (gridData[offset + 3] === 0) continue; // skip transparent cells
+          color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
+          const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
+          const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
+          const depth = maxDepth * (0.45 + 0.55 * Math.sqrt(bevel)) * (0.92 + 0.16 * luma);
+          position.set(
+            (x - gridWidth / 2) * pixelSize,
+            -(y - gridHeight / 2) * pixelSize,
+            faceZ - depth / 2
+          );
+          scale.set(1, 1, depth / cubeEdge);
+          matrix.compose(position, orientation, scale);
+          instancedMesh.setMatrixAt(count, matrix);
+          instancedMesh.setColorAt(count, color);
+          count++;
+        }
+      }
+      instancedMesh.count = count;
+      instancedMesh.instanceMatrix.needsUpdate = true;
+      if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
+      subject = instancedMesh;
+      disposables.push(boxGeometry, voxelMaterial);
+    }
+    scene.add(subject);
 
     // Fit the camera so the whole artwork is in frame.
     const worldWidth = gridWidth * pixelSize + cubeEdge;
@@ -128,7 +249,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
           const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
           const exporter = new GLTFExporter();
           exporter.parse(
-            instancedMesh,
+            subject,
             (result) => {
               const blob = new Blob([result as ArrayBuffer], { type: "model/gltf-binary" });
               const url = URL.createObjectURL(blob);
@@ -164,7 +285,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
     const tick = () => {
       frameId = window.requestAnimationFrame(tick);
       if (!sceneVisible || document.hidden) return;
-      if (intro.t < 1) instancedMesh.rotation.y = -0.55 * (1 - intro.t);
+      if (intro.t < 1) subject.rotation.y = -0.55 * (1 - intro.t);
       controls.update();
       renderer.render(scene, camera);
       if (capture.wanted) {
@@ -191,9 +312,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
       requestCaptureRef.current = null;
       requestGlbRef.current = null;
       controls.dispose();
-      boxGeometry.dispose();
-      material.dispose();
-      instancedMesh.dispose();
+      scene.remove(subject);
+      for (const item of disposables) item.dispose();
       renderer.dispose();
     };
   }, [rendered, pixelSize]);
