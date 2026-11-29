@@ -282,3 +282,48 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
   transition: transform 0.28s var(--ease-spring);
 }
 .pf-switch-on .pf-switch-knob { transform: translateX(16px); }
+
+/* Hero ambience: slow breathing glows, drifting pixels, and a cursor light
+   that reveals the scene underneath. All ambient loops use ease-in-out on
+   their own layer; only transform and opacity animate. */
+@keyframes hero-breathe-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(38px, 26px, 0) scale(1.12); }
+}
+.hero-breathe-a { animation: hero-breathe-a 22s ease-in-out infinite alternate; }
+
+@keyframes hero-breathe-b {
+  from { transform: translate3d(0, 0, 0) scale(1.08); }
+  to { transform: translate3d(-32px, 22px, 0) scale(0.94); }
+}
+.hero-breathe-b { animation: hero-breathe-b 27s ease-in-out infinite alternate; }
+
+@keyframes hero-breathe-c {
+  from { transform: translate3d(0, 0, 0) scale(0.92); }
+  to { transform: translate3d(22px, -20px, 0) scale(1.1); }
+}
+.hero-breathe-c { animation: hero-breathe-c 31s ease-in-out infinite alternate; }
+
+@keyframes hero-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(7px, -15px, 0); }
+}
+.hero-drift { animation: hero-drift 16s ease-in-out infinite alternate; }
+
+.hero-cursor-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 520px;
+  height: 520px;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-spring);
+  will-change: transform;
+  background: radial-gradient(closest-side, rgba(46, 230, 214, 0.11), rgba(46, 230, 214, 0.04) 52%, transparent 72%);
+}
+.hero-cursor-light-on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cursor-light { display: none; }
+}

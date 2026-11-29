@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
+import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
 
 // The hero centerpiece: an ornate crystal sword shown as the editor's
@@ -87,11 +88,11 @@ function HeroShowcase() {
 }
 
 const accentPixels = [
-  { top: "8%", left: "6%", size: 8, color: "#3ba9a0", opacity: 0.5 },
-  { top: "18%", left: "2%", size: 6, color: "#8a5a44", opacity: 0.45 },
-  { top: "58%", left: "4%", size: 7, color: "#2ee6d6", opacity: 0.3 },
-  { top: "72%", right: "3%", size: 8, color: "#2c7a6d", opacity: 0.4 },
-  { top: "12%", right: "8%", size: 6, color: "#3ba9a0", opacity: 0.35 },
+  { top: "8%", left: "6%", size: 8, color: "#3ba9a0", opacity: 0.5, duration: "17s", delay: "-3s" },
+  { top: "18%", left: "2%", size: 6, color: "#8a5a44", opacity: 0.45, duration: "21s", delay: "-9s" },
+  { top: "58%", left: "4%", size: 7, color: "#2ee6d6", opacity: 0.3, duration: "19s", delay: "-14s" },
+  { top: "72%", right: "3%", size: 8, color: "#2c7a6d", opacity: 0.4, duration: "23s", delay: "-6s" },
+  { top: "12%", right: "8%", size: 6, color: "#3ba9a0", opacity: 0.35, duration: "15s", delay: "-11s" },
 ];
 
 export default function Hero() {
@@ -104,14 +105,15 @@ export default function Hero() {
         style={{ backgroundSize: "32px 32px" }}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] overflow-hidden">
-        <div className="absolute left-[8%] top-16 h-80 w-80 rounded-full bg-accent-cyan/7 blur-[110px]" />
-        <div className="absolute right-[6%] top-36 h-80 w-80 rounded-full bg-emerald-400/6 blur-[120px]" />
+        <div className="hero-breathe-a absolute left-[8%] top-16 h-80 w-80 rounded-full bg-accent-cyan/7 blur-[110px]" />
+        <div className="hero-breathe-b absolute right-[6%] top-36 h-80 w-80 rounded-full bg-emerald-400/6 blur-[120px]" />
+        <div className="hero-breathe-c absolute left-[38%] top-[340px] h-72 w-72 rounded-full bg-[#f2b33d]/5 blur-[110px]" />
       </div>
       {accentPixels.map((pixel, index) => (
         <span
           key={index}
           aria-hidden="true"
-          className="pointer-events-none absolute -z-10 rounded-[2px]"
+          className="hero-drift pointer-events-none absolute -z-10 rounded-[2px]"
           style={{
             top: pixel.top,
             left: pixel.left,
@@ -120,9 +122,12 @@ export default function Hero() {
             height: pixel.size,
             background: pixel.color,
             opacity: pixel.opacity,
+            animationDuration: pixel.duration,
+            animationDelay: pixel.delay,
           }}
         />
       ))}
+      <HeroCursorLight />
 
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
         <div className="pf-enter max-w-2xl">
