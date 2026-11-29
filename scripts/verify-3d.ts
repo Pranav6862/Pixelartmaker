@@ -43,7 +43,7 @@ for (const [name, source] of [["ThreePixelPreview", threePreview]] as const) {
   // Regression: vertexColors:true on geometry without a color attribute renders
   // every InstancedMesh cube black (three r1xx shader chunks multiply by the
   // missing attribute). Per-instance setColorAt works without it.
-  check(`${name}: no vertexColors on materials (black-cube regression)`, !/vertexColors/.test(source));
+  check(`${name}: vertexColors only with a geometry color attribute (black-cube regression)`, !/vertexColors/.test(source) || /setAttribute\("color"/.test(source));
   check(`${name}: uses InstancedMesh`, source.includes("InstancedMesh"));
   check(`${name}: cancels requestAnimationFrame on unmount`, source.includes("cancelAnimationFrame"));
   check(`${name}: disposes GPU resources`, /\.dispose\(\)/.test(source));
