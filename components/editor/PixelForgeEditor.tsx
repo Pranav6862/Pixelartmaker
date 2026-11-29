@@ -20,7 +20,8 @@ import AdSlot from "@/components/ads/AdSlot";
 import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
-import { DEFAULT_SETTINGS, keyOutBackground, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import { keyOutBackground } from "@/lib/background";
+import { DEFAULT_SETTINGS, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 
 interface EditorProject {
   image: HTMLImageElement | null;
@@ -61,7 +62,7 @@ export default function PixelForgeEditor() {
   const [shared, setShared] = useState(false);
   const [removeBg, setRemoveBg] = useState(false);
   const [view3d, setView3d] = useState(true);
-  const [form, setForm] = useState<"pixel" | "smooth">("pixel");
+  const [form, setForm] = useState<"pixel" | "smooth">("smooth");
   const [keyed, setKeyed] = useState<HTMLCanvasElement | null>(null);
 
   const commit = useCallback((next: EditorProject, forceHistory = false) => {
@@ -76,6 +77,15 @@ export default function PixelForgeEditor() {
     projectRef.current = next;
     setProject(next);
   }, []);
+
+  const imageLongSide = useMemo(() => {
+    const image = project.image;
+    if (!image) return 0;
+    return Math.max(
+      ("naturalWidth" in image && image.naturalWidth) || image.width,
+      ("naturalHeight" in image && image.naturalHeight) || image.height,
+    );
+  }, [project.image]);
 
   const clearPendingSettingsCommit = useCallback(() => {
     if (settingsCommitTimer.current !== null) {
@@ -229,7 +239,7 @@ export default function PixelForgeEditor() {
       <button type="button" onClick={() => setRemoveBg((value) => !value)} aria-pressed={removeBg} disabled={!project.image} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40">
         <span>
           <strong className="block text-xs font-semibold text-accent-ivory">Remove background</strong>
-          <small className="block text-[11px] text-muted-foreground">Clears a solid background to transparent, in this browser</small>
+          <small className="block text-[11px] text-muted-foreground">Removes the background behind your subject, in this browser</small>
         </span>
         <span className={`pf-switch ${removeBg ? "pf-switch-on" : ""}`} aria-hidden="true"><span className="pf-switch-knob" /></span>
       </button>
@@ -260,24 +270,28 @@ export default function PixelForgeEditor() {
             </button>
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
-            <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} disabled={!project.image} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
-            <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
-            <span className="mx-0.5 h-5 w-px bg-white/10" />
-            <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} disabled={!project.image} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
-            <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} disabled={!project.image} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
-            <span className="mx-0.5 h-5 w-px bg-white/10" />
-            <button
-              type="button"
-              onClick={() => setComparison((value) => !value)}
-              disabled={!project.image}
-              aria-pressed={comparison}
-              className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"} disabled:cursor-not-allowed disabled:opacity-40`}
-            ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
-            <button type="button" onClick={shareEditor} title="Copy link" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
-              {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
-            </button>
-          </div>
+          {project.image ? (
+            <>
+              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+                <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
+                <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
+                <span className="mx-0.5 h-5 w-px bg-white/10" />
+                <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
+                <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
+              </div>
+              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+                <button
+                  type="button"
+                  onClick={() => setComparison((value) => !value)}
+                  aria-pressed={comparison}
+                  className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}
+                ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
+                <button type="button" onClick={shareEditor} title="Copy link" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
+                  {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
+                </button>
+              </div>
+            </>
+          ) : null}
         </div>
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
@@ -295,7 +309,7 @@ export default function PixelForgeEditor() {
               {mobilePanel === "settings" ? (
                 <div className="space-y-3">
                   {sourceControls}
-                  <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+                  <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
                   <AdSlot placement="studio" />
                 </div>
               ) : (
@@ -307,7 +321,7 @@ export default function PixelForgeEditor() {
           <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] lg:grid-cols-[340px_minmax(0,1fr)_310px]">
             <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-4 lg:block">
               <div className="space-y-3">
-                <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+                <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
                 <AdSlot placement="studio" variant="sidebar" />
               </div>
             </aside>

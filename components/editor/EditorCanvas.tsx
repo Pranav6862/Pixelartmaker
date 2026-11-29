@@ -201,6 +201,7 @@ export default function EditorCanvas({
         onChange={handleInput}
       />
 
+      {image ? (
       <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-6">
         <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
           <button type="button" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
@@ -211,6 +212,7 @@ export default function EditorCanvas({
           </button>
         </div>
       </div>
+      ) : null}
 
       {error && (
         <div role="alert" className="mx-4 mt-4 rounded-lg border border-red-400/30 bg-red-950/30 px-4 py-3 text-sm text-red-200 sm:mx-6">
