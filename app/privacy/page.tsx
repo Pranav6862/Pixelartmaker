@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
-  const updated = "May 26, 2026";
+  const updated = "November 28, 2026";
   const adsEnabled = Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT && process.env.NEXT_PUBLIC_ADSENSE_CONSENT_READY === "true");
 
   return (
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           <h1>Privacy policy</h1>
           <p className="lead">Last updated {updated}. This page explains how the current PixelForge website handles information.</p>
           <h2>Images and editor projects</h2>
-          <p>The editor processes selected images locally in your browser using the Canvas API. In the current version, PixelForge does not upload your image to its own image-processing server. Image data is held in the active page while you edit. If you choose “Save project,” a project file is downloaded to your device; if you choose “Open project,” that file is read locally.</p>
+          <p>The editor processes selected images locally in your browser using the Canvas API. In the current version, PixelForge does not upload your image to its own image-processing server. Image data is held in the active page while you edit. Exports and downloads are created locally in your browser, and the share button copies only the page address — never your image.</p>
           <h2>Browser storage</h2>
           <p>PixelForge stores your dark or light theme choice in your browser&apos;s local storage. The editor does not require an account. Clearing browser storage removes this theme preference.</p>
           <h2>Advertising and third-party services</h2>

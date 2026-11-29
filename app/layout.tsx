@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
+// Self-hosted fonts: no runtime requests to font CDNs.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/silkscreen/400.css";
+import "@fontsource/silkscreen/700.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -60,12 +65,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('pixelforge-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}})();`,
           }}
-        />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Space+Grotesk:wght@400..700&family=Silkscreen:wght@400;700&display=swap"
-          rel="stylesheet"
         />
       </head>
       <body className="font-sans">{children}</body>
