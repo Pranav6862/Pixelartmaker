@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ImagePlus, LoaderCircle, Minus, Plus, Upload } from "lucide-react";
+import { ImagePlus, LoaderCircle, Minus, Plus, Redo2, Undo2, Upload } from "lucide-react";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 
@@ -27,6 +27,10 @@ interface EditorCanvasProps {
   comparison: boolean;
   onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => void;
   onProcessed: (render: PixelRender | null) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -51,6 +55,10 @@ export default function EditorCanvas({
   comparison,
   onImageUpload,
   onProcessed,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
 }: EditorCanvasProps) {
   const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -188,8 +196,17 @@ export default function EditorCanvas({
         onChange={handleInput}
       />
 
+      <div className="flex items-center gap-1.5 px-3 pt-2.5 sm:px-4">
+        <button type="button" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+          <Undo2 size={14} /> Undo
+        </button>
+        <button type="button" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+          <Redo2 size={14} /> Redo
+        </button>
+      </div>
+
       {!comparison && image && (
-        <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+        <div className="absolute left-1/2 top-3.5 z-10 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
           <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
           <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
         </div>
