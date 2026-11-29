@@ -105,7 +105,7 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
                   className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
                 >
                   <span className="mb-1.5 flex gap-1" aria-hidden="true">
-                    {swatches[palette].map((color) => <span key={color} className="h-2 w-4 rounded-sm" style={{ backgroundColor: color }} />)}
+                    {swatches[palette].map((color) => <span key={color} className="h-2 w-4 rounded-xs" style={{ backgroundColor: color }} />)}
                   </span>
                   <span className="block text-[11px] font-medium leading-tight">{palette}</span>
                 </button>

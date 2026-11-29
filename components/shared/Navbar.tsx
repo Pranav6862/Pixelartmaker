@@ -7,7 +7,7 @@ export default function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-charcoal-900/90 px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:px-6">
       <nav aria-label="Main navigation" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="PixelForge home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-cyan text-charcoal-900 shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-cyan text-charcoal-900 shadow-xs">
             <LayoutGrid size={19} strokeWidth={2.4} />
           </span>
           <span className="text-lg font-bold tracking-tight text-accent-ivory">PixelForge</span>
