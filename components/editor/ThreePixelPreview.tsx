@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AmbientLight, BoxGeometry, Color, DirectionalLight, InstancedMesh, Matrix4, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
+import { AmbientLight, BoxGeometry, CanvasTexture, Color, DirectionalLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
@@ -11,12 +11,14 @@ interface ThreePixelPreviewProps {
   pixelSize: number;
   /** false = bare scene for display (hero demo): no panel chrome, no action buttons. */
   chrome?: boolean;
+  /** Optional artwork texture mapped onto the front face of the extrusion. */
+  texture?: HTMLImageElement | HTMLCanvasElement;
 }
 
 /** Cap instanced cubes so huge grids stay smooth; larger grids are strided evenly. */
 const MAX_INSTANCES = 20_000;
 
-export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }: ThreePixelPreviewProps) {
+export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, texture }: ThreePixelPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
@@ -103,6 +105,10 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
       }
     }
     const BEVEL_CELLS = 7;
+    // Cells are flush at the front face; the bevel tapers the back, so the
+    // silhouette reads as one solid with a sculpted underside — never a
+    // floating plate. The optional artwork texture sits flush on that face.
+    const faceZ = cubeEdge * 1.72;
 
     const color = new Color();
     const matrix = new Matrix4();
@@ -117,12 +123,13 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
         color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
         const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
         const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
+        const thickness = (0.5 + 2.5 * Math.sqrt(bevel)) * (0.88 + 0.24 * luma);
         position.set(
           (x - gridWidth / 2) * pixelSize,
           -(y - gridHeight / 2) * pixelSize,
-          0
+          faceZ - (thickness * cubeEdge) / 2
         );
-        scale.set(1, 1, (0.5 + 2.5 * Math.sqrt(bevel)) * (0.88 + 0.24 * luma));
+        scale.set(1, 1, thickness);
         matrix.compose(position, orientation, scale);
         instancedMesh.setMatrixAt(count, matrix);
         instancedMesh.setColorAt(count, color);
@@ -133,6 +140,22 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
     instancedMesh.instanceMatrix.needsUpdate = true;
     if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
     scene.add(instancedMesh);
+
+    // Optional textured face: the original artwork mapped flush onto the
+    // front of the extrusion, so the subject keeps its detail up close.
+    let faceMesh: Mesh | null = null;
+    let faceTexture: CanvasTexture<HTMLImageElement | HTMLCanvasElement> | null = null;
+    let faceMaterial: MeshBasicMaterial | null = null;
+    let faceGeometry: PlaneGeometry | null = null;
+    if (texture) {
+      faceTexture = new CanvasTexture(texture);
+      faceTexture.colorSpace = SRGBColorSpace;
+      faceMaterial = new MeshBasicMaterial({ map: faceTexture, alphaTest: 0.5 });
+      faceGeometry = new PlaneGeometry(gridWidth * pixelSize, gridHeight * pixelSize);
+      faceMesh = new Mesh(faceGeometry, faceMaterial);
+      faceMesh.position.z = faceZ + cubeEdge * 0.02;
+      scene.add(faceMesh);
+    }
 
     // Fit the camera so the whole artwork is in frame.
     const worldWidth = gridWidth * pixelSize + cubeEdge;
@@ -239,6 +262,10 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
       boxGeometry.dispose();
       material.dispose();
       instancedMesh.dispose();
+      if (faceMesh) scene.remove(faceMesh);
+      if (faceGeometry) faceGeometry.dispose();
+      if (faceMaterial) faceMaterial.dispose();
+      if (faceTexture) faceTexture.dispose();
       renderer.dispose();
     };
   }, [rendered, pixelSize]);

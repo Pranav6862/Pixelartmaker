@@ -14,10 +14,10 @@ import type { PixelRender } from "@/lib/pixel-art";
 // static PNG.
 const SHOWCASE_FILE = "examples/crystal-sword.png";
 
-type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean }>;
+type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean; texture?: HTMLImageElement | HTMLCanvasElement }>;
 
 function HeroShowcase() {
-  const [live, setLive] = useState<{ Preview: Preview3D; rendered: PixelRender } | null>(null);
+  const [live, setLive] = useState<{ Preview: Preview3D; rendered: PixelRender; texture: HTMLImageElement } | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -47,7 +47,7 @@ function HeroShowcase() {
                 dithering: "off",
               });
               if (cancelled) return;
-              setLive({ Preview: three.default, rendered });
+              setLive({ Preview: three.default, rendered, texture: image });
             } catch {
               // The static PNG stands in if anything fails.
             }
@@ -79,7 +79,7 @@ function HeroShowcase() {
       />
       {live ? (
         <div className="pf-swap absolute inset-0">
-          <live.Preview rendered={live.rendered} pixelSize={8} chrome={false} />
+          <live.Preview rendered={live.rendered} pixelSize={8} chrome={false} texture={live.texture} />
         </div>
       ) : null}
     </div>
