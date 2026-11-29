@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { AmbientLight, BoxGeometry, Color, DirectionalLight, InstancedMesh, Matrix4, MeshStandardMaterial, PerspectiveCamera, Scene, WebGLRenderer } from "three";
+import { AmbientLight, BoxGeometry, Color, DirectionalLight, InstancedMesh, Matrix4, MeshStandardMaterial, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { PixelRender } from "@/lib/pixel-art";
@@ -66,19 +66,64 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true }
     const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
     const instancedMesh = new InstancedMesh(boxGeometry, material, capacity);
 
+    // Real thickness: cells deep inside the silhouette extrude further, so
+    // the artwork becomes a beveled solid instead of a flat plate. A two-pass
+    // chamfer distance transform measures how far each cell sits from the
+    // edge, and the artwork's own shading adds gentle relief on top.
+    const mask = new Uint8Array(totalCells);
+    for (let i = 0; i < totalCells; i++) mask[i] = gridData[i * 4 + 3] === 0 ? 0 : 1;
+    const dist = new Float32Array(totalCells);
+    for (let i = 0; i < totalCells; i++) dist[i] = mask[i] ? 1e9 : 0;
+    for (let y = 0; y < gridHeight; y++) {
+      for (let x = 0; x < gridWidth; x++) {
+        const i = y * gridWidth + x;
+        if (!mask[i]) continue;
+        let d = dist[i];
+        if (x > 0) d = Math.min(d, dist[i - 1] + 1);
+        if (y > 0) {
+          d = Math.min(d, dist[i - gridWidth] + 1);
+          if (x > 0) d = Math.min(d, dist[i - gridWidth - 1] + 1.414);
+          if (x < gridWidth - 1) d = Math.min(d, dist[i - gridWidth + 1] + 1.414);
+        }
+        dist[i] = d;
+      }
+    }
+    for (let y = gridHeight - 1; y >= 0; y--) {
+      for (let x = gridWidth - 1; x >= 0; x--) {
+        const i = y * gridWidth + x;
+        if (!mask[i]) continue;
+        let d = dist[i];
+        if (x < gridWidth - 1) d = Math.min(d, dist[i + 1] + 1);
+        if (y < gridHeight - 1) {
+          d = Math.min(d, dist[i + gridWidth] + 1);
+          if (x < gridWidth - 1) d = Math.min(d, dist[i + gridWidth + 1] + 1.414);
+          if (x > 0) d = Math.min(d, dist[i + gridWidth - 1] + 1.414);
+        }
+        dist[i] = d;
+      }
+    }
+    const BEVEL_CELLS = 7;
+
     const color = new Color();
     const matrix = new Matrix4();
+    const position = new Vector3();
+    const orientation = new Quaternion();
+    const scale = new Vector3();
     let count = 0;
     for (let y = 0; y < gridHeight; y += stride) {
       for (let x = 0; x < gridWidth; x += stride) {
         const offset = (y * gridWidth + x) * 4;
         if (gridData[offset + 3] === 0) continue; // skip transparent cells
         color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
-        matrix.setPosition(
+        const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
+        const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
+        position.set(
           (x - gridWidth / 2) * pixelSize,
           -(y - gridHeight / 2) * pixelSize,
           0
         );
+        scale.set(1, 1, (0.5 + 2.5 * Math.sqrt(bevel)) * (0.88 + 0.24 * luma));
+        matrix.compose(position, orientation, scale);
         instancedMesh.setMatrixAt(count, matrix);
         instancedMesh.setColorAt(count, color);
         count++;
