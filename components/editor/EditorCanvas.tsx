@@ -27,11 +27,13 @@ interface EditorCanvasProps {
   comparison: boolean;
   onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => void;
   onProcessed: (render: PixelRender | null) => void;
+  onFormChange: (form: "pixel" | "smooth") => void;
+  view3d: boolean;
+  onView3dChange: (view3d: boolean) => void;
   onUndo: () => void;
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  onFormChange: (form: "pixel" | "smooth") => void;
 }
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -56,16 +58,17 @@ export default function EditorCanvas({
   comparison,
   onImageUpload,
   onProcessed,
+  onFormChange,
+  view3d,
+  onView3dChange,
   onUndo,
   onRedo,
   canUndo,
   canRedo,
-  onFormChange,
 }: EditorCanvasProps) {
   const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
-  const [view3d, setView3d] = useState(true);
   const [readyFor, setReadyFor] = useState<{ render: PixelRender | null; form: string }>({ render: null, form: "" });
   const sceneReady = readyFor.render === rendered && readyFor.form === form;
   const [zoom, setZoom] = useState(1);
@@ -198,24 +201,16 @@ export default function EditorCanvas({
         onChange={handleInput}
       />
 
-      <div className="flex items-center gap-1.5 px-3 pt-2.5 sm:px-4">
-        <button type="button" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
-          <Undo2 size={14} /> Undo
-        </button>
-        <button type="button" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
-          <Redo2 size={14} /> Redo
-        </button>
-      </div>
-
-      {!comparison && image && (
-        <div className="absolute left-1/2 top-3.5 z-10 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
-          <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
-          <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
-          <span className="mx-1 h-5 w-px bg-white/10" />
-          <button type="button" onClick={() => onFormChange("pixel")} aria-pressed={form === "pixel"} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
-          <button type="button" onClick={() => onFormChange("smooth")} aria-pressed={form === "smooth"} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
+      <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-6">
+        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+          <button type="button" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+            <Undo2 size={14} /> Undo
+          </button>
+          <button type="button" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+            <Redo2 size={14} /> Redo
+          </button>
         </div>
-      )}
+      </div>
 
       {error && (
         <div role="alert" className="mx-4 mt-4 rounded-lg border border-red-400/30 bg-red-950/30 px-4 py-3 text-sm text-red-200 sm:mx-6">
@@ -298,7 +293,7 @@ export default function EditorCanvas({
                     />
                   </SceneErrorBoundary>
                   </div>
-                  <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mx-auto mt-3 max-w-2xl text-center text-[11px] leading-relaxed text-muted-foreground">
                     {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid inflates the image itself into a solid object."} Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
                   </p>
                 </div>
