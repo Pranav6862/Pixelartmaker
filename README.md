@@ -1,5 +1,7 @@
 # PixelForge
 
+[![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
+
 PixelForge is a browser-based image-to-pixel-art editor. Upload a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs in the browser; this version does not upload images to a PixelForge processing API.
 
 ## Run locally
@@ -92,3 +94,15 @@ The current product intentionally has no image-processing API: keeping the files
 ## Public launch
 
 The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
+
+## Reporting problems
+
+See [`SECURITY.md`](./SECURITY.md) for private vulnerability reporting. Please do not open public issues for undisclosed vulnerabilities.
+
+## Credits
+
+Bundled third-party images are listed in [`CREDITS.md`](./CREDITS.md). Everything else ships with the project.
+
+## License
+
+No open-source license is granted for the code yet — all rights reserved until one is chosen. Nothing in this repository permits copying or redistributing the site code.
