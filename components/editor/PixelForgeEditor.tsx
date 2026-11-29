@@ -9,7 +9,9 @@ import {
   FilePlus2,
   GitCompareArrows,
   Link2,
+  Redo2,
   SlidersHorizontal,
+  Undo2,
   Upload,
 } from "lucide-react";
 import Link from "next/link";
@@ -58,6 +60,7 @@ export default function PixelForgeEditor() {
   const [notice, setNotice] = useState("");
   const [shared, setShared] = useState(false);
   const [removeBg, setRemoveBg] = useState(false);
+  const [view3d, setView3d] = useState(true);
   const [form, setForm] = useState<"pixel" | "smooth">("pixel");
   const [keyed, setKeyed] = useState<HTMLCanvasElement | null>(null);
 
@@ -207,7 +210,7 @@ export default function PixelForgeEditor() {
   const canRedo = redoStack.current.length > 0;
 
   const sourceControls = (
-    <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-3.5">
+    <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-4">
       <div className="flex items-center gap-3">
         <div className="checkerboard h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-white/10">
           {project.imageData ? (
@@ -217,7 +220,7 @@ export default function PixelForgeEditor() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-accent-ivory">{project.fileName || "No image selected"}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="whitespace-nowrap text-[11px] text-muted-foreground">
             {project.image ? `${project.image.naturalWidth} × ${project.image.naturalHeight}${project.fileSize ? ` · ${formatBytes(project.fileSize)}` : ""}` : "Drop an image in the workspace to start"}
           </p>
         </div>
@@ -237,7 +240,7 @@ export default function PixelForgeEditor() {
     <div className="min-h-screen bg-charcoal-900 text-accent-ivory">
       <Navbar />
       <main className="flex min-h-screen flex-col pt-16">
-        <div className="sticky top-16 z-30 flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-charcoal-900/95 px-3 py-2 backdrop-blur sm:px-5">
+        <div className="sticky top-16 z-30 flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-charcoal-900/95 px-4 py-2 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/" aria-label="Back to home" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory sm:flex">
               <ArrowLeft size={17} />
@@ -257,15 +260,21 @@ export default function PixelForgeEditor() {
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+            <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} disabled={!project.image} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
+            <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
+            <span className="mx-0.5 h-5 w-px bg-white/10" />
+            <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} disabled={!project.image} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
+            <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} disabled={!project.image} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
+            <span className="mx-0.5 h-5 w-px bg-white/10" />
             <button
               type="button"
               onClick={() => setComparison((value) => !value)}
               disabled={!project.image}
               aria-pressed={comparison}
-              className={`glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition sm:px-3 ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"} disabled:cursor-not-allowed disabled:opacity-40`}
+              className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"} disabled:cursor-not-allowed disabled:opacity-40`}
             ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
-            <button type="button" onClick={shareEditor} aria-label="Copy link" title="Copy link" className="glass-btn inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-muted-foreground transition hover:text-accent-ivory sm:w-auto sm:px-3">
+            <button type="button" onClick={shareEditor} title="Copy link" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
               {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
             </button>
           </div>
@@ -282,9 +291,9 @@ export default function PixelForgeEditor() {
           </div>
 
           {mobilePanel && (
-            <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-3 lg:hidden">
+            <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-4 lg:hidden">
               {mobilePanel === "settings" ? (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {sourceControls}
                   <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
                   <AdSlot placement="studio" />
@@ -296,8 +305,8 @@ export default function PixelForgeEditor() {
           )}
 
           <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] lg:grid-cols-[340px_minmax(0,1fr)_310px]">
-            <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-3 lg:block">
-              <div className="space-y-2.5">
+            <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-4 lg:block">
+              <div className="space-y-3">
                 <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
                 <AdSlot placement="studio" variant="sidebar" />
               </div>
@@ -312,15 +321,17 @@ export default function PixelForgeEditor() {
               comparison={comparison}
               onImageUpload={handleImageUpload}
               onProcessed={handleProcessed}
+              onFormChange={setForm}
+              view3d={view3d}
+              onView3dChange={setView3d}
               onUndo={undo}
               onRedo={redo}
               canUndo={canUndo}
               canRedo={canRedo}
-              onFormChange={setForm}
             />
 
-            <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-3 lg:block">
-              <div className="space-y-2.5">
+            <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-4 lg:block">
+              <div className="space-y-3">
                 {sourceControls}
                 <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
                 <AdSlot placement="studio" variant="sidebar" />
