@@ -31,6 +31,7 @@ interface EditorCanvasProps {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  onFormChange: (form: "pixel" | "smooth") => void;
 }
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -59,6 +60,7 @@ export default function EditorCanvas({
   onRedo,
   canUndo,
   canRedo,
+  onFormChange,
 }: EditorCanvasProps) {
   const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -206,9 +208,12 @@ export default function EditorCanvas({
       </div>
 
       {!comparison && image && (
-        <div className="absolute left-1/2 top-3.5 z-10 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+        <div className="absolute left-1/2 top-3.5 z-10 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
           <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
           <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`rounded-lg px-3 py-1 text-xs font-medium transition disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
+          <span className="mx-1 h-5 w-px bg-white/10" />
+          <button type="button" onClick={() => onFormChange("pixel")} aria-pressed={form === "pixel"} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
+          <button type="button" onClick={() => onFormChange("smooth")} aria-pressed={form === "smooth"} className={`rounded-lg px-3 py-1 text-xs font-medium transition ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
         </div>
       )}
 
@@ -275,7 +280,8 @@ export default function EditorCanvas({
                   </figure>
                 </div>
               ) : view3d && rendered ? (
-                <div className="w-full max-w-5xl">
+                <div className="flex min-h-0 w-full self-stretch flex-col">
+                  <div className="flex min-h-0 flex-1 flex-col">
                   <SceneErrorBoundary
                     fallback={
                       <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 px-6 text-center text-sm text-muted-foreground">
@@ -291,8 +297,9 @@ export default function EditorCanvas({
                       onReady={() => setReadyFor({ render: rendered, form })}
                     />
                   </SceneErrorBoundary>
+                  </div>
                   <p className="mt-2.5 text-center text-[11px] leading-relaxed text-muted-foreground">
-                    Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
+                    {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid inflates the image itself into a solid object."} Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
                   </p>
                 </div>
               ) : (

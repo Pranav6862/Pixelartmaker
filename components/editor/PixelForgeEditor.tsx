@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
+import AdSlot from "@/components/ads/AdSlot";
 import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
@@ -232,17 +233,6 @@ export default function PixelForgeEditor() {
     </section>
   );
 
-  const formControls = (
-    <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-3.5">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">3D form</p>
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-charcoal-900 p-1">
-        <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} className={`rounded-lg px-2 py-2 text-xs font-medium transition ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
-        <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} className={`rounded-lg px-2 py-2 text-xs font-medium transition ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
-      </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">Pixel blocks rebuild your styled pixels as 3D cubes. Smooth solid inflates the image itself into a solid object.</p>
-    </section>
-  );
-
   return (
     <div className="min-h-screen bg-charcoal-900 text-accent-ivory">
       <Navbar />
@@ -296,8 +286,8 @@ export default function PixelForgeEditor() {
               {mobilePanel === "settings" ? (
                 <div className="space-y-2.5">
                   {sourceControls}
-                  {formControls}
                   <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+                  <AdSlot placement="studio" />
                 </div>
               ) : (
                 <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
@@ -308,9 +298,8 @@ export default function PixelForgeEditor() {
           <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] lg:grid-cols-[340px_minmax(0,1fr)_310px]">
             <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-3 lg:block">
               <div className="space-y-2.5">
-                {sourceControls}
-                {formControls}
                 <ControlPanel settings={project.settings} onChange={handleSettingsChange} />
+                <AdSlot placement="studio" variant="sidebar" />
               </div>
             </aside>
 
@@ -327,10 +316,15 @@ export default function PixelForgeEditor() {
               onRedo={redo}
               canUndo={canUndo}
               canRedo={canRedo}
+              onFormChange={setForm}
             />
 
             <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-3 lg:block">
-              <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+              <div className="space-y-2.5">
+                {sourceControls}
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+                <AdSlot placement="studio" variant="sidebar" />
+              </div>
             </aside>
           </div>
 

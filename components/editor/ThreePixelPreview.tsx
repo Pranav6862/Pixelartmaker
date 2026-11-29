@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Sparkles } from "lucide-react";
 import { PixelRender } from "@/lib/pixel-art";
 
 interface ThreePreviewStats {
@@ -45,6 +45,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   const [spin, setSpin] = useState(true);
   const [stats, setStats] = useState<ThreePreviewStats | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const [showNudge, setShowNudge] = useState(true);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -511,6 +512,16 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   }, [rendered, pixelSize, texture, showFloor]);
 
   useEffect(() => { apiRef.current?.setWireframe(wireframe); }, [wireframe]);
+  // The discovery nudge offers the wireframe view once; it stands down as soon
+  // as the view is tried or its moment passes.
+  useEffect(() => {
+    if (wireframe) setShowNudge(false);
+  }, [wireframe]);
+  useEffect(() => {
+    if (!showNudge) return;
+    const timer = window.setTimeout(() => setShowNudge(false), 12_000);
+    return () => window.clearTimeout(timer);
+  }, [showNudge]);
   useEffect(() => { apiRef.current?.setClay(clayView); }, [clayView]);
   useEffect(() => { apiRef.current?.setSpin(spin); }, [spin]);
 
@@ -525,6 +536,17 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
             Drag to rotate
           </span>
+          {showNudge && !wireframe && stats ? (
+            <div className="absolute inset-x-0 bottom-14 z-10 flex justify-center px-3">
+              <button
+                type="button"
+                onClick={() => { setWireframe(true); setShowNudge(false); }}
+                className="glass-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-accent-ivory hover:text-accent-cyan"
+              >
+                <Sparkles size={13} className="text-accent-cyan" /> Try the wireframe view
+              </button>
+            </div>
+          ) : null}
           <div className="absolute inset-x-0 bottom-3 z-10 flex flex-wrap items-center justify-center gap-2 px-3">
             <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
               <button type="button" onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${wireframe ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Wireframe</button>

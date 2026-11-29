@@ -71,6 +71,40 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           <div className="flex justify-between text-[11px] text-muted-foreground"><span>Fine</span><span>Chunky</span></div>
         </div>
 
+        <fieldset className="rounded-xl border border-white/5 bg-charcoal-900 p-4">
+          <legend className="flex items-center gap-2 text-sm font-medium text-accent-ivory">
+            <Sparkles size={15} className="text-accent-orange" /> Dithering
+          </legend>
+          <div className="mt-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Dithering mode">
+            {([
+              { id: "off", label: "Off", hint: "Flat blocks" },
+              { id: "floyd-steinberg", label: "Smooth", hint: "Floyd–Steinberg" },
+              { id: "bayer", label: "Pattern", hint: "Classic Bayer" },
+            ] as const).map((mode) => {
+              const selected = localSettings.dithering === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => handleLocalChange("dithering", mode.id)}
+                  title={mode.hint}
+                  className={`min-h-[52px] rounded-lg border px-2 py-2 text-center transition ${selected ? "border-accent-emerald/70 bg-accent-emerald/10 text-accent-ivory" : "border-white/5 bg-charcoal-800 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
+                >
+                  <span className="block text-xs font-semibold">{mode.label}</span>
+                  <span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground">{mode.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+            {localSettings.dithering === "off" && "Clean flat color blocks — the crispest, most poster-like result."}
+            {localSettings.dithering === "floyd-steinberg" && "Smooth error diffusion softens gradients with fine texture."}
+            {localSettings.dithering === "bayer" && "A regular 4×4 pattern — the classic retro console look."}
+          </p>
+        </fieldset>
+
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-2">
             <label htmlFor="color-count" className="text-sm font-medium text-accent-ivory">Palette limit</label>
@@ -114,39 +148,6 @@ export default function ControlPanel({ settings, onChange }: ControlPanelProps) 
           </div>
         </fieldset>
 
-        <fieldset className="rounded-xl border border-white/5 bg-charcoal-900 p-4">
-          <legend className="flex items-center gap-2 text-sm font-medium text-accent-ivory">
-            <Sparkles size={15} className="text-accent-orange" /> Dithering
-          </legend>
-          <div className="mt-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Dithering mode">
-            {([
-              { id: "off", label: "Off", hint: "Flat blocks" },
-              { id: "floyd-steinberg", label: "Smooth", hint: "Floyd–Steinberg" },
-              { id: "bayer", label: "Pattern", hint: "Classic Bayer" },
-            ] as const).map((mode) => {
-              const selected = localSettings.dithering === mode.id;
-              return (
-                <button
-                  key={mode.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => handleLocalChange("dithering", mode.id)}
-                  title={mode.hint}
-                  className={`min-h-[52px] rounded-lg border px-2 py-2 text-center transition ${selected ? "border-accent-emerald/70 bg-accent-emerald/10 text-accent-ivory" : "border-white/5 bg-charcoal-800 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
-                >
-                  <span className="block text-xs font-semibold">{mode.label}</span>
-                  <span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground">{mode.hint}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            {localSettings.dithering === "off" && "Clean flat color blocks — the crispest, most poster-like result."}
-            {localSettings.dithering === "floyd-steinberg" && "Smooth error diffusion softens gradients with fine texture."}
-            {localSettings.dithering === "bayer" && "A regular 4×4 pattern — the classic retro console look."}
-          </p>
-        </fieldset>
 
         <p className="border-t border-white/5 pt-4 text-[11px] leading-relaxed text-muted-foreground">
           <span className="font-semibold text-accent-emerald">Private by design.</span> Image processing happens locally in this browser; your picture is not uploaded to PixelForge.
