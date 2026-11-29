@@ -1,5 +1,7 @@
 # PixelForge
 
+[![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
+
 PixelForge is a browser-based image-to-pixel-art editor. Upload a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs in the browser; this version does not upload images to a PixelForge processing API.
 
 ## Run locally
@@ -75,7 +77,7 @@ No AdSense IDs are included and ads are disabled by default. Ad approval and sea
 - Never commit `.env.local` or any file with real credentials. Only `.env.example` (empty placeholders) is tracked; `.env*` is git-ignored except for `.env.example`.
 - If a secret is ever committed or shared, revoke/rotate it at the provider first — deleting the file from Git alone does not un-expose it.
 - Dependencies are pinned in `package-lock.json`. Run `npm audit` before releases; Dependabot proposes weekly npm updates.
-- Privacy: image processing runs locally in the browser with no upload API. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup (see `LAUNCH-CHECKLIST.md`).
+- Privacy: image processing runs locally in the browser with no upload API. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup.
 
 ## Architecture
 
@@ -91,4 +93,16 @@ The current product intentionally has no image-processing API: keeping the files
 
 ## Public launch
 
-See [`LAUNCH-CHECKLIST.md`](./LAUNCH-CHECKLIST.md) for a practical domain, deployment, indexing, contact, consent and AdSense checklist. The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
+The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
+
+## Reporting problems
+
+See [`SECURITY.md`](./SECURITY.md) for private vulnerability reporting. Please do not open public issues for undisclosed vulnerabilities.
+
+## Credits
+
+Bundled third-party images are listed in [`CREDITS.md`](./CREDITS.md). Everything else ships with the project.
+
+## License
+
+No open-source license is granted for the code yet — all rights reserved until one is chosen. Nothing in this repository permits copying or redistributing the site code.

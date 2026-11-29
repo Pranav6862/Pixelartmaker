@@ -24,3 +24,10 @@ out/
 .vercel/
 .turbo/
 .cache/
+
+# Internal working documents — kept local, never published
+/AGENTS.md
+/LAUNCH-CHECKLIST.md
+/STRUCTURE.md
+/ASSET-NOTES.md
+**/AGENTS.md
