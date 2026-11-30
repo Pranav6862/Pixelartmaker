@@ -59,6 +59,27 @@ export default function PhotoToPixelArtGuide() {
           <p>The palette sheet is a 2 × 2 image containing four palette variants of the same artwork. It is useful for comparing options, but it is not an animated sprite sheet. The SVG export uses vector pixel shapes for compact grids; for very detailed grids it embeds the PNG result to avoid producing an enormous SVG file.</p>
           <p>Generated code is provided as a starting point for your project. Check the exported dimensions and test the snippet in your own environment before publishing or shipping it.</p>
 
+          <h2>Best settings for common projects</h2>
+          <p>Starting points that work well in the editor — adjust to taste:</p>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-white/10 text-muted-foreground">
+                  <th className="py-2 pr-4 font-semibold text-accent-ivory">What you are making</th>
+                  <th className="py-2 pr-4 font-semibold">Pixel size</th>
+                  <th className="py-2 pr-4 font-semibold">Palette limit</th>
+                  <th className="py-2 font-semibold">Dithering</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-b border-white/5"><td className="py-2 pr-4 text-accent-ivory">Game sprite or emoji</td><td className="py-2 pr-4">6–12 px</td><td className="py-2 pr-4">4–12 colors</td><td className="py-2">Off</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-4 text-accent-ivory">Profile picture or avatar</td><td className="py-2 pr-4">6–10 px</td><td className="py-2 pr-4">12–24 colors</td><td className="py-2">Off or Smooth</td></tr>
+                <tr className="border-b border-white/5"><td className="py-2 pr-4 text-accent-ivory">Landscape or scene</td><td className="py-2 pr-4">4–8 px</td><td className="py-2 pr-4">16–32 colors</td><td className="py-2">Smooth</td></tr>
+                <tr><td className="py-2 pr-4 text-accent-ivory">Poster or print piece</td><td className="py-2 pr-4">8–16 px</td><td className="py-2 pr-4">16–32 colors</td><td className="py-2">Smooth or Pattern</td></tr>
+              </tbody>
+            </table>
+          </div>
+
           <h2>A quick checklist</h2>
           <ul>
             <li><Check size={15} /> The subject remains recognizable at the size where the artwork will appear.</li>
@@ -70,7 +91,7 @@ export default function PhotoToPixelArtGuide() {
 
           <h2>Related reading</h2>
           <p>For export dimensions and the differences between a PNG, SVG and palette sheet, see the <Link href="/guides/pixel-art-export-sizes">pixel art export guide</Link>. For the editor controls, go straight to the <Link href="/dashboard">PixelForge editor</Link>.</p>
-          <p className="legal-note">PixelForge is an image pixelation and palette-reduction tool. It does not create new image content or automatically remove backgrounds.</p>
+          <p className="legal-note">PixelForge is an image pixelation and palette-reduction tool. It does not create new image content.</p>
         </article>
       </main>
       <Footer />
