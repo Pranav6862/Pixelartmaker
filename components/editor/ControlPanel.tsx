@@ -17,6 +17,7 @@ const swatches: Record<string, string[]> = {
   Cyberpunk: ["#10191d", "#08aab5", "#f2a15f", "#d75d55"],
   Warm: ["#2c2522", "#96604a", "#e5aa71", "#f1d5a9"],
   Pastel: ["#53777a", "#84a99a", "#f0d2a2", "#e8a88c"],
+  "Neon Sunset": ["#2c1a54", "#a32c86", "#e8447e", "#ffa04f", "#43c6d8"],
 };
 
 export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: ControlPanelProps) {
