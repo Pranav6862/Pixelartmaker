@@ -238,7 +238,7 @@ export default function PixelForgeEditor() {
       </div>
       <button type="button" onClick={() => setRemoveBg((value) => !value)} aria-pressed={removeBg} disabled={!project.image} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40">
         <span>
-          <strong className="block text-xs font-semibold text-accent-ivory">Remove background</strong>
+          <strong className="block text-xs font-semibold text-accent-ivory">Remove background <span className="ml-1 rounded-md border border-accent-cyan/30 bg-accent-cyan/10 px-1.5 py-0.5 align-middle font-pixel text-[9px] tracking-wide text-accent-cyan">BETA</span></strong>
           <small className="block text-[11px] text-muted-foreground">Removes the background behind your subject, in this browser</small>
         </span>
         <span className={`pf-switch ${removeBg ? "pf-switch-on" : ""}`} aria-hidden="true"><span className="pf-switch-knob" /></span>
