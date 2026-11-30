@@ -99,9 +99,10 @@ export default function Hero() {
   return (
     <section className="relative overflow-hidden px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:pb-24">
       {/* Faint pixel-grid paper + scattered accent pixels, echoing the design reference. */}
+      <div aria-hidden="true" className="hero-aurora pointer-events-none absolute inset-0 -z-10" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-pixel-grid opacity-[0.8]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-pixel-grid opacity-[0.7]"
         style={{
           backgroundSize: "32px 32px",
           maskImage: "radial-gradient(ellipse 95% 80% at 50% 28%, black 25%, transparent 80%)",
@@ -113,7 +114,6 @@ export default function Hero() {
         <div className="hero-breathe-b absolute right-[4%] top-40 h-96 w-96 rounded-full bg-emerald-400/9 blur-[130px]" />
         <div className="hero-breathe-c absolute left-[36%] top-[46%] h-80 w-80 rounded-full bg-[#f2b33d]/8 blur-[120px]" />
       </div>
-      <div aria-hidden="true" className="hero-grain pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 -z-10" />
       {accentPixels.map((pixel, index) => (
         <span
