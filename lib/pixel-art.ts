@@ -1,4 +1,4 @@
-export type PaletteName = "Original" | "Game Boy" | "SNES-inspired" | "Cyberpunk" | "Warm" | "Pastel";
+export type PaletteName = "Original" | "Game Boy" | "SNES-inspired" | "Cyberpunk" | "Warm" | "Pastel" | "Neon Sunset";
 
 export type DitherMode = "off" | "floyd-steinberg" | "bayer";
 
@@ -33,6 +33,7 @@ export const PALETTE_NAMES: PaletteName[] = [
   "Cyberpunk",
   "Warm",
   "Pastel",
+  "Neon Sunset",
 ];
 
 const PRESET_PALETTES: Partial<Record<PaletteName, string[]>> = {
@@ -45,6 +46,7 @@ const PRESET_PALETTES: Partial<Record<PaletteName, string[]>> = {
   Cyberpunk: ["#10191d", "#075b69", "#06808f", "#08aab5", "#4bc9c0", "#8ce3cd", "#f0e8cd", "#eec795", "#f2a15f", "#d75d55"],
   Warm: ["#2c2522", "#62443a", "#7c5242", "#96604a", "#c77e56", "#d69265", "#e5aa71", "#f1d5a9", "#9b775e"],
   Pastel: ["#293842", "#53777a", "#84a99a", "#a3c0a4", "#bfd0ad", "#f0d2a2", "#dcb09f", "#e8a88c", "#c98182", "#f4e8d1"],
+  "Neon Sunset": ["#181033", "#2c1a54", "#5a2478", "#a32c86", "#e8447e", "#ff6f5e", "#ffa04f", "#ffd08a", "#43c6d8", "#8ef0e3"],
 };
 
 const MAX_OUTPUT_SIDE = 2048;

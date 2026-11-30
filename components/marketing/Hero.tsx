@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -87,12 +88,23 @@ function HeroShowcase() {
   );
 }
 
-const accentPixels = [
-  { top: "8%", left: "6%", size: 8, color: "#3ba9a0", opacity: 0.5, duration: "17s", delay: "-3s" },
-  { top: "18%", left: "2%", size: 6, color: "#8a5a44", opacity: 0.45, duration: "21s", delay: "-9s" },
-  { top: "58%", left: "4%", size: 7, color: "#2ee6d6", opacity: 0.3, duration: "19s", delay: "-14s" },
-  { top: "72%", right: "3%", size: 8, color: "#2c7a6d", opacity: 0.4, duration: "23s", delay: "-6s" },
-  { top: "12%", right: "8%", size: 6, color: "#3ba9a0", opacity: 0.35, duration: "15s", delay: "-11s" },
+const heroParticles = [
+  { top: "10%", left: "5%", size: 11, color: "46, 230, 214", x: 22, y: -42, dur: 27, tw: 8, min: 0.16, max: 0.72 },
+  { top: "30%", left: "2%", size: 7, color: "46, 230, 214", x: 16, y: -30, dur: 31, tw: 9, min: 0.12, max: 0.55 },
+  { top: "56%", left: "7%", size: 9, color: "52, 211, 153", x: 20, y: -36, dur: 34, tw: 10, min: 0.14, max: 0.6 },
+  { top: "80%", left: "3%", size: 8, color: "242, 179, 61", x: 14, y: -44, dur: 29, tw: 7, min: 0.12, max: 0.5 },
+  { top: "14%", left: "34%", size: 6, color: "226, 238, 235", x: -12, y: -28, dur: 36, tw: 11, min: 0.1, max: 0.45 },
+  { top: "6%", left: "52%", size: 8, color: "46, 230, 214", x: 16, y: -24, dur: 33, tw: 9, min: 0.12, max: 0.55 },
+  { top: "22%", left: "66%", size: 7, color: "242, 179, 61", x: -14, y: -32, dur: 30, tw: 8, min: 0.1, max: 0.5 },
+  { top: "46%", left: "58%", size: 6, color: "226, 238, 235", x: 12, y: -30, dur: 37, tw: 12, min: 0.08, max: 0.4 },
+  { top: "12%", right: "6%", size: 12, color: "46, 230, 214", x: -20, y: -38, dur: 26, tw: 7, min: 0.16, max: 0.75 },
+  { top: "34%", right: "2%", size: 8, color: "52, 211, 153", x: -16, y: -34, dur: 32, tw: 9, min: 0.12, max: 0.6 },
+  { top: "60%", right: "8%", size: 10, color: "46, 230, 214", x: -18, y: -40, dur: 28, tw: 8, min: 0.14, max: 0.65 },
+  { top: "82%", right: "3%", size: 7, color: "242, 179, 61", x: -14, y: -36, dur: 35, tw: 10, min: 0.1, max: 0.5 },
+  { top: "88%", left: "28%", size: 8, color: "46, 230, 214", x: 18, y: -34, dur: 30, tw: 8, min: 0.1, max: 0.55 },
+  { top: "92%", left: "48%", size: 6, color: "226, 238, 235", x: -10, y: -30, dur: 38, tw: 12, min: 0.08, max: 0.4 },
+  { top: "86%", left: "70%", size: 9, color: "52, 211, 153", x: -18, y: -32, dur: 33, tw: 9, min: 0.12, max: 0.6 },
+  { top: "4%", left: "82%", size: 7, color: "242, 179, 61", x: -12, y: -26, dur: 34, tw: 10, min: 0.1, max: 0.5 },
 ];
 
 export default function Hero() {
@@ -115,22 +127,27 @@ export default function Hero() {
         <div className="hero-breathe-c absolute left-[36%] top-[46%] h-80 w-80 rounded-full bg-[#f2b33d]/8 blur-[120px]" />
       </div>
       <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 -z-10" />
-      {accentPixels.map((pixel, index) => (
+      {heroParticles.map((particle, index) => (
         <span
           key={index}
           aria-hidden="true"
-          className="hero-drift pointer-events-none absolute -z-10 rounded-[2px]"
-          style={{
-            top: pixel.top,
-            left: pixel.left,
-            right: pixel.right,
-            width: pixel.size,
-            height: pixel.size,
-            background: pixel.color,
-            opacity: pixel.opacity,
-            animationDuration: pixel.duration,
-            animationDelay: pixel.delay,
-          }}
+          className="hero-mote -z-10"
+          style={
+            {
+              top: particle.top,
+              left: particle.left,
+              right: particle.right,
+              width: particle.size,
+              height: particle.size,
+              background: `radial-gradient(circle, rgba(${particle.color}, 0.95) 0%, rgba(${particle.color}, 0.28) 38%, transparent 72%)`,
+              "--mote-x": `${particle.x}px`,
+              "--mote-y": `${particle.y}px`,
+              "--mote-duration": `${particle.dur}s`,
+              "--mote-twinkle": `${particle.tw}s`,
+              "--mote-min": particle.min,
+              "--mote-max": particle.max,
+            } as CSSProperties
+          }
         />
       ))}
       <HeroCursorLight />

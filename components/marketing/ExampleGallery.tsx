@@ -5,7 +5,7 @@ import { type PixelSettings } from "@/lib/pixel-art";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const FOX_DEMO: PixelSettings = { pixelSize: 6, colorCount: 16, palette: "Original", dithering: "off" };
+const DEMO_SETTINGS: PixelSettings = { pixelSize: 6, colorCount: 16, palette: "Warm", dithering: "off" };
 
 /** A slim title bar that makes each demo look like a small app window. */
 function WindowFrame({ title, delay = 0, children }: { title: string; delay?: number; children: ReactNode }) {
@@ -70,7 +70,7 @@ function LivePair() {
         if (cancelled) return;
         // Loaded on demand so the landing page ships without the quantize pipeline.
         const { renderPixelArt } = await import("@/lib/pixel-art");
-        const rendered = renderPixelArt(image, FOX_DEMO);
+        const rendered = renderPixelArt(image, DEMO_SETTINGS);
         canvas.width = rendered.width;
         canvas.height = rendered.height;
         const context = canvas.getContext("2d");
@@ -105,8 +105,8 @@ function LivePair() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imageRef}
-            src={`${BASE}/examples/fox-sleeping.png`}
-            alt="Sleeping fox illustration before conversion"
+            src={`${BASE}/examples/portrait.webp`}
+            alt="Ginger cat photo before conversion"
             className="block h-64 w-full object-cover"
             loading="lazy"
             decoding="async"
@@ -119,22 +119,13 @@ function LivePair() {
               Live conversion isn&apos;t available on this device — the studio will walk you through it step by step.
             </div>
           ) : (
-            <canvas ref={canvasRef} className="pixelated-canvas block h-64 w-full object-cover" aria-label="Pixel art result — Original palette" />
+            <canvas ref={canvasRef} className="pixelated-canvas block h-64 w-full object-cover" aria-label="Pixel art result — Warm palette" />
           )}
           <span className="absolute left-2 top-2 rounded-md bg-accent-cyan/15 px-2 py-1 text-[10px] font-medium text-accent-cyan backdrop-blur">Pixel art</span>
         </div>
       </div>
-      <Caption title="Sleeping fox" chip="Original palette" />
-      <p className="mt-2 text-right text-[9px] leading-none text-muted-foreground/50">
-        <a
-          href="https://www.cleanpng.com/png-fox-sleeping-in-flowers-4y83zt/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="transition hover:text-muted-foreground"
-        >
-          Fox art: Martte on CleanPNG
-        </a>
-      </p>
+      <Caption title="Ginger cat" chip="Warm palette" />
+
     </WindowFrame>
   );
 }

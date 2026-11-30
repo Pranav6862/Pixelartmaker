@@ -47,7 +47,7 @@ export default function PhotoToPixelArtGuide() {
 
           <h2>3. Reduce colors with intention</h2>
           <p>The Original palette samples colors from the reduced image and maps them to a limited set of representative colors. A lower palette limit often feels more graphic; a higher one preserves more of the photo&apos;s natural shading. Start with roughly 8–16 colors, then compare with fewer if you want a stronger retro effect.</p>
-          <p>Preset palettes—including Game Boy, SNES-inspired, Cyberpunk, Warm and Pastel—map the image to a fixed group of colors. These are color treatments, not machine-learning style transfers. Choose a preset that gives the focal subject enough contrast from its background.</p>
+          <p>Preset palettes—including Game Boy, SNES-inspired, Cyberpunk, Warm, Pastel and Neon Sunset—map the image to a fixed group of colors. These are color treatments, not machine-learning style transfers. Choose a preset that gives the focal subject enough contrast from its background.</p>
 
           <h2>4. Test dithering on gradients</h2>
           <p>Floyd–Steinberg dithering distributes the color error from one pixel to nearby pixels. With a restricted palette this creates a patterned texture that can suggest intermediate tones in skies, skin or soft shadows. It can also make a clean icon feel noisy. Toggle dithering on and off rather than treating it as a universal quality improvement.</p>

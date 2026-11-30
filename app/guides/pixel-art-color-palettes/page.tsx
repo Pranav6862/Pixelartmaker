@@ -36,7 +36,7 @@ export default function PixelPaletteGuide() {
 
           <h2>Sampled palette or fixed preset?</h2>
           <p>In PixelForge, Original builds a representative palette from the reduced image. It is useful when you want to keep the photo&apos;s own color character while limiting the number of colors. Lowering the palette limit makes the result simpler; raising it preserves more of the original shading.</p>
-          <p>Preset palettes use fixed groups of colors. Game Boy is a four-color green treatment; SNES-inspired, Cyberpunk, Warm and Pastel are broader curated mappings. A fixed palette can make unrelated parts of an image feel connected, but it may shift colors noticeably. Compare the result with the original rather than assuming a preset will suit every subject.</p>
+          <p>Preset palettes use fixed groups of colors. Game Boy is a green handheld treatment; SNES-inspired, Cyberpunk, Warm, Pastel and Neon Sunset are broader curated mappings. Neon Sunset carries the bold pink, purple and orange glow that is popular in current game-trailer art. A fixed palette can make unrelated parts of an image feel connected, but it may shift colors noticeably. Compare the result with the original rather than assuming a preset will suit every subject.</p>
 
           <h2>How many colors should you use?</h2>
           <p>There is no universal color count. A clear icon may work with four or eight colors, while a photograph with soft lighting may need more to keep important shading. Start in the middle—around 8–16 colors—then compare a lower setting. If the image feels muddy, check contrast and pixel size before simply increasing the palette limit: too many details or too coarse a grid can be the real cause.</p>

@@ -229,17 +229,19 @@ export default function PixelForgeEditor() {
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-accent-ivory">{project.fileName || "No image selected"}</p>
+          <p className="truncate text-sm font-medium text-accent-ivory">{project.fileName || "No image"}</p>
           <p className="text-[11px] leading-snug text-muted-foreground">
-            {project.image ? `${project.image.naturalWidth} × ${project.image.naturalHeight}${project.fileSize ? ` · ${formatBytes(project.fileSize)}` : ""}` : "Drop an image in the workspace to start"}
+            {project.image ? `${project.image.naturalWidth} × ${project.image.naturalHeight}${project.fileSize ? ` · ${formatBytes(project.fileSize)}` : ""}` : "Drop an image to start"}
           </p>
         </div>
-        <button type="button" onClick={openImagePicker} disabled={!project.image} className="glass-btn shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">Replace</button>
+        {project.image ? (
+          <button type="button" onClick={openImagePicker} className="glass-btn shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-accent-ivory">Replace</button>
+        ) : null}
       </div>
       <button type="button" onClick={() => setRemoveBg((value) => !value)} aria-pressed={removeBg} disabled={!project.image} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40">
         <span>
-          <strong className="block text-xs font-semibold text-accent-ivory">Remove background <span className="ml-1 rounded-md border border-accent-cyan/30 bg-accent-cyan/10 px-1.5 py-0.5 align-middle font-pixel text-[9px] tracking-wide text-accent-cyan">BETA</span></strong>
-          <small className="block text-[11px] text-muted-foreground">Removes the background behind your subject, in this browser</small>
+          <strong className="flex items-center gap-1.5 text-xs font-semibold text-accent-ivory">Remove background <span className="rounded-md border border-accent-cyan/30 bg-accent-cyan/10 px-1.5 py-0.5 font-pixel text-[9px] tracking-wide text-accent-cyan">BETA</span></strong>
+          <small className="block text-[11px] text-muted-foreground">Removes the background behind your subject</small>
         </span>
         <span className={`pf-switch ${removeBg ? "pf-switch-on" : ""}`} aria-hidden="true"><span className="pf-switch-knob" /></span>
       </button>
@@ -257,7 +259,7 @@ export default function PixelForgeEditor() {
             </Link>
             <div className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 py-2 text-xs text-muted-foreground">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${project.image ? "bg-accent-emerald" : "bg-muted-foreground"}`} />
-              <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName || "No image selected"}</span>
+              <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName || "No image"}</span>
             </div>
             <button
               type="button"
