@@ -230,7 +230,7 @@ export default function PixelForgeEditor() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-accent-ivory">{project.fileName || "No image selected"}</p>
-          <p className="whitespace-nowrap text-[11px] text-muted-foreground">
+          <p className="text-[11px] leading-snug text-muted-foreground">
             {project.image ? `${project.image.naturalWidth} × ${project.image.naturalHeight}${project.fileSize ? ` · ${formatBytes(project.fileSize)}` : ""}` : "Drop an image in the workspace to start"}
           </p>
         </div>
@@ -358,7 +358,6 @@ export default function PixelForgeEditor() {
             <div className="hidden flex-1 flex-wrap items-center justify-center gap-2 lg:flex">
               <span className="glass-chip">Undo <kbd>Ctrl/⌘ Z</kbd></span>
               <span className="glass-chip">Redo <kbd>Ctrl/⌘ Shift Z</kbd></span>
-              <span className="glass-chip">Export <span className="glass-chip-hint">choose a format</span></span>
             </div>
           </div>
         </div>
