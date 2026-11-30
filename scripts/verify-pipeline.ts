@@ -11,6 +11,8 @@ import {
   medianCutPalette,
   quantizeGrid,
   punchColors,
+  sharpenGrid,
+  despeckleGrid,
   hexToRgb,
 } from "../lib/pixel-art.ts";
 
@@ -45,6 +47,50 @@ function uniqueColors(data: Uint8ClampedArray): Set<string> {
     seen.add(`${data[offset]},${data[offset + 1]},${data[offset + 2]}`);
   }
   return seen;
+}
+
+console.log("despeckling");
+{
+  const speck = new Uint8ClampedArray(3 * 3 * 4);
+  for (let y = 0; y < 3; y += 1) for (let x = 0; x < 3; x += 1) speck[(y * 3 + x) * 4 + 3] = x === 1 && y === 1 ? 255 : 0;
+  despeckleGrid(speck, 3, 3);
+  check("isolated speck is removed", speck[(1 * 3 + 1) * 4 + 3] === 0);
+  const solid = new Uint8ClampedArray(3 * 3 * 4);
+  for (let y = 0; y < 3; y += 1) for (let x = 0; x < 3; x += 1) solid[(y * 3 + x) * 4 + 3] = 255;
+  despeckleGrid(solid, 3, 3);
+  check("solid mass is kept", solid[(1 * 3 + 1) * 4 + 3] === 255 && solid[3] === 255);
+
+  const twoMasses = new Uint8ClampedArray(6 * 3 * 4);
+  for (let y = 0; y < 3; y += 1) {
+    for (let x = 0; x < 6; x += 1) {
+      const solidCell = x < 3 && y < 3;
+      twoMasses[(y * 6 + x) * 4 + 3] = solidCell ? 255 : 0;
+    }
+  }
+  twoMasses[(0 * 6 + 4) * 4 + 3] = 255;
+  twoMasses[(1 * 6 + 3) * 4 + 3] = 255;
+  twoMasses[(1 * 6 + 5) * 4 + 3] = 255;
+  despeckleGrid(twoMasses, 6, 3);
+  check("tiny detached blob is dropped", twoMasses[(0 * 6 + 4) * 4 + 3] === 0 && twoMasses[(1 * 6 + 5) * 4 + 3] === 0);
+  check("main mass survives", twoMasses[(0 * 6 + 1) * 4 + 3] === 255);
+}
+
+console.log("edge sharpening");
+{
+  const flat = new Uint8ClampedArray(4 * 4 * 4);
+  for (let i = 0; i < flat.length; i += 4) { flat[i] = 100; flat[i + 1] = 100; flat[i + 2] = 100; flat[i + 3] = 255; }
+  sharpenGrid(flat, 4, 4);
+  check("flat field is unchanged", flat[0] === 100 && flat[60] === 100, String(flat[60]));
+
+  const edge = new Uint8ClampedArray(2 * 1 * 4);
+  edge.set([40, 40, 40, 255, 200, 200, 200, 255]);
+  sharpenGrid(edge, 2, 1);
+  check("edges snap apart", edge[0] < 40 && edge[4] > 200, `${edge[0]}/${edge[4]}`);
+
+  const faint = new Uint8ClampedArray(1 * 1 * 4);
+  faint.set([80, 90, 100, 30]);
+  sharpenGrid(faint, 1, 1);
+  check("faint pixels stay untouched", faint[0] === 80 && faint[1] === 90);
 }
 
 console.log("palette limiting");
