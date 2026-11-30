@@ -2,7 +2,43 @@
 
 [![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
 
-PixelForge is a browser-based image-to-pixel-art editor. Upload a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs in the browser; this version does not upload images to a PixelForge processing API.
+PixelForge is a browser-based image-to-pixel-art editor. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs entirely in your browser — nothing is uploaded to a server.
+
+**[Try it live](https://pranav6862.github.io/Pixelartmaker/)** · **[Guides](https://pranav6862.github.io/Pixelartmaker/guides)**
+
+![PixelForge 3D pixel preview — the pixel grid as a lit, rotatable solid](public/examples/showcase-3d.png)
+
+## Features
+
+- Drag-and-drop and file-picker image input (20 MB file limit; 40-megapixel decode limit)
+- Browser-side pixelation, palette reduction, preset palettes and dithering (off, Floyd–Steinberg, Bayer pattern)
+- Background removal with a one-click toggle
+- Pixel-size and color-limit controls with live preview
+- Original/result comparison, zoom, responsive editor and dark/light theme
+- Two pixel forms in 3D — pixel blocks and a smooth solid — with wireframe and clay views
+- Undo/redo for settings and image changes; keyboard shortcuts: `Ctrl/⌘ Z` and `Ctrl/⌘ Shift Z`
+- Save/open a `.pixelforge.json` project file locally
+- PNG, alpha-preserving PNG, four-palette comparison sheet and SVG export; the 3D preview downloads as PNG, GLB, OBJ and STL
+- Code snippets for CSS, HTML Canvas, JavaScript, SVG, Python/Pillow and p5.js, with copy/download actions
+
+### Export notes
+
+- Images are processed at their source dimensions up to a 2,048-pixel longest side.
+- Transparent PNG preserves transparency that already exists in the input; it does not remove an opaque background.
+- The 2 × 2 palette sheet compares four palette treatments. It is not an animation atlas.
+- Compact SVGs use vector pixel shapes. For a grid above 40,000 cells, the SVG embeds the PNG output to keep the file manageable.
+- Python/Pillow code recreates a similar conversion; different libraries may produce slightly different pixels.
+
+## Guides
+
+- [Turn a photo into pixel art](https://pranav6862.github.io/Pixelartmaker/guides/photo-to-pixel-art) — workflow, checklist and best settings for common projects
+- [Pixel art color palettes](https://pranav6862.github.io/Pixelartmaker/guides/pixel-art-color-palettes) — choosing and limiting colors
+- [Floyd–Steinberg dithering explained](https://pranav6862.github.io/Pixelartmaker/guides/floyd-steinberg-dithering) — when dithering helps and when it hurts
+- [Pixel art export sizes and formats](https://pranav6862.github.io/Pixelartmaker/guides/pixel-art-export-sizes) — PNG, SVG and code exports
+
+## Privacy
+
+Image processing runs locally in the browser with no upload API. Source images never leave your device and are discarded when the page closes. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup.
 
 ## Run locally
 
@@ -19,7 +55,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The dev server binds to `0.0.0.0` so it can also be used by a workspace preview proxy.
+Open [http://localhost:3000](http://localhost:3000).
 
 Production checks and run:
 
@@ -35,26 +71,6 @@ Optional browser-based smoke tests (install Chromium once):
 npx playwright install chromium
 npm run test:e2e
 ```
-
-## What works in this version
-
-- Drag-and-drop and file-picker image input (20 MB file limit; 40-megapixel decode limit)
-- Browser-side pixelation, median-cut palette reduction, preset palettes and Floyd–Steinberg dithering
-- Pixel-size and color-limit controls with live preview
-- Original/result comparison, zoom, responsive editor and dark/light theme
-- Undo/redo for settings and image changes; keyboard shortcuts: `Ctrl/⌘ Z` and `Ctrl/⌘ Shift Z`
-- Save/open a `.pixelforge.json` project file locally
-- PNG, alpha-preserving PNG, four-palette comparison sheet and SVG export
-- Code snippets for CSS, HTML Canvas, JavaScript, SVG, Python/Pillow and p5.js, with copy/download actions
-- Landing page, guides, about/contact/legal pages, metadata, JSON-LD, sitemap and robots routes
-
-### Export notes
-
-- Images are processed at their source dimensions up to a 2,048-pixel longest side.
-- Transparent PNG preserves transparency that already exists in the input; it does not remove an opaque background.
-- The 2 × 2 palette sheet compares four palette treatments. It is not an animation atlas.
-- Compact SVGs use vector pixel shapes. For a grid above 40,000 cells, the SVG embeds the PNG output to keep the file manageable.
-- Python/Pillow code recreates a similar conversion; different libraries may produce slightly different pixels.
 
 ## Environment variables
 
@@ -77,7 +93,8 @@ No AdSense IDs are included and ads are disabled by default. Ad approval and sea
 - Never commit `.env.local` or any file with real credentials. Only `.env.example` (empty placeholders) is tracked; `.env*` is git-ignored except for `.env.example`.
 - If a secret is ever committed or shared, revoke/rotate it at the provider first — deleting the file from Git alone does not un-expose it.
 - Dependencies are pinned in `package-lock.json`. Run `npm audit` before releases; Dependabot proposes weekly npm updates.
-- Privacy: image processing runs locally in the browser with no upload API. The only browser storage is the theme preference in `localStorage`. Ads load only after AdSense approval plus consent setup.
+
+See [`SECURITY.md`](./SECURITY.md) for private vulnerability reporting.
 
 ## Architecture
 
@@ -91,7 +108,7 @@ No AdSense IDs are included and ads are disabled by default. Ad approval and sea
 
 The current product intentionally has no image-processing API: keeping the files local improves privacy and removes server upload/storage costs. If server-side processing, user accounts or cloud projects are added later, the privacy policy, security model and API architecture must be updated first.
 
-## Public launch
+## Before a public deployment
 
 The legal pages are starter templates and should be reviewed for the real operator and jurisdiction before launch.
 
