@@ -36,15 +36,15 @@ export const PALETTE_NAMES: PaletteName[] = [
 ];
 
 const PRESET_PALETTES: Partial<Record<PaletteName, string[]>> = {
-  "Game Boy": ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"],
+  "Game Boy": ["#0f380f", "#245022", "#306230", "#62902c", "#8bac0f", "#9bbc0f"],
   "SNES-inspired": [
     "#202b38", "#375c78", "#6397a8", "#b8d3c1", "#f4ead0", "#e7b46a",
     "#ce755d", "#8b4857", "#5e496a", "#86a56f", "#3e765c", "#e8d7a4",
     "#c3a4a1", "#7893ad", "#d7e1dc", "#171c25",
   ],
-  Cyberpunk: ["#10191d", "#075b69", "#08aab5", "#8ce3cd", "#f0e8cd", "#f2a15f", "#d75d55"],
-  Warm: ["#2c2522", "#62443a", "#96604a", "#c77e56", "#e5aa71", "#f1d5a9", "#9b775e"],
-  Pastel: ["#293842", "#53777a", "#84a99a", "#bfd0ad", "#f0d2a2", "#e8a88c", "#c98182", "#f4e8d1"],
+  Cyberpunk: ["#10191d", "#075b69", "#06808f", "#08aab5", "#4bc9c0", "#8ce3cd", "#f0e8cd", "#eec795", "#f2a15f", "#d75d55"],
+  Warm: ["#2c2522", "#62443a", "#7c5242", "#96604a", "#c77e56", "#d69265", "#e5aa71", "#f1d5a9", "#9b775e"],
+  Pastel: ["#293842", "#53777a", "#84a99a", "#a3c0a4", "#bfd0ad", "#f0d2a2", "#dcb09f", "#e8a88c", "#c98182", "#f4e8d1"],
 };
 
 const MAX_OUTPUT_SIDE = 2048;
