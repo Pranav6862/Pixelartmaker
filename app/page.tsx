@@ -86,9 +86,9 @@ export default function HomePage() {
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Everything you need to find the right pixels.</h2>
               <p className="mt-4 max-w-xl leading-7 text-muted-foreground">PixelForge keeps the workflow deliberately simple: get a readable pixel grid, choose a color direction, compare it with the source and export the result.</p>
             </div>
-            <div className="scroll-reveal mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {features.map(({ icon: Icon, title, text }) => (
-                <article key={title} className="rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/25">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, text }, index) => (
+                <article key={title} className="scroll-reveal rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/25" data-reveal-delay={index * 80}>
                   <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Icon size={19} /></span>
                   <h3 className="text-base font-semibold text-accent-ivory">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
@@ -143,8 +143,8 @@ export default function HomePage() {
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">A few things to know.</h2>
             </div>
             <div className="space-y-2">
-              {faqs.map((faq) => (
-                <details key={faq.question} className="group rounded-xl border border-white/5 bg-charcoal-800 px-5 py-4">
+              {faqs.map((faq, index) => (
+                <details key={faq.question} className="group scroll-reveal rounded-xl border border-white/5 bg-charcoal-800 px-5 py-4" data-reveal-delay={index * 60}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-accent-ivory marker:hidden">{faq.question}<span className="text-accent-cyan transition group-open:rotate-45">+</span></summary>
                   <p className="max-w-3xl pt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
                 </details>

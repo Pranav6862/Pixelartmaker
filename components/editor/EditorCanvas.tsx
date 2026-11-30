@@ -289,14 +289,14 @@ export default function EditorCanvas({
                     <ThreePixelPreview
                       rendered={rendered}
                       pixelSize={settings.pixelSize}
-                      texture={form === "smooth" ? source ?? undefined : undefined}
+                      texture={form === "smooth" ? rendered.preview : undefined}
                       showFloor
                       onReady={() => setReadyFor({ render: rendered, form })}
                     />
                   </SceneErrorBoundary>
                   </div>
                   <p className="mx-auto mt-3 max-w-2xl text-center text-[11px] leading-relaxed text-muted-foreground">
-                    {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid inflates the image itself into a solid object."} Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
+                    {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid turns your pixel result into a smooth, solid object."} Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
                   </p>
                 </div>
               ) : (

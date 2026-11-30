@@ -324,6 +324,27 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
 }
 .hero-cursor-light-on { opacity: 1; }
 
+/* Hero atmosphere: large smooth colour washes and a soft vignette give the
+   dark canvas depth. Pure gradients — static layers, no animation cost. */
+.hero-aurora {
+  background:
+    radial-gradient(70% 55% at 18% 18%, rgba(46, 230, 214, 0.1), transparent 62%),
+    radial-gradient(65% 55% at 82% 20%, rgba(96, 118, 232, 0.07), transparent 60%),
+    radial-gradient(80% 60% at 55% 100%, rgba(242, 179, 61, 0.06), transparent 65%);
+}
+html[data-theme="light"] .hero-aurora {
+  background:
+    radial-gradient(70% 55% at 18% 18%, rgba(18, 168, 158, 0.09), transparent 62%),
+    radial-gradient(65% 55% at 82% 20%, rgba(90, 122, 214, 0.07), transparent 60%),
+    radial-gradient(80% 60% at 55% 100%, rgba(226, 148, 58, 0.08), transparent 65%);
+}
+.hero-vignette {
+  background: radial-gradient(120% 100% at 50% 15%, transparent 45%, rgba(3, 6, 10, 0.6) 100%);
+}
+html[data-theme="light"] .hero-vignette {
+  background: radial-gradient(120% 100% at 50% 15%, transparent 55%, rgba(64, 52, 32, 0.12) 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-cursor-light { display: none; }
 }

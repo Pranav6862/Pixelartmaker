@@ -9,7 +9,8 @@ interface ScrollAnimationsProps {
 
 /**
  * Reveals any descendant marked with `scroll-reveal` (fade + short rise) when it
- * first scrolls into view. Content is fully visible without JavaScript or when
+ * first scrolls into view. Set `data-reveal-delay` (milliseconds) on an element
+ * to stagger a group. Content is fully visible without JavaScript or when
  * the user prefers reduced motion; elements are only hidden once the observer
  * is armed, so nothing gets stuck at opacity 0.
  */
@@ -32,12 +33,14 @@ export default function ScrollAnimations({ children }: ScrollAnimationsProps) {
     }
 
     const reveal = (element: HTMLElement) => {
+      const delay = Number(element.dataset.revealDelay ?? 0) || 0;
       if (element.classList.contains("scroll-clip")) element.style.clipPath = "inset(0 0 0% 0)";
       try {
         animate(element, {
           opacity: [0, 1],
           translateY: [16, 0],
           duration: 650,
+          delay,
           ease: "outExpo",
         });
       } catch {

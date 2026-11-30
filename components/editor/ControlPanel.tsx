@@ -12,7 +12,7 @@ interface ControlPanelProps {
 
 const swatches: Record<string, string[]> = {
   Original: ["#f1d1a4", "#57a99b", "#314650", "#c06f56"],
-  "Game Boy": ["#0f380f", "#306230", "#8bac0f", "#9bbc0f"],
+  "Game Boy": ["#0f380f", "#245022", "#306230", "#62902c", "#8bac0f", "#9bbc0f"],
   "SNES-inspired": ["#202b38", "#6397a8", "#e7b46a", "#ce755d"],
   Cyberpunk: ["#10191d", "#08aab5", "#f2a15f", "#d75d55"],
   Warm: ["#2c2522", "#96604a", "#e5aa71", "#f1d5a9"],
@@ -152,9 +152,11 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
                   onClick={() => handleLocalChange("palette", palette)}
                   className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
                 >
-                  <span className="mb-1.5 flex gap-1" aria-hidden="true">
-                    {swatches[palette].map((color) => <span key={color} className="h-2 w-4 rounded-xs" style={{ backgroundColor: color }} />)}
-                  </span>
+                  <span
+                    className="mb-1.5 block h-2 rounded-xs"
+                    aria-hidden="true"
+                    style={{ backgroundImage: `linear-gradient(90deg, ${swatches[palette].join(", ")})` }}
+                  />
                   <span className="block text-[11px] font-medium leading-tight">{palette}</span>
                 </button>
               );
