@@ -100,7 +100,7 @@ export function medianCutPalette(data: Uint8ClampedArray, requestedColors: numbe
 
   for (let pixel = 0; pixel < totalPixels; pixel += stride) {
     const offset = pixel * 4;
-    if (data[offset + 3] < 12) continue;
+    if (data[offset + 3] < 64) continue;
     const r = data[offset];
     const g = data[offset + 1];
     const b = data[offset + 2];
@@ -207,7 +207,7 @@ export function punchColors(data: Uint8ClampedArray): void {
   const saturation = 1.12;
   const contrast = 1.06;
   for (let offset = 0; offset < data.length; offset += 4) {
-    if (data[offset + 3] < 12) continue;
+    if (data[offset + 3] < 64) continue;
     const r = data[offset];
     const g = data[offset + 1];
     const b = data[offset + 2];
@@ -221,6 +221,103 @@ export function punchColors(data: Uint8ClampedArray): void {
     data[offset] = Math.max(0, Math.min(255, nr));
     data[offset + 1] = Math.max(0, Math.min(255, ng));
     data[offset + 2] = Math.max(0, Math.min(255, nb));
+  }
+}
+
+/**
+ * 4-neighbour unsharp on the tiny grid. Averaging softens every edge on the way
+ * down; this pushes cell contrast back up so quantization snaps to hard blocks
+ * instead of blending across boundaries.
+ */
+export function sharpenGrid(data: Uint8ClampedArray, width: number, height: number, amount = 0.45): void {
+  const copy = new Uint8ClampedArray(data);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const offset = (y * width + x) * 4;
+      if (copy[offset + 3] < 64) continue;
+      for (let channel = 0; channel < 3; channel += 1) {
+        const center = copy[offset + channel];
+        let total = 0;
+        let count = 0;
+        if (x > 0) { total += copy[offset - 4 + channel]; count += 1; }
+        if (x < width - 1) { total += copy[offset + 4 + channel]; count += 1; }
+        if (y > 0) { total += copy[offset - width * 4 + channel]; count += 1; }
+        if (y < height - 1) { total += copy[offset + width * 4 + channel]; count += 1; }
+        const sharpened = center + (center - total / count) * amount;
+        data[offset + channel] = Math.max(0, Math.min(255, sharpened));
+      }
+    }
+  }
+}
+
+/**
+ * Remove isolated opaque cells (fewer than two opaque 4-neighbours). Cut-out
+ * sources often carry stray specks around the silhouette; quantization snaps
+ * them to vivid palette colors and they read as noise dots.
+ */
+export function despeckleGrid(data: Uint8ClampedArray, width: number, height: number): void {
+  // Repeat until stable: each pass peels the outer cells of a stray cluster,
+  // so small speck groups dissolve over two or three passes.
+  for (let pass = 0; pass < 4; pass += 1) {
+    const opaque = new Uint8ClampedArray(width * height);
+    for (let index = 0; index < width * height; index += 1) {
+      opaque[index] = data[index * 4 + 3] >= 64 ? 1 : 0;
+    }
+    let removed = 0;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const index = y * width + x;
+        if (!opaque[index]) continue;
+        let neighbors = 0;
+        if (x > 0 && opaque[index - 1]) neighbors += 1;
+        if (x < width - 1 && opaque[index + 1]) neighbors += 1;
+        if (y > 0 && opaque[index - width]) neighbors += 1;
+        if (y < height - 1 && opaque[index + width]) neighbors += 1;
+        if (neighbors < 2) {
+          data[index * 4 + 3] = 0;
+          removed += 1;
+        }
+      }
+    }
+    if (removed === 0) break;
+  }
+
+  // Drop tiny detached blobs: label connected opaque cells and keep anything
+  // that is at least 2% of the largest piece (or four cells), so stray cut-out
+  // specks disappear while small but deliberate elements survive.
+  const labels = new Int32Array(width * height);
+  const stack = new Int32Array(width * height);
+  const sizes: number[] = [];
+  for (let start = 0; start < width * height; start += 1) {
+    if (labels[start] !== 0 || data[start * 4 + 3] < 64) continue;
+    const label = sizes.length + 1;
+    let size = 0;
+    let top = 0;
+    stack[top] = start;
+    labels[start] = label;
+    while (top >= 0) {
+      const index = stack[top];
+      top -= 1;
+      size += 1;
+      const x = index % width;
+      const y = Math.floor(index / width);
+      const neighbors = [x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1, y > 0 ? index - width : -1, y < height - 1 ? index + width : -1];
+      for (const neighbor of neighbors) {
+        if (neighbor < 0 || labels[neighbor] !== 0 || data[neighbor * 4 + 3] < 64) continue;
+        labels[neighbor] = label;
+        top += 1;
+        stack[top] = neighbor;
+      }
+    }
+    sizes.push(size);
+  }
+  if (sizes.length > 1) {
+    const largest = Math.max(...sizes);
+    const keepAbove = Math.min(largest - 1, Math.max(4, Math.floor(largest * 0.02)));
+    for (let index = 0; index < width * height; index += 1) {
+      const label = labels[index];
+      if (label > 0 && sizes[label - 1] < keepAbove) data[index * 4 + 3] = 0;
+    }
   }
 }
 
@@ -242,13 +339,13 @@ export function quantizeGrid(
     const diffuse = (x: number, y: number, channel: number, error: number, factor: number) => {
       if (x < 0 || x >= gridWidth || y < 0 || y >= gridHeight) return;
       const offset = (y * gridWidth + x) * 4;
-      if (data[offset + 3] < 12) return;
+      if (data[offset + 3] < 64) return;
       data[offset + channel] = Math.max(0, Math.min(255, data[offset + channel] + error * factor));
     };
     for (let y = 0; y < gridHeight; y += 1) {
       for (let x = 0; x < gridWidth; x += 1) {
         const offset = (y * gridWidth + x) * 4;
-        if (data[offset + 3] < 12) continue;
+        if (data[offset + 3] < 64) continue;
         const oldR = data[offset];
         const oldG = data[offset + 1];
         const oldB = data[offset + 2];
@@ -277,7 +374,7 @@ export function quantizeGrid(
   for (let y = 0; y < gridHeight; y += 1) {
     for (let x = 0; x < gridWidth; x += 1) {
       const offset = (y * gridWidth + x) * 4;
-      if (data[offset + 3] < 12) continue;
+      if (data[offset + 3] < 64) continue;
       if (dithering === "bayer") {
         const threshold = (BAYER_4X4[y & 3][x & 3] + 0.5) / 16 - 0.5;
         const push = threshold * spread;
@@ -321,13 +418,35 @@ export function renderPixelArt(image: PixelSource, settings: PixelSettings): Pix
   pixelGrid.height = gridHeight;
   const gridContext = pixelGrid.getContext("2d", { willReadFrequently: true });
   if (!gridContext) throw new Error("Your browser could not create a canvas for this image.");
+  // Reduce in halving steps so every draw is a well-filtered reduction of at
+  // most 2x. One big smoothed draw undersamples the source and turns the grid
+  // into mush before quantization ever sees it.
+  let stepWidth = sourceWidth;
+  let stepHeight = sourceHeight;
+  let stepSource: PixelSource = image;
+  while (stepWidth > gridWidth * 2 || stepHeight > gridHeight * 2) {
+    const nextWidth = Math.max(gridWidth, Math.floor(stepWidth / 2));
+    const nextHeight = Math.max(gridHeight, Math.floor(stepHeight / 2));
+    const step = document.createElement("canvas");
+    step.width = nextWidth;
+    step.height = nextHeight;
+    const stepContext = step.getContext("2d", { willReadFrequently: true });
+    if (!stepContext) throw new Error("Your browser could not create a canvas for this image.");
+    stepContext.imageSmoothingEnabled = true;
+    stepContext.imageSmoothingQuality = "high";
+    stepContext.drawImage(stepSource, 0, 0, stepWidth, stepHeight, 0, 0, nextWidth, nextHeight);
+    stepSource = step;
+    stepWidth = nextWidth;
+    stepHeight = nextHeight;
+  }
   gridContext.imageSmoothingEnabled = true;
   gridContext.imageSmoothingQuality = "high";
-  gridContext.drawImage(image, 0, 0, sourceWidth, sourceHeight, 0, 0, gridWidth, gridHeight);
+  gridContext.drawImage(stepSource, 0, 0, stepWidth, stepHeight, 0, 0, gridWidth, gridHeight);
 
   const imageData = gridContext.getImageData(0, 0, gridWidth, gridHeight);
   const data = imageData.data;
   punchColors(data);
+  sharpenGrid(data, gridWidth, gridHeight);
 
   const maxColors = Math.max(2, Math.min(32, Math.round(settings.colorCount)));
   const preset = PRESET_PALETTES[settings.palette];
@@ -336,6 +455,7 @@ export function renderPixelArt(image: PixelSource, settings: PixelSettings): Pix
     : medianCutPalette(data, maxColors);
 
   quantizeGrid(data, gridWidth, gridHeight, palette, settings.dithering);
+  despeckleGrid(data, gridWidth, gridHeight);
   gridContext.putImageData(imageData, 0, 0);
 
   const preview = document.createElement("canvas");
