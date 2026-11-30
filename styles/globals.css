@@ -283,45 +283,8 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
 }
 .pf-switch-on .pf-switch-knob { transform: translateX(16px); }
 
-/* Hero ambience: slow breathing glows, drifting pixels, and a cursor light
-   that reveals the scene underneath. All ambient loops use ease-in-out on
-   their own layer; only transform and opacity animate. */
-@keyframes hero-breathe-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(38px, 26px, 0) scale(1.12); }
-}
-.hero-breathe-a { animation: hero-breathe-a 22s ease-in-out infinite alternate; }
-
-@keyframes hero-breathe-b {
-  from { transform: translate3d(0, 0, 0) scale(1.08); }
-  to { transform: translate3d(-32px, 22px, 0) scale(0.94); }
-}
-.hero-breathe-b { animation: hero-breathe-b 27s ease-in-out infinite alternate; }
-
-@keyframes hero-breathe-c {
-  from { transform: translate3d(0, 0, 0) scale(0.92); }
-  to { transform: translate3d(22px, -20px, 0) scale(1.1); }
-}
-.hero-breathe-c { animation: hero-breathe-c 31s ease-in-out infinite alternate; }
-
-/* Hero motes: small glowing particles drifting and twinkling slowly. Only
-   transform and opacity animate, so the cost stays negligible. */
-@keyframes hero-mote {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(var(--mote-x, 18px), var(--mote-y, -40px), 0); }
-}
-@keyframes hero-twinkle {
-  0%, 100% { opacity: var(--mote-min, 0.18); }
-  50% { opacity: var(--mote-max, 0.7); }
-}
-.hero-mote {
-  position: absolute;
-  border-radius: 999px;
-  pointer-events: none;
-  opacity: var(--mote-min, 0.18);
-  animation: hero-mote var(--mote-duration, 26s) ease-in-out infinite alternate,
-    hero-twinkle var(--mote-twinkle, 8s) ease-in-out infinite;
-}
+/* Hero cursor light: reveals the scene underneath. Only transform and opacity
+   animate; hidden entirely for reduced motion. */
 
 .hero-cursor-light {
   position: absolute;

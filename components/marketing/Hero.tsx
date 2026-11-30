@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -88,24 +87,7 @@ function HeroShowcase() {
   );
 }
 
-const heroParticles = [
-  { top: "10%", left: "5%", size: 11, color: "46, 230, 214", x: 22, y: -42, dur: 27, tw: 8, min: 0.16, max: 0.72 },
-  { top: "30%", left: "2%", size: 7, color: "46, 230, 214", x: 16, y: -30, dur: 31, tw: 9, min: 0.12, max: 0.55 },
-  { top: "56%", left: "7%", size: 9, color: "52, 211, 153", x: 20, y: -36, dur: 34, tw: 10, min: 0.14, max: 0.6 },
-  { top: "80%", left: "3%", size: 8, color: "242, 179, 61", x: 14, y: -44, dur: 29, tw: 7, min: 0.12, max: 0.5 },
-  { top: "14%", left: "34%", size: 6, color: "226, 238, 235", x: -12, y: -28, dur: 36, tw: 11, min: 0.1, max: 0.45 },
-  { top: "6%", left: "52%", size: 8, color: "46, 230, 214", x: 16, y: -24, dur: 33, tw: 9, min: 0.12, max: 0.55 },
-  { top: "22%", left: "66%", size: 7, color: "242, 179, 61", x: -14, y: -32, dur: 30, tw: 8, min: 0.1, max: 0.5 },
-  { top: "46%", left: "58%", size: 6, color: "226, 238, 235", x: 12, y: -30, dur: 37, tw: 12, min: 0.08, max: 0.4 },
-  { top: "12%", right: "6%", size: 12, color: "46, 230, 214", x: -20, y: -38, dur: 26, tw: 7, min: 0.16, max: 0.75 },
-  { top: "34%", right: "2%", size: 8, color: "52, 211, 153", x: -16, y: -34, dur: 32, tw: 9, min: 0.12, max: 0.6 },
-  { top: "60%", right: "8%", size: 10, color: "46, 230, 214", x: -18, y: -40, dur: 28, tw: 8, min: 0.14, max: 0.65 },
-  { top: "82%", right: "3%", size: 7, color: "242, 179, 61", x: -14, y: -36, dur: 35, tw: 10, min: 0.1, max: 0.5 },
-  { top: "88%", left: "28%", size: 8, color: "46, 230, 214", x: 18, y: -34, dur: 30, tw: 8, min: 0.1, max: 0.55 },
-  { top: "92%", left: "48%", size: 6, color: "226, 238, 235", x: -10, y: -30, dur: 38, tw: 12, min: 0.08, max: 0.4 },
-  { top: "86%", left: "70%", size: 9, color: "52, 211, 153", x: -18, y: -32, dur: 33, tw: 9, min: 0.12, max: 0.6 },
-  { top: "4%", left: "82%", size: 7, color: "242, 179, 61", x: -12, y: -26, dur: 34, tw: 10, min: 0.1, max: 0.5 },
-];
+
 
 export default function Hero() {
   return (
@@ -121,35 +103,8 @@ export default function Hero() {
           WebkitMaskImage: "radial-gradient(ellipse 95% 80% at 50% 28%, black 25%, transparent 80%)",
         }}
       />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="hero-breathe-a absolute left-[6%] top-10 h-96 w-96 rounded-full bg-accent-cyan/12 blur-[120px]" />
-        <div className="hero-breathe-b absolute right-[4%] top-40 h-96 w-96 rounded-full bg-emerald-400/9 blur-[130px]" />
-        <div className="hero-breathe-c absolute left-[36%] top-[46%] h-80 w-80 rounded-full bg-[#f2b33d]/8 blur-[120px]" />
-      </div>
       <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 -z-10" />
-      {heroParticles.map((particle, index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          className="hero-mote -z-10"
-          style={
-            {
-              top: particle.top,
-              left: particle.left,
-              right: particle.right,
-              width: particle.size,
-              height: particle.size,
-              background: `radial-gradient(circle, rgba(${particle.color}, 0.95) 0%, rgba(${particle.color}, 0.28) 38%, transparent 72%)`,
-              "--mote-x": `${particle.x}px`,
-              "--mote-y": `${particle.y}px`,
-              "--mote-duration": `${particle.dur}s`,
-              "--mote-twinkle": `${particle.tw}s`,
-              "--mote-min": particle.min,
-              "--mote-max": particle.max,
-            } as CSSProperties
-          }
-        />
-      ))}
+
       <HeroCursorLight />
 
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">

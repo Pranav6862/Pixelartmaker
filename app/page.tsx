@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, Download, LockKeyhole, Palette, SlidersHorizontal, Sparkles, WandSparkles } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
+import AuroraBackdrop from "@/components/shared/AuroraBackdrop";
 import Footer from "@/components/shared/Footer";
 import Hero from "@/components/marketing/Hero";
 import AdSlot from "@/components/ads/AdSlot";
@@ -64,7 +65,7 @@ const faqSchema = {
 
 const features = [
   { icon: SlidersHorizontal, title: "Pixels, your way", text: "Set pixel size and a color limit, then adjust until the subject reads clearly at a glance." },
-  { icon: Palette, title: "Useful retro palettes", text: "Try a sampled original palette, Game Boy greens, warm tones, pastels or other curated color sets." },
+  { icon: Palette, title: "Useful retro palettes", text: "Try a sampled original palette, Game Boy greens, warm tones, pastels, neon sunsets or other curated color sets." },
   { icon: Sparkles, title: "Optional dithering", text: "Turn on Floyd–Steinberg error diffusion to bring texture and tonal variation to gradients." },
   { icon: WandSparkles, title: "A live, local preview", text: "See every adjustment in your browser. Your source image is not uploaded to PixelForge." },
   { icon: Download, title: "Take your art with you", text: "Download a PNG, a four-variant palette sheet, a pixel SVG, or code for common creative workflows." },
@@ -75,6 +76,7 @@ export default function HomePage() {
   return (
     <>
       <Navbar />
+      <AuroraBackdrop />
       <main>
         <ScrollAnimations>
         <Hero />
