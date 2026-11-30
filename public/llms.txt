@@ -1,0 +1,16 @@
+# PixelForge
+
+PixelForge is a free, browser-based photo-to-pixel-art editor. All image processing happens locally in the browser; images are never uploaded to a server, and no account is required.
+
+## Pages
+
+- [Home](https://pranav6862.github.io/Pixelartmaker/): product overview, live before/after examples and FAQ
+- [Editor](https://pranav6862.github.io/Pixelartmaker/dashboard): the pixel art studio — pixel size, palette limits, dithering, background removal and 3D preview
+- [Guides](https://pranav6862.github.io/Pixelartmaker/guides): photo to pixel art, color palettes, Floyd–Steinberg dithering, export sizes and formats
+
+## Facts
+
+- Free to use: no accounts, no watermarks, no image uploads
+- Controls: pixel size, palette limit, palette presets, dithering (off / Floyd–Steinberg / Bayer pattern), background removal
+- Exports: PNG, transparent PNG, SVG, palette sheet, CSS/JavaScript/Python code, and 3D formats (PNG, GLB, OBJ, STL)
+- Images are processed in the visitor's browser and discarded when the page closes
