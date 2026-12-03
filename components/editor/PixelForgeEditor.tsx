@@ -283,7 +283,7 @@ export default function PixelForgeEditor() {
           </div>
 
           {project.image ? (
-            <div className="order-3 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-none lg:w-auto">
+            <div className="order-3 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-none lg:w-fit">
               <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
               <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
               <span className="mx-0.5 h-5 w-px bg-white/10" />
@@ -293,7 +293,7 @@ export default function PixelForgeEditor() {
           ) : null}
 
           {project.image ? (
-            <div className="order-2 flex items-center justify-end gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-3">
+            <div className="order-2 flex w-fit items-center justify-end gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-3 lg:justify-self-end">
               <button
                 type="button"
                 onClick={openImagePicker}
