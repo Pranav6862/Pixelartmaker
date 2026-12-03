@@ -46,11 +46,20 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   const [stats, setStats] = useState<ThreePreviewStats | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
+  const [mountAttempts, setMountAttempts] = useState(0);
 
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!rendered || !container || !canvas) return;
+    if (!rendered || !container || !canvas) {
+      // Refs can be unset for a tick right after mount; retry briefly instead of
+      // leaving the loading state stuck forever.
+      if (rendered && mountAttempts < 5) {
+        const retry = window.requestAnimationFrame(() => setMountAttempts((count) => count + 1));
+        return () => window.cancelAnimationFrame(retry);
+      }
+      return;
+    }
 
     // Read the pixel grid (small canvas: one cell per output block).
     const context = rendered.pixelGrid.getContext("2d", { willReadFrequently: true });
@@ -509,7 +518,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       for (const item of disposables) item.dispose();
       renderer.dispose();
     };
-  }, [rendered, pixelSize, texture, showFloor]);
+  }, [rendered, pixelSize, texture, showFloor, mountAttempts]);
 
   useEffect(() => { apiRef.current?.setWireframe(wireframe); }, [wireframe]);
   // The discovery nudge offers the wireframe view once; it stands down as soon

@@ -124,8 +124,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prose-pixel ol { list-style: decimal; }
 .prose-pixel li { margin: 0.55rem 0; padding-left: 0.25rem; }
 .prose-pixel li svg { display: inline-block; margin-right: 0.4rem; vertical-align: -0.2rem; color: var(--pf-emerald); }
-.prose-pixel a { color: var(--pf-cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pf-cyan) 40%, transparent); text-underline-offset: 3px; }
-.prose-pixel a:hover { text-decoration-color: var(--pf-cyan); }
+/* Inline text links only: buttons and calls to action keep their own colors. */
+.prose-pixel :is(p, li, td, th, blockquote, .legal-note) a { color: var(--pf-cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pf-cyan) 40%, transparent); text-underline-offset: 3px; }
+.prose-pixel :is(p, li, td, th, blockquote, .legal-note) a:hover { text-decoration-color: var(--pf-cyan); }
 .prose-pixel code { border-radius: 0.3rem; background: rgb(var(--pf-panel-rgb)); padding: 0.12rem 0.35rem; color: var(--pf-cyan); font-family: ui-monospace, monospace; font-size: 0.88em; }
 .prose-pixel .legal-note { margin-top: 2rem; border-left: 2px solid var(--pf-orange); padding: 0.15rem 0 0.15rem 1rem; font-size: 0.83rem; }
 
