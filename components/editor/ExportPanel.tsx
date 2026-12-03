@@ -263,45 +263,45 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
               type="button"
               disabled={!ready}
               onClick={() => void handleDownloadPng()}
-              className={`flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition ${ready ? "bg-accent-emerald text-charcoal-900 hover:brightness-110 active:scale-[0.98]" : "cursor-not-allowed bg-white/5 text-muted-foreground/70 opacity-60"}`}
+              className="glass-btn export-primary flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left"
             >
-              <span>Download PNG</span>
-              <span className={`text-[10px] font-medium ${ready ? "text-charcoal-900/70" : "text-muted-foreground"}`}>Full-quality image</span>
-              <Download size={16} className="ml-auto shrink-0" />
+              <span className="text-xs font-semibold text-accent-ivory">Download PNG</span>
+              <span className="truncate text-[10px] text-muted-foreground">Full-quality image</span>
+              <Download size={15} className="ml-auto shrink-0 text-accent-ivory" />
             </button>
 
             <button
               type="button"
               disabled={!ready}
               onClick={() => void handleDownloadPng("-transparent")}
-              className={`flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-charcoal-900 px-4 py-2.5 text-left transition ${ready ? "text-accent-ivory hover:border-white/25 hover:bg-charcoal-700 active:scale-[0.99]" : "cursor-not-allowed text-muted-foreground/70 opacity-60"}`}
+              className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left"
             >
-              <span className="text-sm font-semibold">Transparent PNG</span>
-              <span className="text-[10px] text-muted-foreground">Preserves transparency</span>
+              <span className="text-xs font-semibold text-accent-ivory">Transparent PNG</span>
+              <span className="truncate text-[10px] text-muted-foreground">Preserves transparency</span>
               <Download size={15} className="ml-auto shrink-0 text-muted-foreground/70" />
             </button>
 
             <p className="px-0.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
 
-            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row border-white/10 hover:border-white/25">
+            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
               <Layers3 size={16} className="shrink-0 text-muted-foreground" />
               <span className="text-xs font-semibold text-accent-ivory">Palette sheet</span>
               <span className="ml-auto truncate text-[10px] text-muted-foreground">Four palette variations</span>
               <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={handleSvg} className="export-row border-white/10 hover:border-white/25">
+            <button type="button" disabled={!ready} onClick={handleSvg} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
               <Code2 size={16} className="shrink-0 text-muted-foreground" />
               <span className="text-xs font-semibold text-accent-ivory">SVG artwork</span>
               <span className="ml-auto truncate text-[10px] text-muted-foreground">Scalable SVG export</span>
               <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row border-white/10 hover:border-white/25">
+            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
               <Share2 size={16} className="shrink-0 text-muted-foreground" />
               <span className="text-xs font-semibold text-accent-ivory">Share artwork</span>
               <span className="ml-auto truncate text-[10px] text-muted-foreground">Share using your device</span>
               <Share2 size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready || !onOpen3d} onClick={onOpen3d} className="export-row border-white/10 hover:border-white/25">
+            <button type="button" disabled={!ready || !onOpen3d} onClick={onOpen3d} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
               <Box size={16} className="shrink-0 text-muted-foreground" />
               <span className="text-xs font-semibold text-accent-ivory">3D model</span>
               <span className="ml-auto truncate text-[10px] text-muted-foreground">GLB, OBJ, STL + PNG render</span>

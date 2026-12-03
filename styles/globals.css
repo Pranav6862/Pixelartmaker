@@ -198,6 +198,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   cursor: not-allowed;
   transform: none;
 }
+.glass-btn.export-primary {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+.glass-btn.export-primary:hover {
+  background: rgba(52, 211, 153, 0.3);
+  border-color: rgba(52, 211, 153, 0.65);
+}
 .glass-btn:disabled:hover {
   transform: none;
   background: rgba(255, 255, 255, 0.1);
