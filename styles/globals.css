@@ -110,8 +110,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .export-row:active {
     transform: scale(0.98);
   }
-  .export-row strong { @apply block text-xs font-semibold; }
-  .export-row small { @apply mt-1 block text-[10px] font-normal text-muted-foreground; }
 }
 
 .prose-pixel { color: var(--pf-muted); font-size: 0.98rem; line-height: 1.8; }
