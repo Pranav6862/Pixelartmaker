@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
@@ -335,12 +335,28 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     }
     scene.add(subject);
 
-    // Fit the camera so the whole artwork is in frame.
+    // Fit the camera so the whole artwork is in frame at any rotation: measure
+    // the real bounds (construction can overshoot the nominal grid), center the
+    // subject, and keep breathing room so nothing clips the edges.
     const worldWidth = gridWidth * pixelSize + cubeEdge;
     const worldHeight = gridHeight * pixelSize + cubeEdge;
-    const fitHeightDistance = (worldHeight / 2) / Math.tan(((fov / 2) * Math.PI) / 180);
-    const fitWidthDistance = (worldWidth / 2) / Math.tan(((fov / 2) * Math.PI) / 180) / camera.aspect;
-    camera.position.set(0, 0, Math.max(fitHeightDistance, fitWidthDistance) * 1.25);
+    const bounds = new Box3().setFromObject(subject);
+    const boundsSize = new Vector3();
+    const boundsCenter = new Vector3();
+    bounds.getSize(boundsSize);
+    bounds.getCenter(boundsCenter);
+    subject.position.sub(boundsCenter);
+    // A Y rotation projects to at most this width; the height never changes.
+    const rotatedWidth = Math.hypot(boundsSize.x, boundsSize.z);
+    const fitMargin = 1.22;
+    const fitDistanceFor = (aspect: number) => {
+      const halfTan = Math.tan(((fov / 2) * Math.PI) / 180);
+      return Math.max(
+        ((boundsSize.y / 2) * fitMargin) / halfTan,
+        ((rotatedWidth / 2) * fitMargin) / (halfTan * Math.max(0.5, aspect)),
+      );
+    };
+    camera.position.set(0, 0, fitDistanceFor(1));
     camera.lookAt(0, 0, 0);
 
     // Drag to rotate; gentle idle spin unless the user prefers reduced motion.
@@ -477,6 +493,9 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const height = Math.max(1, rect.height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      // Keep the model fully framed at the new shape without touching the
+      // angle the visitor is viewing from.
+      camera.position.setLength(fitDistanceFor(camera.aspect));
       renderer.setSize(width, height, false);
     };
     window.addEventListener("resize", handleResize);
