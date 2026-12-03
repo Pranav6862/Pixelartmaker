@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/image-to-pixel-art",
     "/3d-pixel-art",
     "/guides",
+    "/guides/draw-animate-or-convert",
     "/guides/photo-to-pixel-art",
     "/guides/pixel-art-color-palettes",
     "/guides/floyd-steinberg-dithering",

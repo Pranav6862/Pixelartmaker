@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 const articles = [
+  { href: "/guides/draw-animate-or-convert", category: "Getting started", title: "Draw, animate, or convert?", description: "Which pixel art approach fits your project — and what image conversion can and cannot do." },
   { href: "/guides/photo-to-pixel-art", category: "Getting started", title: "How to turn a photo into pixel art", description: "Choose a source image, tune pixel size, reduce colors and decide whether dithering helps." },
   { href: "/guides/pixel-art-color-palettes", category: "Color", title: "Choosing a color palette for pixel art", description: "Learn how limited palettes create hierarchy, contrast and a cohesive retro look." },
   { href: "/guides/floyd-steinberg-dithering", category: "Technique", title: "Floyd–Steinberg dithering, explained", description: "Understand error diffusion, when it can improve a gradient and when to leave it off." },
