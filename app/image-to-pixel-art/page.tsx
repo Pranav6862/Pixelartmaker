@@ -8,7 +8,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
   title: "Image to Pixel Art Converter — Free, In-Browser, No Upload",
-  description: "Convert an image to pixel art in your browser. Set pixel size, palette and dithering, compare before and after, and export PNG, SVG or code. No upload, no sign-up.",
+  description: "Turn a PNG, JPEG or WebP into pixel art in your browser. Set pixel size, palette and dithering, compare before and after, and export PNG, SVG or code. No upload, no sign-up.",
   alternates: siteUrl ? { canonical: "/image-to-pixel-art" } : undefined,
   openGraph: {
     title: "Image to Pixel Art Converter — Pixel Art Garden",

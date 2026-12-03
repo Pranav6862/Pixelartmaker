@@ -8,7 +8,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
   title: "3D Pixel Art Maker — Turn Images into Rotatable 3D Pixel Art",
-  description: "Convert an image into 3D pixel art in your browser. Switch between pixel blocks and smooth solid forms, rotate from any angle, and export GLB, OBJ, STL or PNG. Free, no upload.",
+  description: "Image to 3D pixel art in your browser. Convert a photo or PNG into a rotatable 3D pixel model, switch between pixel blocks and smooth solid forms, and export GLB, OBJ, STL or PNG. Free, no upload.",
   alternates: siteUrl ? { canonical: "/3d-pixel-art" } : undefined,
   openGraph: {
     title: "3D Pixel Art Maker — Pixel Art Garden",
