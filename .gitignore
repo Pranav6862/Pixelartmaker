@@ -34,3 +34,7 @@ out/
 
 # Local working material — screenshots and research, never published
 image-search/
+
+# Local preview artifacts
+PREVIEW.html
+pixelforge-preview-*.png
