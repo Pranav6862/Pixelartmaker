@@ -5,6 +5,8 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/silkscreen/400.css";
 import "@fontsource/silkscreen/700.css";
+import AdScripts from "@/components/ads/AdScripts";
+import ConsentBanner from "@/components/ads/ConsentBanner";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -67,7 +69,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           }}
         />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        {children}
+        <AdScripts />
+        <ConsentBanner />
+      </body>
     </html>
   );
 }
