@@ -254,7 +254,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
           <div className="space-y-3">
             {!ready && (
               <p className="rounded-lg border border-white/10 bg-charcoal-800 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                Upload or drop an image to unlock instant local exports.
+                Upload an image to enable exports.
               </p>
             )}
 
@@ -265,7 +265,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
               className={`flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition ${ready ? "bg-accent-emerald text-charcoal-900 hover:brightness-110 active:scale-[0.98]" : "cursor-not-allowed bg-white/5 text-muted-foreground/70 opacity-60"}`}
             >
               <span>Download PNG</span>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${ready ? "bg-charcoal-900/15 text-charcoal-900" : "bg-white/5 text-muted-foreground"}`}>Lossless · Crisp</span>
+              <span className={`text-[10px] font-medium ${ready ? "text-charcoal-900/70" : "text-muted-foreground"}`}>Full-quality image</span>
               <Download size={16} className="ml-auto shrink-0" />
             </button>
 
@@ -276,29 +276,29 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
               className={`flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-charcoal-900 px-4 py-2.5 text-left transition ${ready ? "text-accent-ivory hover:border-white/25 hover:bg-charcoal-700 active:scale-[0.99]" : "cursor-not-allowed text-muted-foreground/70 opacity-60"}`}
             >
               <span className="text-sm font-semibold">Transparent PNG</span>
-              <span className="text-[10px] text-muted-foreground">No background</span>
+              <span className="text-[10px] text-muted-foreground">Preserves transparency</span>
               <Download size={15} className="ml-auto shrink-0 text-muted-foreground/70" />
             </button>
 
             <p className="px-0.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
 
             <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row border-white/10 hover:border-white/25">
-              <Layers3 size={15} className="shrink-0 text-muted-foreground" />
+              <Layers3 size={16} className="shrink-0 text-muted-foreground" />
               <span className="text-xs font-semibold text-accent-ivory">Palette sheet</span>
-              <span className="ml-auto truncate text-[10px] text-muted-foreground">4-color sprite sheet</span>
-              <Download size={13} className="shrink-0 text-muted-foreground/70" />
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Four palette variations</span>
+              <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
             <button type="button" disabled={!ready} onClick={handleSvg} className="export-row border-white/10 hover:border-white/25">
-              <Code2 size={15} className="shrink-0 text-muted-foreground" />
+              <Code2 size={16} className="shrink-0 text-muted-foreground" />
               <span className="text-xs font-semibold text-accent-ivory">SVG artwork</span>
-              <span className="ml-auto truncate text-[10px] text-muted-foreground">Scalable SVG wrapper</span>
-              <Download size={13} className="shrink-0 text-muted-foreground/70" />
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Scalable SVG export</span>
+              <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
             <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row border-white/10 hover:border-white/25">
-              <Share2 size={15} className="shrink-0 text-muted-foreground" />
-              <span className="text-xs font-semibold text-accent-ivory">Share</span>
-              <span className="ml-auto truncate text-[10px] text-muted-foreground">Share via device</span>
-              <Share2 size={13} className="shrink-0 text-muted-foreground/70" />
+              <Share2 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Share artwork</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Share using your device</span>
+              <Share2 size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
 
             <p className="flex items-start gap-1.5 border-t border-white/5 px-0.5 pt-3 text-[10px] leading-relaxed text-muted-foreground">
