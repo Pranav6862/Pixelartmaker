@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
@@ -44,7 +45,7 @@ export default function DitheringGuide() {
             <li>Keep the cleaner version if the added pattern hides the subject.</li>
           </ol>
 
-          <AdSlot placement="guide" />
+          <AdSlot placement="guide.mid" />
 
           <h2>Dithering and transparency</h2>
           <p>The PixelForge editor skips fully transparent grid pixels during color mapping and retains the source alpha values in the result. Transparent PNG export preserves existing transparency. It does not detect a background or make an opaque image transparent.</p>
@@ -64,6 +65,7 @@ export default function DitheringGuide() {
           <p>Learn how to choose a <Link href="/guides/pixel-art-color-palettes">pixel art color palette</Link>, read the <Link href="/guides/photo-to-pixel-art">photo conversion guide</Link> or try the control in the <Link href="/dashboard">editor</Link>.</p>
         </article>
       </main>
+      <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Floyd–Steinberg dithering", url: "/guides/floyd-steinberg-dithering" }]} />
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>
