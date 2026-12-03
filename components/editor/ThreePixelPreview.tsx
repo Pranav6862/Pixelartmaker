@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
@@ -46,11 +46,20 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   const [stats, setStats] = useState<ThreePreviewStats | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
+  const [mountAttempts, setMountAttempts] = useState(0);
 
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!rendered || !container || !canvas) return;
+    if (!rendered || !container || !canvas) {
+      // Refs can be unset for a tick right after mount; retry briefly instead of
+      // leaving the loading state stuck forever.
+      if (rendered && mountAttempts < 5) {
+        const retry = window.requestAnimationFrame(() => setMountAttempts((count) => count + 1));
+        return () => window.cancelAnimationFrame(retry);
+      }
+      return;
+    }
 
     // Read the pixel grid (small canvas: one cell per output block).
     const context = rendered.pixelGrid.getContext("2d", { willReadFrequently: true });
@@ -326,12 +335,28 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     }
     scene.add(subject);
 
-    // Fit the camera so the whole artwork is in frame.
+    // Fit the camera so the whole artwork is in frame at any rotation: measure
+    // the real bounds (construction can overshoot the nominal grid), center the
+    // subject, and keep breathing room so nothing clips the edges.
     const worldWidth = gridWidth * pixelSize + cubeEdge;
     const worldHeight = gridHeight * pixelSize + cubeEdge;
-    const fitHeightDistance = (worldHeight / 2) / Math.tan(((fov / 2) * Math.PI) / 180);
-    const fitWidthDistance = (worldWidth / 2) / Math.tan(((fov / 2) * Math.PI) / 180) / camera.aspect;
-    camera.position.set(0, 0, Math.max(fitHeightDistance, fitWidthDistance) * 1.25);
+    const bounds = new Box3().setFromObject(subject);
+    const boundsSize = new Vector3();
+    const boundsCenter = new Vector3();
+    bounds.getSize(boundsSize);
+    bounds.getCenter(boundsCenter);
+    subject.position.sub(boundsCenter);
+    // A Y rotation projects to at most this width; the height never changes.
+    const rotatedWidth = Math.hypot(boundsSize.x, boundsSize.z);
+    const fitMargin = 1.22;
+    const fitDistanceFor = (aspect: number) => {
+      const halfTan = Math.tan(((fov / 2) * Math.PI) / 180);
+      return Math.max(
+        ((boundsSize.y / 2) * fitMargin) / halfTan,
+        ((rotatedWidth / 2) * fitMargin) / (halfTan * Math.max(0.5, aspect)),
+      );
+    };
+    camera.position.set(0, 0, fitDistanceFor(1));
     camera.lookAt(0, 0, 0);
 
     // Drag to rotate; gentle idle spin unless the user prefers reduced motion.
@@ -416,7 +441,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
 
     // Smooth intro: the scene eases in from a slight angle (skipped for reduced motion).
     const intro = { t: reducedMotion ? 1 : 0 };
-    if (!reducedMotion) animate(intro, { t: 1, duration: 850, ease: "outCubic" });
+    const introTween = reducedMotion ? null : animate(intro, { t: 1, duration: 850, ease: "outCubic" });
 
     // No work while off-screen or the tab is hidden.
     let sceneVisible = true;
@@ -468,9 +493,16 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const height = Math.max(1, rect.height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      // Keep the model fully framed at the new shape without touching the
+      // angle the visitor is viewing from.
+      camera.position.setLength(fitDistanceFor(camera.aspect));
       renderer.setSize(width, height, false);
     };
     window.addEventListener("resize", handleResize);
+    // Refit when the container itself changes size (overlays, sidebars, mobile
+    // panels) so the scene can never render at a stale size.
+    const sizeObserver = new ResizeObserver(() => handleResize());
+    sizeObserver.observe(container);
     handleResize();
 
     let frameId = 0;
@@ -500,16 +532,22 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
+      sizeObserver.disconnect();
       visibility.disconnect();
       requestCaptureRef.current = null;
       requestModelRef.current = null;
       apiRef.current = null;
       controls.dispose();
+      introTween?.pause();
       scene.remove(subject);
+      // The instanced block mesh owns GPU instance buffers beyond its geometry
+      // and material; dispose it so replacing artwork never leaks them.
+      if (subject instanceof InstancedMesh) subject.dispose();
       for (const item of disposables) item.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
-  }, [rendered, pixelSize, texture, showFloor]);
+  }, [rendered, pixelSize, texture, showFloor, mountAttempts]);
 
   useEffect(() => { apiRef.current?.setWireframe(wireframe); }, [wireframe]);
   // The discovery nudge offers the wireframe view once; it stands down as soon
@@ -530,7 +568,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       ref={containerRef}
       className={chrome ? "relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft" : "relative h-full w-full overflow-hidden"}
     >
-      <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
+      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
       {chrome ? (
         <>
           <span className="pointer-events-none absolute bottom-4 left-4 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">

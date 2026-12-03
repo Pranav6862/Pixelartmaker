@@ -54,7 +54,7 @@ html[data-theme="light"] {
   --pf-text: #18211e; --pf-text-rgb: 24 33 30;
   --pf-muted: #5d6a65; --pf-muted-rgb: 93 106 101;
   --pf-muted-bg: #e6ece8; --pf-muted-bg-rgb: 230 236 232;
-  --pf-cyan: #087f8c; --pf-cyan-rgb: 8 127 140;
+  --pf-cyan: #077282; --pf-cyan-rgb: 8 114 130;
   --pf-emerald: #08734e; --pf-emerald-rgb: 8 115 78;
   --pf-orange: #a94d16; --pf-orange-rgb: 169 77 22;
   --pf-border: rgba(19, 36, 29, 0.13); --pf-border-rgb: 19 36 29;
@@ -124,8 +124,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prose-pixel ol { list-style: decimal; }
 .prose-pixel li { margin: 0.55rem 0; padding-left: 0.25rem; }
 .prose-pixel li svg { display: inline-block; margin-right: 0.4rem; vertical-align: -0.2rem; color: var(--pf-emerald); }
-.prose-pixel a { color: var(--pf-cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pf-cyan) 40%, transparent); text-underline-offset: 3px; }
-.prose-pixel a:hover { text-decoration-color: var(--pf-cyan); }
+/* Inline text links only: buttons and calls to action keep their own colors. */
+.prose-pixel :is(p, li, td, th, blockquote, .legal-note) a { color: var(--pf-cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pf-cyan) 40%, transparent); text-underline-offset: 3px; }
+.prose-pixel :is(p, li, td, th, blockquote, .legal-note) a:hover { text-decoration-color: var(--pf-cyan); }
 .prose-pixel code { border-radius: 0.3rem; background: rgb(var(--pf-panel-rgb)); padding: 0.12rem 0.35rem; color: var(--pf-cyan); font-family: ui-monospace, monospace; font-size: 0.88em; }
 .prose-pixel .legal-note { margin-top: 2rem; border-left: 2px solid var(--pf-orange); padding: 0.15rem 0 0.15rem 1rem; font-size: 0.83rem; }
 
@@ -262,6 +263,40 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 html[data-theme="light"] [class*="border-white/"] { border-color: rgba(20, 38, 30, 0.13) !important; }
 html[data-theme="light"] [class*="bg-white/"] { background-color: rgba(20, 38, 30, 0.045); }
 html[data-theme="light"] .text-white { color: #18211e; }
+
+/* Glass surfaces and switches: dark-mode glass is white-on-dark, so the light
+   theme flips it to dark-on-white instead of white-on-white. */
+html[data-theme="light"] .glass-btn {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(20, 38, 30, 0.14);
+  box-shadow: 0 6px 16px rgba(20, 38, 30, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .glass-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(20, 38, 30, 0.24);
+  box-shadow: 0 12px 32px rgba(20, 38, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+html[data-theme="light"] .glass-btn:disabled:hover {
+  background: rgba(255, 255, 255, 0.78);
+}
+html[data-theme="light"] .glass-btn:focus-visible {
+  outline-color: rgba(8, 115, 78, 0.85);
+}
+html[data-theme="light"] .glass-chip {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(20, 38, 30, 0.14);
+  box-shadow: 0 6px 16px rgba(20, 38, 30, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: rgb(var(--pf-text-rgb));
+}
+html[data-theme="light"] .glass-chip kbd {
+  background: rgba(20, 38, 30, 0.08);
+  border-color: rgba(20, 38, 30, 0.14);
+  color: rgb(var(--pf-text-rgb));
+}
+html[data-theme="light"] .glass-chip .glass-chip-hint { color: rgb(var(--pf-muted-rgb)); }
+html[data-theme="light"] .pf-switch { background: rgba(20, 38, 30, 0.18); }
+html[data-theme="light"] .pf-switch-knob { background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 20, 0.3); }
+html[data-theme="light"] .pf-switch-on { background: var(--pf-cyan); }
 html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
 
 @media (prefers-reduced-motion: reduce) {

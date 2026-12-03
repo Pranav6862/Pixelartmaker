@@ -8,14 +8,28 @@ import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixe
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 
 // Lazy-load three.js only when the 3D view is opened; keeps the editor bundle light.
-const ThreePixelPreview = dynamic(() => import("@/components/editor/ThreePixelPreview"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 text-sm text-muted-foreground">
-      Building 3D…
-    </div>
-  ),
-});
+// A failed chunk load shows the same message as a WebGL failure instead of
+// spinning on "Building 3D…" forever.
+const ThreePixelPreview = dynamic(
+  () =>
+    import("@/components/editor/ThreePixelPreview").catch(() => ({
+      default: function ThreePreviewUnavailable() {
+        return (
+          <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 px-6 text-center text-sm text-muted-foreground">
+            3D view is unavailable on this device — the 2D preview above still works.
+          </div>
+        );
+      },
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 text-sm text-muted-foreground">
+        Building 3D…
+      </div>
+    ),
+  },
+);
 
 interface EditorCanvasProps {
   image: HTMLImageElement | null;
@@ -78,6 +92,15 @@ export default function EditorCanvas({
     visibleCanvasRef.current = canvas;
     // AnimatePresence can mount its child after the render state updates; draw again on ref attach.
     drawPreviewCanvas(canvas, rendered);
+  }, [rendered]);
+  // Read the latest render/form when the scene reports ready, so a slow scene
+  // build can never mark a stale result as ready and leave the loading state up.
+  const sceneInputsRef = useRef({ render: rendered, form });
+  sceneInputsRef.current = { render: rendered, form };
+  // Release the previous render's memory when a new one lands, without racing
+  // the scene's ready signal for the new render.
+  useEffect(() => {
+    setReadyFor((prev) => (prev.render === rendered ? prev : { render: null, form: "" }));
   }, [rendered]);
 
   useEffect(() => {
@@ -287,7 +310,7 @@ export default function EditorCanvas({
                       pixelSize={settings.pixelSize}
                       texture={form === "smooth" ? rendered.preview : undefined}
                       showFloor
-                      onReady={() => { setReadyFor({ render: rendered, form }); trackEvent("opened_3d"); }}
+                      onReady={() => { setReadyFor(sceneInputsRef.current); trackEvent("opened_3d"); }}
                     />
                   </SceneErrorBoundary>
                   </div>
