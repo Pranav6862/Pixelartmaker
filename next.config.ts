@@ -11,9 +11,10 @@ const nextConfig: NextConfig = {
   ],
   // Keep the developer overlay out of the creative preview UI.
   devIndicators: false,
-  // Static export for GitHub Pages: set NEXT_OUTPUT=export and
-  // NEXT_PUBLIC_BASE_PATH=/Pixelartmaker when building for deployment.
-  ...(process.env.NEXT_OUTPUT === "export" ? { output: "export" as const } : {}),
+  // Every build is a static export (Cloudflare Pages serves `out/` directly).
+  // For the GitHub Pages fallback set NEXT_PUBLIC_BASE_PATH=/Pixelartmaker;
+  // root-domain hosts (e.g. *.pages.dev) need no base path at all.
+  output: "export" as const,
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
 };
 
