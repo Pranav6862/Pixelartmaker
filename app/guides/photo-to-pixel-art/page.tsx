@@ -17,8 +17,8 @@ const articleSchema = {
   "@type": "Article",
   headline: "How to turn a photo into pixel art",
   description: "A practical guide to pixel size, limited color palettes and dithering when converting a photo into pixel art online.",
-  author: { "@type": "Organization", name: "PixelForge" },
-  publisher: { "@type": "Organization", name: "PixelForge" },
+  author: { "@type": "Organization", name: "Pixel Art Garden" },
+  publisher: { "@type": "Organization", name: "Pixel Art Garden" },
 };
 
 export default function PhotoToPixelArtGuide() {
@@ -27,7 +27,7 @@ export default function PhotoToPixelArtGuide() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">PixelForge guide · 6 minute read</p>
+          <p className="eyebrow">Pixel Art Garden guide · 6 minute read</p>
           <h1>How to turn a photo into pixel art</h1>
           <p className="lead">A good photo-to-pixel-art conversion keeps the subject recognizable while simplifying detail into a deliberate grid. The most useful controls are pixel size, palette size and dithering—and the best settings depend on the image.</p>
           <p>Ready to try it? The <Link href="/image-to-pixel-art">image to pixel art converter</Link> runs this whole workflow in your browser.</p>
@@ -36,12 +36,12 @@ export default function PhotoToPixelArtGuide() {
           <div className="my-8 rounded-2xl border border-accent-cyan/20 bg-charcoal-800 p-5 sm:p-6">
             <p className="!m-0 text-sm font-semibold text-accent-ivory">Quick start</p>
             <p className="!mb-4 !mt-2 text-sm leading-6 text-muted-foreground">Choose a clear image, begin with a moderate pixel size and palette limit, then compare the output with the source before exporting.</p>
-            <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900"><ImagePlus size={15} /> Try PixelForge</Link>
+            <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900"><ImagePlus size={15} /> Try Pixel Art Garden</Link>
           </div>
 
           <h2>1. Start with a readable source image</h2>
           <p>Choose an image where the subject is easy to identify. Strong silhouettes, a clear focal point and a reasonably simple background usually survive a coarse grid better than a busy scene. The editor accepts common image files such as PNG, JPEG and WebP up to 20 MB. Animated GIF files are displayed as a still image by the browser.</p>
-          <p>PixelForge does not include a crop tool, so prepare the framing before you upload. A close crop can make a small face or object more legible. The editor processes images in the browser and caps the longest output side at 2,048 pixels to keep canvas work manageable.</p>
+          <p>Pixel Art Garden does not include a crop tool, so prepare the framing before you upload. A close crop can make a small face or object more legible. The editor processes images in the browser and caps the longest output side at 2,048 pixels to keep canvas work manageable.</p>
 
           <h2>2. Choose a pixel size that fits the subject</h2>
           <p>Pixel size controls how many source pixels are grouped into one visual block. A low value preserves fine edges and small features. A larger value makes the grid more obvious and may erase details. Begin around 6–12 pixels for a typical image, then move the slider in both directions and look for the point where the subject still reads clearly.</p>
@@ -92,8 +92,8 @@ export default function PhotoToPixelArtGuide() {
           </ul>
 
           <h2>Related reading</h2>
-          <p>For export dimensions and the differences between a PNG, SVG and palette sheet, see the <Link href="/guides/pixel-art-export-sizes">pixel art export guide</Link>. For the editor controls, go straight to the <Link href="/dashboard">PixelForge editor</Link>.</p>
-          <p className="legal-note">PixelForge is an image pixelation and palette-reduction tool. It does not create new image content.</p>
+          <p>For export dimensions and the differences between a PNG, SVG and palette sheet, see the <Link href="/guides/pixel-art-export-sizes">pixel art export guide</Link>. For the editor controls, go straight to the <Link href="/dashboard">Pixel Art Garden editor</Link>.</p>
+          <p className="legal-note">Pixel Art Garden is an image pixelation and palette-reduction tool. It does not create new image content.</p>
         </article>
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "How to turn a photo into pixel art", url: "/guides/photo-to-pixel-art" }]} />

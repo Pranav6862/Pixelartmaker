@@ -122,11 +122,11 @@ export default function Hero() {
           </div>
 
           <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.04em] text-accent-ivory sm:text-6xl lg:text-[4.6rem]">
-            Free image to{" "}
+            Create{" "}
             <span className="bg-gradient-to-r from-[#2ee6d6] via-[#7ce86b] to-[#f2b33d] bg-clip-text text-transparent">
               pixel art
             </span>{" "}
-            converter.
+            online from your images.
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">

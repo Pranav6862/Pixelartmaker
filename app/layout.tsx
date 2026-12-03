@@ -14,12 +14,12 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: {
-    default: "PixelForge — Free Online Pixel Art Converter",
-    template: "%s | PixelForge",
+    default: "Pixel Art Garden — Free Online Pixel Art Maker & Image Converter",
+    template: "%s | Pixel Art Garden",
   },
   description:
     "Turn photos into pixel art in your browser. Adjust pixel size, palettes and dithering, compare results, then export PNG, SVG or code. Your image stays on your device.",
-  applicationName: "PixelForge",
+  applicationName: "Pixel Art Garden",
   keywords: [
     "pixel art converter",
     "photo to pixel art",
@@ -31,15 +31,15 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "PixelForge",
-    title: "PixelForge — Free Online Pixel Art Converter",
+    siteName: "Pixel Art Garden",
+    title: "Free Online Pixel Art Maker & Image Converter | Pixel Art Garden",
     description:
       "Create and export pixel art from a photo with a free, privacy-first browser tool.",
-    images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "PixelForge editor preview" }],
+    images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "Pixel Art Garden editor preview" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PixelForge — Free Online Pixel Art Converter",
+    title: "Free Online Pixel Art Maker & Image Converter | Pixel Art Garden",
     description:
       "Create and export pixel art from a photo with a free, privacy-first browser tool.",
     images: ["/opengraph-image.png"],

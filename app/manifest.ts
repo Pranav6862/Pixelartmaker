@@ -5,8 +5,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PixelForge — Free Online Pixel Art Converter",
-    short_name: "PixelForge",
+    name: "Pixel Art Garden — Free Online Pixel Art Converter",
+    short_name: "Pixel Art Garden",
     description:
       "Turn photos into pixel art in your browser. Your image stays on your device.",
     start_url: process.env.NEXT_PUBLIC_BASE_PATH || "/",
