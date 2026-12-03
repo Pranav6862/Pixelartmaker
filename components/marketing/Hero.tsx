@@ -75,7 +75,11 @@ function HeroShowcase() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`${base}/${SHOWCASE_FILE}`}
-        alt="An ornate crystal sword with teal gems set along its blade"
+        alt="Pixel art of an ornate crystal sword with teal gems set along its blade"
+        width={1100}
+        height={1091}
+        fetchPriority="high"
+        decoding="async"
         className={`absolute inset-0 h-full w-full object-contain p-8 sm:p-10 ${live ? "invisible" : ""}`}
       />
       {live ? (
@@ -118,16 +122,16 @@ export default function Hero() {
           </div>
 
           <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.04em] text-accent-ivory sm:text-6xl lg:text-[4.6rem]">
-            Transform images into{" "}
+            Free image to{" "}
             <span className="bg-gradient-to-r from-[#2ee6d6] via-[#7ce86b] to-[#f2b33d] bg-clip-text text-transparent">
-              stunning pixel art
-            </span>
-            .
+              pixel art
+            </span>{" "}
+            converter.
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Intelligent quantization, authentic retro palettes, and advanced dithering.
-            Export as PNG, SVG, or generate production-ready code — all in your browser.
+            Turn photos, drawings and screenshots into pixel art with adjustable pixel size, retro palettes and dithering.
+            Compare the result, then export PNG, SVG or code — everything runs in your browser.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
