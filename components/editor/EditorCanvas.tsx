@@ -92,7 +92,7 @@ export default function EditorCanvas({
     setError(null);
     onProcessed(null);
     
-    // Use Web Worker or requestAnimationFrame with debounced chunking to prevent main-thread freeze
+    // Rendering happens in the next frame; cancelling it on change drops stale work when settings move fast.
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;
       try {

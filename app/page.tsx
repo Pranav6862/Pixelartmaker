@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, Download, LockKeyhole, Palette, SlidersHorizontal, Sparkles, WandSparkles } from "lucide-react";
+import { ArrowRight, Download, LockKeyhole, Palette, SlidersHorizontal, Sparkles, WandSparkles } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import AuroraBackdrop from "@/components/shared/AuroraBackdrop";
 import Footer from "@/components/shared/Footer";

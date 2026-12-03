@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Box, Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
 import {
-  PALETTE_NAMES,
   renderPixelArt,
   type PaletteName,
   type PixelRender,
