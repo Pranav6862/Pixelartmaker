@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ImagePlus, LoaderCircle, Minus, Plus, Redo2, Undo2, Upload } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 
@@ -286,7 +287,7 @@ export default function EditorCanvas({
                       pixelSize={settings.pixelSize}
                       texture={form === "smooth" ? rendered.preview : undefined}
                       showFloor
-                      onReady={() => setReadyFor({ render: rendered, form })}
+                      onReady={() => { setReadyFor({ render: rendered, form }); trackEvent("opened_3d"); }}
                     />
                   </SceneErrorBoundary>
                   </div>

@@ -9,6 +9,7 @@ import {
   type PixelRender,
   type PixelSettings,
 } from "@/lib/pixel-art";
+import { trackEvent } from "@/lib/analytics";
 
 interface ExportPanelProps {
   image: HTMLImageElement | null;
@@ -132,6 +133,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
       // Use Blob streaming directly from canvas to avoid base64 memory overhead
       const blob = await canvasToBlob(rendered.preview);
       downloadBlob(blob, `${baseName}${suffix}.png`);
+      trackEvent("export_completed", { format: suffix ? "transparent-png" : "png" });
       setNotice(suffix ? "Transparent PNG downloaded. Existing transparency is preserved." : "PNG downloaded.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "PNG export failed.");
@@ -160,6 +162,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
       });
       // Stream directly to Blob
       downloadBlob(await canvasToBlob(sheet), `${baseName}-sprite-sheet.png`);
+      trackEvent("export_completed", { format: "sprite-sheet" });
       setNotice("2 × 2 palette sprite sheet downloaded.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "Sprite sheet export failed.");
@@ -172,6 +175,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
       const svg = pixelGridToSvg(rendered);
       // Stream SVG directly as Blob
       downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${baseName}.svg`);
+      trackEvent("export_completed", { format: "svg" });
       setNotice("SVG downloaded. Highly detailed images are embedded as PNG to keep the SVG manageable.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "SVG export failed.");
@@ -183,6 +187,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
+      trackEvent("export_completed", { format: "code-copy" });
       setNotice("Code copied to clipboard.");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
