@@ -10,7 +10,9 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export default function Navbar() {
   const pathname = usePathname() ?? "/";
-  const isHome = pathname === "/" || pathname === basePath || pathname === `${basePath}/`;
+  const routePath = basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
+  const isHome = routePath === "/" || routePath === "";
+  const isEditor = routePath.startsWith("/dashboard");
   // In-page section links must skip the router: a soft navigation to the same
   // route re-renders the home tree and blanks every reveal element, which reads
   // as a freeze. A plain anchor is a same-document scroll on the home page and
@@ -27,12 +29,14 @@ export default function Navbar() {
           <span className="text-lg font-bold tracking-tight text-accent-ivory">Pixel Art Garden</span>
         </a>
 
-        <div className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-          <a href={sectionTarget("#features")} className="transition hover:text-accent-ivory">Features</a>
-          <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
-          <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
-          <Link href="/about" className="transition hover:text-accent-ivory">About</Link>
-        </div>
+        {!isEditor && (
+          <div className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+            <a href={sectionTarget("#features")} className="transition hover:text-accent-ivory">Features</a>
+            <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
+            <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
+            <Link href="/about" className="transition hover:text-accent-ivory">About</Link>
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
