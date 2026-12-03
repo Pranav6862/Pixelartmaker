@@ -13,7 +13,6 @@ import {
   punchColors,
   sharpenGrid,
   despeckleGrid,
-  applyDuskLight,
   hexToRgb,
 } from "../lib/pixel-art.ts";
 
@@ -180,23 +179,6 @@ console.log("color punch");
   check("punch stays in range", r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255);
   const shifted = Math.abs(r - 100) + Math.abs(g - 120) + Math.abs(b - 140);
   check("punch actually adjusts colors", shifted > 0);
-}
-
-console.log("dusk lighting");
-{
-  // Warm light, cool shadows: dark cells rotate toward violet, light cells toward amber.
-  const grid = new Uint8ClampedArray(16);
-  grid.set([40, 36, 60, 255, 250, 240, 220, 255, 90, 88, 92, 30, 200, 120, 60, 255], 0);
-  const coolBefore = grid[2] - grid[0];
-  const warmBefore = grid[4] - grid[6];
-  applyDuskLight(grid);
-  check("shadow cells rotate toward violet", grid[2] - grid[0] > coolBefore);
-  check("highlight cells rotate toward amber", grid[4] - grid[6] > warmBefore);
-  check("faint cells are left alone", grid[8] === 90 && grid[9] === 88 && grid[10] === 92);
-  check("alpha is preserved", grid[3] === 255 && grid[7] === 255 && grid[11] === 30);
-  const lumaBefore = 0.2126 * 200 + 0.7152 * 120 + 0.0722 * 60;
-  const lumaAfter = 0.2126 * grid[12] + 0.7152 * grid[13] + 0.0722 * grid[14];
-  check("values stay put (grade is a hue shift, not a filter)", Math.abs(lumaAfter - lumaBefore) < 22);
 }
 
 if (failures > 0) {

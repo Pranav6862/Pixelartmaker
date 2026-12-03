@@ -5,7 +5,7 @@ import { type PixelSettings } from "@/lib/pixel-art";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const DEMO_SETTINGS: PixelSettings = { pixelSize: 6, colorCount: 16, palette: "Warm", dithering: "off", lighting: "off" };
+const DEMO_SETTINGS: PixelSettings = { pixelSize: 6, colorCount: 16, palette: "Warm", dithering: "off" };
 
 /** A slim title bar that makes each demo look like a small app window. */
 function WindowFrame({ title, delay = 0, children }: { title: string; delay?: number; children: ReactNode }) {
