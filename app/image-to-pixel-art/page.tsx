@@ -1,0 +1,185 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Navbar from "@/components/shared/Navbar";
+import Footer from "@/components/shared/Footer";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+export const metadata: Metadata = {
+  title: "Image to Pixel Art Converter — Free, In-Browser, No Upload",
+  description: "Convert an image to pixel art in your browser. Set pixel size, palette and dithering, compare before and after, and export PNG, SVG or code. No upload, no sign-up.",
+  alternates: siteUrl ? { canonical: "/image-to-pixel-art" } : undefined,
+  openGraph: {
+    title: "Image to Pixel Art Converter — PixelForge",
+    description: "Turn any photo into crisp pixel art in your browser. Free, private, no upload.",
+    images: siteUrl ? [`${siteUrl}/examples/example-ginger-cat-warm-pixels.png`] : undefined,
+  },
+};
+
+const faqs = [
+  {
+    question: "What image formats can I convert?",
+    answer: "PNG, JPEG, WebP, GIF, BMP and AVIF. The browser decodes the file locally, so anything your browser can open can be converted. Very large images are scaled down before the pixel grid is applied.",
+  },
+  {
+    question: "Is the converter free?",
+    answer: "Yes. The converter, the palettes, the dithering modes and every export are free to use, with no account and no sign-up.",
+  },
+  {
+    question: "Does my image get uploaded anywhere?",
+    answer: "No. PixelForge reads your image in the browser and builds the result with the browser canvas. Nothing is sent to a server, and closing the tab clears the work unless you downloaded a file.",
+  },
+  {
+    question: "How do I get the best-looking result?",
+    answer: "Start with an image that has a clear subject. Use a pixel size that keeps the silhouette readable, keep the palette around 12–16 colors, and only add dithering if flat areas show banding. The before-and-after compare shows each change immediately.",
+  },
+  {
+    question: "Can I use the exported pixel art commercially?",
+    answer: "Yes. The exported art is yours to use in personal and commercial projects. You are responsible for holding the rights to the image you convert.",
+  },
+  {
+    question: "What is the difference between dithering modes?",
+    answer: "Off keeps one solid color per cell. Floyd–Steinberg spreads color differences into a fine texture that suggests gradients. Bayer uses a fixed ordered pattern, which reads as deliberate retro texture. All three are explained in the dithering guide.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
+
+const examples = [
+  {
+    before: "examples/example-ginger-cat.webp",
+    after: "examples/example-ginger-cat-warm-pixels.png",
+    beforeAlt: "Photo of a ginger cat curled up, before conversion",
+    afterAlt: "The same ginger cat converted to pixel art with the Warm palette",
+    caption: "Warm palette · 16 colors · Floyd–Steinberg dithering",
+  },
+  {
+    before: "examples/example-coastal-landscape.webp",
+    after: "examples/example-coastal-landscape-snes-pixels.png",
+    beforeAlt: "Photo of a coastal landscape with rocks and sea, before conversion",
+    afterAlt: "The same coastal landscape converted to pixel art with the SNES-inspired palette",
+    caption: "SNES-inspired palette · 16 colors · Bayer dithering",
+  },
+  {
+    before: "examples/crystal-sword.png",
+    after: "examples/example-crystal-sword-neon-pixels.png",
+    beforeAlt: "Fantasy sword illustration with a glowing crystal, before conversion",
+    afterAlt: "The same fantasy sword converted to pixel art with the Neon Sunset palette",
+    caption: "Neon Sunset palette · 16 colors · Floyd–Steinberg dithering",
+  },
+];
+
+export default function ImageToPixelArtPage() {
+  return (
+    <>
+      <Navbar />
+      <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
+        <article className="prose-pixel mx-auto max-w-3xl">
+          <p className="eyebrow">PixelForge tool</p>
+          <h1>Image to pixel art converter</h1>
+          <p className="lead">
+            Turn a photo, illustration or screenshot into pixel art directly in your browser. Set the pixel
+            size, pick a palette, choose a dithering style, compare the result with the original, then
+            download it as PNG, SVG or ready-to-paste code. Free, no upload, no sign-up.
+          </p>
+          <p>
+            <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+              Open the converter
+            </Link>
+          </p>
+          <p>
+            Prefer to read first? The <Link href="/guides/photo-to-pixel-art">step-by-step guide</Link> walks
+            through the whole conversion, or see real before-and-after results below.
+          </p>
+
+          <h2>Real conversions, made with this tool</h2>
+          <p>Every pair below was produced by PixelForge&apos;s own converter from the source image on the left. The caption lists the exact settings.</p>
+          {examples.map((example) => (
+            <figure key={example.after} className="not-prose my-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={example.before} alt={example.beforeAlt} width={700} height={420} loading="lazy" className="w-full rounded-xl border border-white/10 object-cover" />
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">Source image</p>
+                </div>
+                <div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={example.after} alt={example.afterAlt} width={700} height={420} loading="lazy" className="w-full rounded-xl border border-white/10 object-cover" style={{ imageRendering: "pixelated" }} />
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">PixelForge result</p>
+                </div>
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-foreground">{example.caption}</figcaption>
+            </figure>
+          ))}
+
+          <h2>How to convert an image to pixel art</h2>
+          <ol>
+            <li><strong>Open the converter</strong> and drop in a PNG, JPEG or WebP. The file never leaves your device.</li>
+            <li><strong>Set the pixel size</strong> — the number of cells along the longest edge. Smaller grids read as retro icons; larger grids keep more detail.</li>
+            <li><strong>Choose a palette</strong> (Game Boy, SNES-inspired, Neon Sunset and more) or keep the original colors, and pick a dithering mode.</li>
+            <li><strong>Compare and export</strong>. The before-and-after view shows exactly what changed; download the result as PNG, transparent PNG, SVG or code.</li>
+          </ol>
+
+          <h2>Controls and exports</h2>
+          <p>
+            The editor previews every change instantly. Pixel size reshapes the grid; the palette limit
+            controls how many colors survive; dithering decides how those colors blend. Undo and redo cover
+            every step, and the Remove background option (beta) isolates the subject before converting.
+          </p>
+          <p>
+            Exports cover the common workflows: a plain <strong>PNG</strong> for general use, a{" "}
+            <strong>transparent PNG</strong> that preserves existing alpha, a crisp <strong>SVG</strong> for
+            scalable layouts, a 2 × 2 <strong>palette sheet</strong> comparing four palettes at once, and{" "}
+            <strong>code snippets</strong> in CSS, HTML Canvas, JavaScript, SVG, Python and p5.js. The{" "}
+            <Link href="/guides/pixel-art-export-sizes">export sizes guide</Link> explains dimensions and
+            limitations.
+          </p>
+
+          <h2>What people make with it</h2>
+          <ul>
+            <li><strong>Profile pictures and avatars</strong> — a 32–64 cell grid reads clearly at chat size.</li>
+            <li><strong>Game jam sprites and reference art</strong> — convert a photo into a base grid, then refine it in your editor.</li>
+            <li><strong>Posters and gifts</strong> — print a pixelated portrait, or compare palettes on the palette sheet before choosing.</li>
+            <li><strong>Retro edits</strong> — apply a console palette like Game Boy or SNES-inspired to any image for a consistent retro look.</li>
+          </ul>
+
+          <h2>How your image is handled</h2>
+          <p>
+            PixelForge runs entirely in your browser. The image is read by the page, processed with the
+            browser canvas, and shown back to you — there is no upload step and no server copy. Closing the
+            tab clears the work unless you downloaded a file. That means it is safe to convert private photos,
+            unreleased game art or client work.
+          </p>
+
+          <h2>Frequently asked questions</h2>
+          {faqs.map((faq) => (
+            <details key={faq.question} className="group rounded-xl border border-white/5 bg-charcoal-800 px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-accent-ivory marker:hidden">
+                {faq.question}
+                <span className="text-accent-cyan transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
+            </details>
+          ))}
+
+          <h2>Keep going</h2>
+          <ul>
+            <li><Link href="/3d-pixel-art">3D pixel art maker</Link> — turn the same conversion into a rotatable 3D model with GLB, OBJ and STL exports.</li>
+            <li><Link href="/guides/pixel-art-color-palettes">Color palette guide</Link> — how palette choice changes the mood.</li>
+            <li><Link href="/guides/floyd-steinberg-dithering">Dithering guide</Link> — when dithering helps and when it adds noise.</li>
+          </ul>
+        </article>
+      </main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <Footer />
+    </>
+  );
+}
