@@ -151,7 +151,7 @@ export default function EditorCanvas({
 
   const loadSample = useCallback(() => {
     setError(null);
-    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.webp`)
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/example-ginger-cat.webp`)
       .then((response) => {
         if (!response.ok) throw new Error("sample");
         return response.blob();
@@ -162,7 +162,7 @@ export default function EditorCanvas({
           const dataUrl = reader.result;
           if (typeof dataUrl !== "string") return;
           const sampleImage = new window.Image();
-          sampleImage.onload = () => onImageUpload(sampleImage, "sample-portrait.jpg", dataUrl, blob.size);
+          sampleImage.onload = () => onImageUpload(sampleImage, "example-ginger-cat.webp", dataUrl, blob.size);
           sampleImage.src = dataUrl;
         };
         reader.readAsDataURL(blob);

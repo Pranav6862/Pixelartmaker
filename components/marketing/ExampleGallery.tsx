@@ -105,7 +105,7 @@ function LivePair() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imageRef}
-            src={`${BASE}/examples/portrait.webp`}
+            src={`${BASE}/examples/example-ginger-cat.webp`}
             alt="Ginger cat photo before conversion"
             className="block h-64 w-full object-cover"
             loading="lazy"
