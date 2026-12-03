@@ -224,24 +224,19 @@ export default function EditorCanvas({
           <div
             className={`pf-panel m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
             onClick={() => document.getElementById("pixel-upload-input")?.click()}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                document.getElementById("pixel-upload-input")?.click();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Choose an image or drop it here"
           >
             <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal-700 text-accent-cyan shadow-soft">
               {dragging ? <ImagePlus size={28} /> : <Upload size={27} />}
             </span>
             <h2 className="mb-2 text-xl font-semibold text-accent-ivory sm:text-2xl">Drop an image to start</h2>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Your image stays in this browser. Choose a PNG, JPEG, WebP or GIF up to 20 MB.</p>
-            <span className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+            <button
+              type="button"
+              onClick={(event) => { event.stopPropagation(); document.getElementById("pixel-upload-input")?.click(); }}
+              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110"
+            >
               <ImagePlus size={16} /> Choose an image
-            </span>
+            </button>
             <button
               type="button"
               onClick={(event) => { event.stopPropagation(); loadSample(); }}

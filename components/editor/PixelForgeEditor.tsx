@@ -297,9 +297,10 @@ export default function PixelForgeEditor() {
                   type="button"
                   onClick={() => setComparison((value) => !value)}
                   aria-pressed={comparison}
+                  aria-label="Compare original and pixel art"
                   className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}
                 ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
-                <button type="button" onClick={shareEditor} title="Copy link" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
+                <button type="button" onClick={shareEditor} title="Copy link" aria-label={shared ? "Link copied" : "Copy link"} className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
                   {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
                 </button>
               </div>
