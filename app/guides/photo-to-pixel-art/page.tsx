@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Check, ImagePlus } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
@@ -53,7 +54,7 @@ export default function PhotoToPixelArtGuide() {
           <h2>4. Test dithering on gradients</h2>
           <p>Floyd–Steinberg dithering distributes the color error from one pixel to nearby pixels. With a restricted palette this creates a patterned texture that can suggest intermediate tones in skies, skin or soft shadows. It can also make a clean icon feel noisy. Toggle dithering on and off rather than treating it as a universal quality improvement.</p>
 
-          <AdSlot placement="guide" />
+          <AdSlot placement="guide.mid" />
 
           <h2>5. Compare, then export the format you need</h2>
           <p>Use the original-versus-result comparison to catch lost features and unwanted color shifts. PNG is a convenient lossless format for most workflows. Transparent PNG keeps transparent pixels already present in the source; it does not remove a solid photo background.</p>
@@ -95,6 +96,7 @@ export default function PhotoToPixelArtGuide() {
           <p className="legal-note">PixelForge is an image pixelation and palette-reduction tool. It does not create new image content.</p>
         </article>
       </main>
+      <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "How to turn a photo into pixel art", url: "/guides/photo-to-pixel-art" }]} />
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>

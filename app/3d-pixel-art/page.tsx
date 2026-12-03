@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
+import AdSlot from "@/components/ads/AdSlot";
 import Footer from "@/components/shared/Footer";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -95,6 +96,8 @@ export default function ThreeDPixelArtPage() {
             <li><strong>Pick a form</strong> — pixel blocks for the voxel look, smooth solid for a polished object.</li>
             <li><strong>Export</strong> — download GLB, OBJ or STL, or a PNG render of the angle you like.</li>
           </ol>
+
+          <AdSlot placement="land.mid" />
 
           <h2>Export formats and where they go</h2>
           <ul>

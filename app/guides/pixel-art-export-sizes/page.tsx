@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
+import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
   title: "Pixel Art Export Sizes and Formats",
@@ -39,6 +41,8 @@ export default function ExportSizesGuide() {
           <h2>What is inside the palette sheet?</h2>
           <p>PixelForge&apos;s palette sheet is a static 2 × 2 PNG. Each cell shows the same source processed with a different palette: Original, Game Boy, SNES-inspired and Warm. The cell images are scaled to fit a maximum sheet edge of 2,048 pixels. This makes the sheet useful for comparing treatments, but it is not a sequence of animation frames and does not include timing metadata.</p>
 
+          <AdSlot placement="guide.mid" />
+
           <h2>3D exports</h2>
           <p>The editor&apos;s 3D view can also export the converted artwork as a 3D model: GLB, OBJ and STL files, plus a PNG render. Those formats are covered on the <Link href="/3d-pixel-art">3D pixel art maker</Link> page.</p>
 
@@ -63,6 +67,7 @@ export default function ExportSizesGuide() {
           <p>See the <Link href="/guides/photo-to-pixel-art">photo-to-pixel-art guide</Link> for help tuning the image before you export, or open the <Link href="/dashboard">editor</Link> to make a new version.</p>
         </article>
       </main>
+      <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Export sizes and formats", url: "/guides/pixel-art-export-sizes" }]} />
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>

@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import Script from "next/script";
+import { AD_PLACEMENTS, ADS_ENABLED, adSlotId, adsConfigured, type AdPlacement } from "./ads-config";
+import { useConsent } from "./consent";
+
+// One labelled, space-reserved advertisement slot.
+// Renders nothing unless ads are enabled, configured and the visitor consented.
 
 declare global {
   interface Window {
@@ -9,45 +13,45 @@ declare global {
   }
 }
 
-export default function AdSlot({ placement, variant = "banner" }: { placement: "landing" | "guide" | "studio"; variant?: "banner" | "sidebar" }) {
+export default function AdSlot({ placement }: { placement: AdPlacement }) {
+  const consent = useConsent();
+  const config = AD_PLACEMENTS[placement];
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  const slot = placement === "landing"
-    ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_LANDING
-    : placement === "guide"
-      ? process.env.NEXT_PUBLIC_ADSENSE_SLOT_GUIDE
-      : process.env.NEXT_PUBLIC_ADSENSE_SLOT_STUDIO;
-  const consentReady = process.env.NEXT_PUBLIC_ADSENSE_CONSENT_READY === "true";
+  const slot = config ? adSlotId(config.slotEnv) : undefined;
+  const ready = Boolean(config?.enabled && ADS_ENABLED && client && slot && consent === "granted");
 
   useEffect(() => {
-    if (!client || !slot || !consentReady) return;
+    if (!ready) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
       // AdSense can report a duplicate-fill error during fast development refreshes.
     }
-  }, [client, slot, consentReady]);
+  }, [ready]);
 
-  // Ads stay disabled until the publisher has approved the site and connected the required consent platform.
-  if (!client || !slot || !consentReady) return null;
+  if (!ready || !config || !client || !slot) return null;
 
+  const sidebar = config.variant === "sidebar";
   return (
-    <div className={variant === "sidebar" ? "px-1 py-2" : "mx-auto my-8 min-h-[90px] max-w-5xl px-4"} aria-label="Advertisement">
+    <div
+      className={sidebar ? "px-1 py-2" : "mx-auto my-8 max-w-5xl px-4"}
+      style={sidebar ? { minHeight: config.reserve } : { minHeight: config.reserve }}
+      aria-label="Advertisement"
+    >
       <p className="mb-2 text-center text-[10px] uppercase tracking-widest text-muted-foreground">Advertisement</p>
       <ins
         className="adsbygoogle"
-        style={{ display: "block", minHeight: 90 }}
+        style={{ display: "block", minHeight: config.reserve - 24 }}
         data-ad-client={client}
         data-ad-slot={slot}
         data-ad-format="auto"
         data-full-width-responsive="true"
       />
-      <Script
-        id="google-adsense-script"
-        async
-        strategy="afterInteractive"
-        crossOrigin="anonymous"
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`}
-      />
     </div>
   );
+}
+
+// Kept for pages that want to know whether ads may appear at all.
+export function adsActive() {
+  return adsConfigured() && ADS_ENABLED;
 }

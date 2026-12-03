@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ export default function PixelPaletteGuide() {
           <p>There is no universal color count. A clear icon may work with four or eight colors, while a photograph with soft lighting may need more to keep important shading. Start in the middle—around 8–16 colors—then compare a lower setting. If the image feels muddy, check contrast and pixel size before simply increasing the palette limit: too many details or too coarse a grid can be the real cause.</p>
           <p>PixelForge treats the limit as a maximum. Fixed palettes contain only the colors available in that preset, so increasing the limit above a preset&apos;s palette size does not invent new colors.</p>
 
-          <AdSlot placement="guide" />
+          <AdSlot placement="guide.mid" />
 
           <h2>When dithering changes the palette result</h2>
           <p>Dithering distributes color error to nearby pixels. With a small palette it can suggest an intermediate tone through a pattern of neighboring colors. This can help a sky or softly shaded surface, but it can make a small face or clean logo look speckled. Test it both ways at your final display size.</p>
@@ -63,6 +64,7 @@ export default function PixelPaletteGuide() {
           <p>Continue with the <Link href="/guides/floyd-steinberg-dithering">dithering guide</Link> or open the <Link href="/dashboard">PixelForge editor</Link> to try a palette on your image.</p>
         </article>
       </main>
+      <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Choosing a color palette", url: "/guides/pixel-art-color-palettes" }]} />
       <Footer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>

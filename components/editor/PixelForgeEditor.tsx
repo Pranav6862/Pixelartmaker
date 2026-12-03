@@ -17,6 +17,7 @@ import {
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import AdSlot from "@/components/ads/AdSlot";
+import { trackEvent } from "@/lib/analytics";
 import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
@@ -140,7 +141,11 @@ export default function PixelForgeEditor() {
     }
   }, [commit, clearPendingSettingsCommit]);
 
+  const firstConversion = useRef(true);
+
   const handleImageUpload = useCallback((image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => {
+    firstConversion.current = true;
+    trackEvent("image_uploaded");
     clearPendingSettingsCommit();
     setComparison(false);
     setRendered(null);
@@ -155,6 +160,10 @@ export default function PixelForgeEditor() {
 
   const handleProcessed = useCallback((result: PixelRender | null) => {
     setRendered(result);
+    if (result && firstConversion.current) {
+      firstConversion.current = false;
+      trackEvent("conversion_completed");
+    }
   }, []);
 
   // "Remove background" runs locally: flood-fill the solid background out from
@@ -324,7 +333,7 @@ export default function PixelForgeEditor() {
                 <div className="space-y-3">
                   {sourceControls}
                   <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
-                  <AdSlot placement="studio" />
+                  <AdSlot placement="studio.sidebar-left" />
                 </div>
               ) : (
                 <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
@@ -336,7 +345,7 @@ export default function PixelForgeEditor() {
             <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-4 lg:block">
               <div className="space-y-3">
                 <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
-                <AdSlot placement="studio" variant="sidebar" />
+                <AdSlot placement="studio.sidebar-left" />
               </div>
             </aside>
 
@@ -362,7 +371,6 @@ export default function PixelForgeEditor() {
               <div className="space-y-3">
                 {sourceControls}
                 <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
-                <AdSlot placement="studio" variant="sidebar" />
               </div>
             </aside>
           </div>

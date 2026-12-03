@@ -15,6 +15,7 @@ const articles = [
   { href: "/guides/pixel-art-color-palettes", category: "Color", title: "Choosing a color palette for pixel art", description: "Learn how limited palettes create hierarchy, contrast and a cohesive retro look." },
   { href: "/guides/floyd-steinberg-dithering", category: "Technique", title: "Floyd–Steinberg dithering, explained", description: "Understand error diffusion, when it can improve a gradient and when to leave it off." },
   { href: "/guides/pixel-art-export-sizes", category: "Exporting", title: "Pixel art export sizes and formats", description: "Compare PNG, transparent PNG, SVG, code and the four-palette comparison sheet." },
+  { href: "/guides/fix-muddy-pixel-art", category: "Troubleshooting", title: "Fix muddy pixel art", description: "Why conversions lose clarity and the fix order that restores crisp, readable blocks." },
 ];
 
 export default function GuidesIndexPage() {

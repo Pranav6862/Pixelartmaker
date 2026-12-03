@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
+import AdSlot from "@/components/ads/AdSlot";
 import Footer from "@/components/shared/Footer";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -31,7 +32,7 @@ const faqs = [
   },
   {
     question: "How do I get the best-looking result?",
-    answer: "Start with an image that has a clear subject. Use a pixel size that keeps the silhouette readable, keep the palette around 12–16 colors, and only add dithering if flat areas show banding. The before-and-after compare shows each change immediately.",
+    answer: "The before-and-after compare shows each change immediately. If the result still looks soft or muddy, the fix-muddy-pixel-art guide gives the exact fix order.",
   },
   {
     question: "Can I use the exported pixel art commercially?",
@@ -69,7 +70,7 @@ const examples = [
     caption: "SNES-inspired palette · 16 colors · Bayer dithering",
   },
   {
-    before: "examples/crystal-sword.png",
+    before: "examples/crystal-sword.webp",
     after: "examples/example-crystal-sword-neon-pixels.png",
     beforeAlt: "Fantasy sword illustration with a glowing crystal, before conversion",
     afterAlt: "The same fantasy sword converted to pixel art with the Neon Sunset palette",
@@ -128,6 +129,8 @@ export default function ImageToPixelArtPage() {
             <li><strong>Compare and export</strong>. The before-and-after view shows exactly what changed; download the result as PNG, transparent PNG, SVG or code.</li>
           </ol>
 
+          <AdSlot placement="land.mid" />
+
           <h2>Controls and exports</h2>
           <p>
             The editor previews every change instantly. Pixel size reshapes the grid; the palette limit
@@ -175,6 +178,7 @@ export default function ImageToPixelArtPage() {
             <li><Link href="/3d-pixel-art">3D pixel art maker</Link> — turn the same conversion into a rotatable 3D model with GLB, OBJ and STL exports.</li>
             <li><Link href="/guides/pixel-art-color-palettes">Color palette guide</Link> — how palette choice changes the mood.</li>
             <li><Link href="/guides/floyd-steinberg-dithering">Dithering guide</Link> — when dithering helps and when it adds noise.</li>
+            <li><Link href="/guides/fix-muddy-pixel-art">Fix muddy pixel art</Link> — the fix order when a conversion loses clarity.</li>
           </ul>
         </article>
       </main>

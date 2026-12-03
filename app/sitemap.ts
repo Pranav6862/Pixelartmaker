@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/guides/photo-to-pixel-art",
     "/guides/pixel-art-color-palettes",
     "/guides/floyd-steinberg-dithering",
+    "/guides/fix-muddy-pixel-art",
     "/guides/pixel-art-export-sizes",
     "/about",
     "/contact",

@@ -143,7 +143,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <AdSlot placement="landing" />
+        <AdSlot placement="home.mid" />
 
         <section className="px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-4xl">
