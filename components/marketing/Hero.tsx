@@ -157,6 +157,17 @@ export default function Hero() {
         <div className="pf-enter-lg relative mx-auto w-full max-w-[480px]">
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/6 blur-3xl" />
           <HeroShowcase />
+          <p className="mt-2.5 text-right text-[10px] leading-none text-muted-foreground/70">
+            Sword artwork by{" "}
+            <a
+              href="https://www.cleanpng.com/png-fantasy-sword-with-gemstones-12x4dl/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-white/15 underline-offset-2 transition hover:text-accent-ivory hover:decoration-white/40"
+            >
+              Celie via CleanPNG
+            </a>
+          </p>
         </div>
       </div>
     </section>
