@@ -259,8 +259,8 @@ export default function PixelForgeEditor() {
     <div className="min-h-screen bg-charcoal-900 text-accent-ivory">
       <Navbar />
       <main className="flex min-h-screen flex-col pt-16">
-        <div className="sticky top-16 z-30 flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-charcoal-900/95 px-4 py-2 backdrop-blur sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="sticky top-16 z-30 flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-charcoal-900/95 px-4 py-2 backdrop-blur sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
             <Link href="/" aria-label="Back to home" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory sm:flex">
               <ArrowLeft size={17} />
             </Link>
@@ -272,18 +272,18 @@ export default function PixelForgeEditor() {
                 className="flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/60"
               >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-emerald" />
-                <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName}</span>
+                <span className="max-w-[140px] truncate sm:max-w-[200px] lg:max-w-[240px]">{project.fileName}</span>
               </button>
             ) : (
               <div className="flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 text-xs text-muted-foreground">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
-                <span className="max-w-[130px] truncate sm:max-w-[240px]">No image</span>
+                <span className="max-w-[140px] truncate sm:max-w-[200px] lg:max-w-[240px]">No image</span>
               </div>
             )}
           </div>
 
           {project.image ? (
-            <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+            <div className="order-3 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-none lg:w-auto">
               <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
               <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
               <span className="mx-0.5 h-5 w-px bg-white/10" />
@@ -293,14 +293,14 @@ export default function PixelForgeEditor() {
           ) : null}
 
           {project.image ? (
-            <div className="flex items-center justify-end gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+            <div className="order-2 flex items-center justify-end gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-3">
               <button
                 type="button"
                 onClick={openImagePicker}
                 title="Replace image"
                 aria-label="Replace image"
                 className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory"
-              ><Upload size={15} /><span className="hidden sm:inline">Replace</span></button>
+              ><Upload size={15} /><span className="hidden md:inline lg:hidden xl:inline">Replace</span></button>
               <span className="mx-0.5 h-5 w-px bg-white/10" />
               <button
                 type="button"
@@ -308,10 +308,10 @@ export default function PixelForgeEditor() {
                 aria-pressed={comparison}
                 aria-label="Compare original and pixel art"
                 className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "bg-accent-cyan/10 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}
-              ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
+              ><GitCompareArrows size={15} /><span className="hidden md:inline lg:hidden xl:inline">Compare</span></button>
               <span className="mx-0.5 h-5 w-px bg-white/10" />
               <button type="button" onClick={shareEditor} title="Copy link" aria-label={shared ? "Link copied" : "Copy link"} className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
-                {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
+                {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden md:inline lg:hidden xl:inline">{shared ? "Copied" : "Copy link"}</span>
               </button>
             </div>
           ) : null}
