@@ -198,6 +198,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   cursor: not-allowed;
   transform: none;
 }
+.glass-btn.export-primary {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+.glass-btn.export-primary:hover {
+  background: rgba(52, 211, 153, 0.3);
+  border-color: rgba(52, 211, 153, 0.65);
+}
 .glass-btn:disabled:hover {
   transform: none;
   background: rgba(255, 255, 255, 0.1);
@@ -322,6 +330,10 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
     radial-gradient(70% 55% at 18% 18%, rgba(46, 230, 214, 0.1), transparent 62%),
     radial-gradient(65% 55% at 82% 20%, rgba(96, 118, 232, 0.07), transparent 60%),
     radial-gradient(80% 60% at 55% 100%, rgba(242, 179, 61, 0.06), transparent 65%);
+  /* Fade out before the section edge so the hero glow never cuts a hard line
+     against the next section (visible on the light theme). */
+  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
 }
 html[data-theme="light"] .hero-aurora {
   background:
@@ -331,11 +343,14 @@ html[data-theme="light"] .hero-aurora {
 }
 .hero-vignette {
   background: radial-gradient(120% 100% at 50% 15%, transparent 45%, rgba(3, 6, 10, 0.6) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
 }
 html[data-theme="light"] .hero-vignette {
   background: radial-gradient(120% 100% at 50% 15%, transparent 55%, rgba(64, 52, 32, 0.12) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .hero-cursor-light { display: none; }
 }

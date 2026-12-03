@@ -61,6 +61,7 @@ Production checks and run:
 
 ```bash
 npm run lint       # TypeScript check
+npm run verify     # Conversion pipeline, 3D and export-output checks
 npm run build      # Optimized Next.js production build
 npm start          # Start the production build on port 3000
 ```
@@ -79,10 +80,15 @@ Copy `.env.example` to `.env.local` and replace the example values before a publ
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Your real HTTPS canonical site URL. Enables the public sitemap and allows indexing. Without it, the preview is intentionally noindex and `robots.txt` disallows crawling. |
+| `NEXT_PUBLIC_BASE_PATH` | Sub-path the site is served from. The GitHub Pages fallback needs `/Pixelartmaker`; root-domain hosts (for example a `*.pages.dev` address) leave it empty. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Monitored email shown on `/contact`. |
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense client ID, only after Google approves the site. |
 | `NEXT_PUBLIC_ADSENSE_SLOT_LANDING` | Approved landing-page ad slot. |
 | `NEXT_PUBLIC_ADSENSE_SLOT_GUIDE` | Approved guide-page ad slot. |
+| `NEXT_PUBLIC_ADSENSE_SLOT_STUDIO` | Approved studio-sidebar ad slot. The placement stays disabled in the placement config regardless. |
+| `NEXT_PUBLIC_ADS_ENABLED` | Master ad switch. Ads render only when this is `true`, a client ID is set and consent is ready. Leave unset. |
+| `NEXT_PUBLIC_GA4_ID` | Optional analytics measurement ID. Analytics stay off while unset. |
+| `NEXT_PUBLIC_CF_BEACON_TOKEN` | Optional web-analytics beacon token. Off while unset. |
 | `ADSENSE_PUBLISHER_ID` | Publisher ID used to serve `/ads.txt`. |
 | `NEXT_PUBLIC_ADSENSE_CONSENT_READY` | Keep `false` until a suitable consent platform is installed and configured. For regions where Google requires it, use a Google-certified CMP before enabling ads. |
 

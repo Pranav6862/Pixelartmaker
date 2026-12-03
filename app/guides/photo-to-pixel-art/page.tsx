@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, ImagePlus } from "lucide-react";
+import { Check, ImagePlus } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";

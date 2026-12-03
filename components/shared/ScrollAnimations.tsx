@@ -25,13 +25,6 @@ export default function ScrollAnimations({ children }: ScrollAnimationsProps) {
     if (elements.length === 0) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Hide just before paint only now that we know we will animate on scroll.
-    for (const element of elements) {
-      element.style.opacity = "0";
-      element.style.transform = "translateY(16px)";
-      if (element.classList.contains("scroll-clip")) element.style.clipPath = "inset(0 0 100% 0)";
-    }
-
     const reveal = (element: HTMLElement) => {
       const delay = Number(element.dataset.revealDelay ?? 0) || 0;
       if (element.classList.contains("scroll-clip")) element.style.clipPath = "inset(0 0 0% 0)";
@@ -60,7 +53,18 @@ export default function ScrollAnimations({ children }: ScrollAnimationsProps) {
       },
       { rootMargin: "0px 0px -6% 0px", threshold: 0.08 }
     );
-    for (const element of elements) observer.observe(element);
+    // Hide just before paint only now that we know we will animate on scroll.
+    // Elements already on screen when this runs (an anchor landing or a
+    // re-mount) show instantly: hiding them would blank content the visitor
+    // is already looking at.
+    for (const element of elements) {
+      const rect = element.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) continue;
+      element.style.opacity = "0";
+      element.style.transform = "translateY(16px)";
+      if (element.classList.contains("scroll-clip")) element.style.clipPath = "inset(0 0 100% 0)";
+      observer.observe(element);
+    }
 
     return () => {
       observer.disconnect();

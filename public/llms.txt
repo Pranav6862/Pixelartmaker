@@ -1,6 +1,6 @@
-# PixelForge
+# Pixel Art Garden
 
-> A free, in-browser image-to-pixel-art converter with palettes, dithering, 3D previews and exports. No uploads, no accounts.
+> A free, in-browser image-to-pixel-art converter — turn a PNG, JPEG or WebP into pixel art or a rotatable 3D pixel model, with palettes, dithering and exports. No uploads, no accounts.
 
 ## Tools
 
@@ -10,6 +10,7 @@
 
 ## Guides
 
+- [Draw, animate, or convert? Choosing a pixel art approach](/guides/draw-animate-or-convert)
 - [How to turn a photo into pixel art](/guides/photo-to-pixel-art)
 - [Choosing a color palette for pixel art](/guides/pixel-art-color-palettes)
 - [Floyd–Steinberg dithering, explained](/guides/floyd-steinberg-dithering)

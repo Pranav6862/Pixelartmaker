@@ -9,9 +9,7 @@ import {
   FilePlus2,
   GitCompareArrows,
   Link2,
-  Redo2,
   SlidersHorizontal,
-  Undo2,
   Upload,
 } from "lucide-react";
 import Link from "next/link";
@@ -21,7 +19,6 @@ import { trackEvent } from "@/lib/analytics";
 import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
-import { keyOutBackground } from "@/lib/background";
 import { DEFAULT_SETTINGS, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 
 interface EditorProject {
@@ -48,6 +45,24 @@ function formatBytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+
+// Each replaced image in history retains its decoded bitmap and its data URL,
+// so keep undo snapshots for the most recent images only. Settings-only
+// snapshots of those images stay unlimited within the overall 30-entry cap.
+const MAX_HISTORY_IMAGES = 8;
+
+function boundImageHistory(entries: EditorProject[]): EditorProject[] {
+  const seen = new Set<string | null>();
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    const key = entries[index].imageData;
+    if (!seen.has(key)) {
+      if (seen.size >= MAX_HISTORY_IMAGES) return entries.slice(index + 1);
+      seen.add(key);
+    }
+  }
+  return entries;
+}
+
 export default function PixelForgeEditor() {
   const [project, setProject] = useState<EditorProject>(initialProject);
   const projectRef = useRef(project);
@@ -71,7 +86,7 @@ export default function PixelForgeEditor() {
     const now = Date.now();
     const isNewImage = previous.imageData !== next.imageData;
     if (forceHistory || isNewImage || now - lastEditAt.current > 650) {
-      undoStack.current = [...undoStack.current.slice(-29), previous];
+      undoStack.current = boundImageHistory([...undoStack.current.slice(-29), previous]);
     }
     lastEditAt.current = now;
     redoStack.current = [];
@@ -103,7 +118,7 @@ export default function PixelForgeEditor() {
     clearPendingSettingsCommit();
     const previous = undoStack.current.pop();
     if (!previous) return;
-    redoStack.current.push(projectRef.current);
+    redoStack.current = boundImageHistory([...redoStack.current, projectRef.current]);
     projectRef.current = previous;
     setProject(previous);
     setRendered(null);
@@ -114,7 +129,7 @@ export default function PixelForgeEditor() {
     clearPendingSettingsCommit();
     const next = redoStack.current.pop();
     if (!next) return;
-    undoStack.current.push(projectRef.current);
+    undoStack.current = boundImageHistory([...undoStack.current, projectRef.current]);
     projectRef.current = next;
     setProject(next);
     setRendered(null);
@@ -176,12 +191,19 @@ export default function PixelForgeEditor() {
     let cancelled = false;
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;
-      try {
-        const canvas = keyOutBackground(project.image!);
-        if (!cancelled) setKeyed(canvas);
-      } catch {
-        if (!cancelled) setKeyed(null);
-      }
+      // The cutout engine is sizable; fetch it only when the beta feature runs.
+      void import("@/lib/background")
+        .then(({ keyOutBackground }) => {
+          if (cancelled) return;
+          try {
+            setKeyed(keyOutBackground(project.image!));
+          } catch {
+            setKeyed(null);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setKeyed(null);
+        });
     });
     return () => {
       cancelled = true;
@@ -336,7 +358,7 @@ export default function PixelForgeEditor() {
                   <AdSlot placement="studio.sidebar-left" />
                 </div>
               ) : (
-                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} onOpen3d={() => { setView3d(true); setMobilePanel(null); }} />
               )}
             </div>
           )}
@@ -370,17 +392,13 @@ export default function PixelForgeEditor() {
             <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-4 lg:block">
               <div className="space-y-3">
                 {sourceControls}
-                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} onOpen3d={() => { setView3d(true); setMobilePanel(null); }} />
               </div>
             </aside>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
             <span>Runs locally in your browser. Images are not uploaded.</span>
-            <div className="hidden flex-1 flex-wrap items-center justify-center gap-2 lg:flex">
-              <span className="glass-chip">Undo <kbd>Ctrl/⌘ Z</kbd></span>
-              <span className="glass-chip">Redo <kbd>Ctrl/⌘ Shift Z</kbd></span>
-            </div>
           </div>
         </div>
 
