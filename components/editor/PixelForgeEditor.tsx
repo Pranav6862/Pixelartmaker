@@ -399,10 +399,6 @@ export default function PixelForgeEditor() {
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
             <span>Runs locally in your browser. Images are not uploaded.</span>
-            <div className="hidden flex-1 flex-wrap items-center justify-center gap-2 lg:flex">
-              <span className="glass-chip">Undo <kbd>Ctrl/⌘ Z</kbd></span>
-              <span className="glass-chip">Redo <kbd>Ctrl/⌘ Shift Z</kbd></span>
-            </div>
           </div>
         </div>
 
