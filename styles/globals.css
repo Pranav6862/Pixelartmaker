@@ -351,5 +351,6 @@ html[data-theme="light"] .hero-vignette {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .hero-cursor-light { display: none; }
 }
