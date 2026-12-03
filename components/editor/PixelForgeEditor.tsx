@@ -234,9 +234,7 @@ export default function PixelForgeEditor() {
             {project.image ? `${project.image.naturalWidth} × ${project.image.naturalHeight}${project.fileSize ? ` · ${formatBytes(project.fileSize)}` : ""}` : "Drop an image to start"}
           </p>
         </div>
-        {project.image ? (
-          <button type="button" onClick={openImagePicker} className="glass-btn shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-accent-ivory">Replace</button>
-        ) : null}
+
       </div>
       <button type="button" onClick={() => setRemoveBg((value) => !value)} aria-pressed={removeBg} disabled={!project.image} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 py-2.5 text-left disabled:cursor-not-allowed disabled:opacity-40">
         <span>
@@ -257,19 +255,32 @@ export default function PixelForgeEditor() {
             <Link href="/" aria-label="Back to home" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory sm:flex">
               <ArrowLeft size={17} />
             </Link>
-            <div className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 py-2 text-xs text-muted-foreground">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${project.image ? "bg-accent-emerald" : "bg-muted-foreground"}`} />
-              <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName || "No image"}</span>
-            </div>
-            <button
-              type="button"
-              onClick={openImagePicker}
-              disabled={!project.image}
-              title="Replace image"
-              className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
-            >
-              <Upload size={14} /> Replace
-            </button>
+            {project.image ? (
+              <div className="flex min-w-0 items-stretch overflow-hidden rounded-lg border border-white/5 bg-charcoal-800">
+                <button
+                  type="button"
+                  onClick={openImagePicker}
+                  title="Choose a different image"
+                  className="flex min-h-9 min-w-0 items-center gap-2 px-3 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/60"
+                >
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-emerald" />
+                  <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={openImagePicker}
+                  title="Replace image"
+                  className="flex min-h-9 items-center gap-1.5 border-l border-white/5 px-3 text-xs font-medium text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/60"
+                >
+                  <Upload size={14} /> Replace
+                </button>
+              </div>
+            ) : (
+              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 py-2 text-xs text-muted-foreground">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
+                <span className="max-w-[130px] truncate sm:max-w-[240px]">No image</span>
+              </div>
+            )}
           </div>
 
           {project.image ? (
