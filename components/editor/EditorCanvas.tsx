@@ -311,6 +311,20 @@ export default function EditorCanvas({
               )}
             </div>
 
+            {image && rendered && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4 pl-4 pr-44 pt-2 text-[11px] leading-relaxed text-muted-foreground sm:pl-6">
+                <span>{image.naturalWidth} × {image.naturalHeight} photo</span>
+                <span aria-hidden="true">→</span>
+                <span>{Math.ceil(rendered.width / rendered.pixelSize)} × {Math.ceil(rendered.height / rendered.pixelSize)} pixel grid</span>
+                <span aria-hidden="true">·</span>
+                <span>{settings.palette}</span>
+                <span aria-hidden="true">·</span>
+                <span>{settings.colorCount} colors</span>
+                <span aria-hidden="true">·</span>
+                <span>{settings.dithering === "off" ? "No dithering" : settings.dithering === "bayer" ? "Bayer pattern" : "Floyd–Steinberg"}</span>
+              </div>
+            )}
+
             {(!view3d || comparison) && (
             <div className="pointer-events-none absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/95 p-1 shadow-soft backdrop-blur sm:bottom-6 sm:right-6">
               <button
