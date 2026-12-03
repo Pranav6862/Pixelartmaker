@@ -250,33 +250,23 @@ export default function PixelForgeEditor() {
     <div className="min-h-screen bg-charcoal-900 text-accent-ivory">
       <Navbar />
       <main className="flex min-h-screen flex-col pt-16">
-        <div className="sticky top-16 z-30 flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-charcoal-900/95 px-4 py-2 backdrop-blur sm:px-6">
+        <div className="sticky top-16 z-30 flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/5 bg-charcoal-900/95 px-4 py-2 backdrop-blur sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <Link href="/" aria-label="Back to home" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory sm:flex">
+            <Link href="/" aria-label="Back to home" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory sm:flex">
               <ArrowLeft size={17} />
             </Link>
             {project.image ? (
-              <div className="flex min-w-0 items-stretch overflow-hidden rounded-lg border border-white/5 bg-charcoal-800">
-                <button
-                  type="button"
-                  onClick={openImagePicker}
-                  title="Choose a different image"
-                  className="flex min-h-9 min-w-0 items-center gap-2 px-3 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/60"
-                >
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-emerald" />
-                  <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={openImagePicker}
-                  title="Replace image"
-                  className="flex min-h-9 items-center gap-1.5 border-l border-white/5 px-3 text-xs font-medium text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/60"
-                >
-                  <Upload size={14} /> Replace
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={openImagePicker}
+                title="Choose a different image"
+                className="flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-cyan/60"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-emerald" />
+                <span className="max-w-[130px] truncate sm:max-w-[240px]">{project.fileName}</span>
+              </button>
             ) : (
-              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 py-2 text-xs text-muted-foreground">
+              <div className="flex min-h-10 min-w-0 items-center gap-2 rounded-lg border border-white/5 bg-charcoal-800 px-3 text-xs text-muted-foreground">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground" />
                 <span className="max-w-[130px] truncate sm:max-w-[240px]">No image</span>
               </div>
@@ -284,36 +274,46 @@ export default function PixelForgeEditor() {
           </div>
 
           {project.image ? (
-            <>
-              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
-                <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
-                <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
-                <span className="mx-0.5 h-5 w-px bg-white/10" />
-                <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
-                <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
-              </div>
-              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
-                <button
-                  type="button"
-                  onClick={() => setComparison((value) => !value)}
-                  aria-pressed={comparison}
-                  aria-label="Compare original and pixel art"
-                  className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}
-                ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
-                <button type="button" onClick={shareEditor} title="Copy link" aria-label={shared ? "Link copied" : "Copy link"} className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
-                  {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
-                </button>
-              </div>
-            </>
+            <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+              <button type="button" onClick={() => setView3d(false)} aria-pressed={!view3d} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${!view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixels</button>
+              <button type="button" onClick={() => setView3d(true)} aria-pressed={view3d} disabled={!rendered} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${view3d ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>3D</button>
+              <span className="mx-0.5 h-5 w-px bg-white/10" />
+              <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
+              <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
+            </div>
+          ) : null}
+
+          {project.image ? (
+            <div className="flex items-center justify-end gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1">
+              <button
+                type="button"
+                onClick={openImagePicker}
+                title="Replace image"
+                aria-label="Replace image"
+                className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory"
+              ><Upload size={15} /><span className="hidden sm:inline">Replace</span></button>
+              <span className="mx-0.5 h-5 w-px bg-white/10" />
+              <button
+                type="button"
+                onClick={() => setComparison((value) => !value)}
+                aria-pressed={comparison}
+                aria-label="Compare original and pixel art"
+                className={`glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition ${comparison ? "bg-accent-cyan/10 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}
+              ><GitCompareArrows size={15} /><span className="hidden sm:inline">Compare</span></button>
+              <span className="mx-0.5 h-5 w-px bg-white/10" />
+              <button type="button" onClick={shareEditor} title="Copy link" aria-label={shared ? "Link copied" : "Copy link"} className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
+                {shared ? <Check size={15} className="text-accent-emerald" /> : <Link2 size={15} />}<span className="hidden sm:inline">{shared ? "Copied" : "Copy link"}</span>
+              </button>
+            </div>
           ) : null}
         </div>
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
           <div className="grid grid-cols-2 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
-            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition">
+            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition active:scale-[0.98]">
               <SlidersHorizontal size={14} /> Settings <ChevronDown size={12} className={mobilePanel === "settings" ? "rotate-180 transition" : "transition"} />
             </button>
-            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition">
+            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition active:scale-[0.98]">
               <Download size={14} /> Exports <ChevronDown size={12} className={mobilePanel === "exports" ? "rotate-180 transition" : "transition"} />
             </button>
           </div>
@@ -377,7 +377,7 @@ export default function PixelForgeEditor() {
         </div>
 
         {notice && (
-          <div role="status" className="fixed bottom-5 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 rounded-xl border border-white/10 bg-charcoal-800 px-4 py-3 text-sm text-accent-ivory shadow-soft">
+          <div role="status" className="pf-toast-in fixed bottom-5 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 rounded-xl border border-white/10 bg-charcoal-800 px-4 py-3 text-sm text-accent-ivory shadow-soft">
             <FilePlus2 size={15} className="shrink-0 text-accent-cyan" />
             <span>{notice}</span>
             <button type="button" onClick={() => setNotice("")} aria-label="Dismiss message" className="ml-2 text-muted-foreground hover:text-accent-ivory">×</button>

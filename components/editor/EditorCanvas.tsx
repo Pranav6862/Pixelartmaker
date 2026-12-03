@@ -317,7 +317,7 @@ export default function EditorCanvas({
                 onClick={() => setZoom((value) => Math.max(0.5, Math.round((value - 0.1) * 10) / 10))}
                 disabled={zoom <= 0.5}
                 aria-label="Zoom out"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory active:scale-[0.98] disabled:opacity-40"
               ><Minus size={16} /></button>
               <span className="w-12 text-center font-mono text-[11px] text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
               <button
@@ -325,7 +325,7 @@ export default function EditorCanvas({
                 onClick={() => setZoom((value) => Math.min(2, Math.round((value + 0.1) * 10) / 10))}
                 disabled={zoom >= 2}
                 aria-label="Zoom in"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory active:scale-[0.98] disabled:opacity-40"
               ><Plus size={16} /></button>
               <span className="mx-1 h-5 w-px bg-white/10" />
               <button

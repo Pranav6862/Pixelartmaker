@@ -104,6 +104,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .export-row {
     @apply flex min-h-[58px] w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 text-left text-accent-ivory transition hover:border-accent-emerald/40 hover:bg-charcoal-700 disabled:cursor-not-allowed disabled:opacity-40;
   }
+  .export-row:hover {
+    transform: translateY(-1px);
+  }
+  .export-row:active {
+    transform: scale(0.98);
+  }
   .export-row strong { @apply block text-xs font-semibold; }
   .export-row small { @apply mt-1 block text-[10px] font-normal text-muted-foreground; }
 }
@@ -175,6 +181,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     0 12px 32px rgba(0, 0, 0, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+.glass-btn:active {
+  transform: translateY(0) scale(0.97);
 }
 .glass-btn:focus-visible {
   outline: 2px solid rgba(46, 230, 214, 0.7);
@@ -259,6 +268,14 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
 }
 
 .glass-btn { transition-timing-function: var(--ease-spring); }
+
+@keyframes pf-toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.pf-toast-in {
+  animation: pf-toast-in 0.22s var(--ease-spring);
+}
 
 .pf-switch {
   position: relative;

@@ -248,7 +248,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         {tab === "files" ? (
           <div className="space-y-2.5">
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="group flex w-full items-center justify-between gap-3 rounded-xl bg-accent-cyan px-4 py-3.5 text-left transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="group flex w-full items-center justify-between gap-3 rounded-xl bg-accent-cyan px-4 py-3.5 text-left transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">
               <span className="flex items-center gap-3">
                 <FileImage size={18} className="text-charcoal-900" />
                 <span>
