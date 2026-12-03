@@ -2,11 +2,14 @@ export type PaletteName = "Original" | "Game Boy" | "SNES-inspired" | "Cyberpunk
 
 export type DitherMode = "off" | "floyd-steinberg" | "bayer";
 
+export type LightingMode = "off" | "dusk";
+
 export interface PixelSettings {
   pixelSize: number;
   colorCount: number;
   palette: PaletteName;
   dithering: DitherMode;
+  lighting: LightingMode;
 }
 
 export interface PixelRender {
@@ -24,6 +27,7 @@ export const DEFAULT_SETTINGS: PixelSettings = {
   colorCount: 16,
   palette: "Original",
   dithering: "floyd-steinberg",
+  lighting: "off",
 };
 
 export const PALETTE_NAMES: PaletteName[] = [
@@ -399,6 +403,33 @@ export function quantizeGrid(
 
 /** Convert an already-loaded image to a pixel grid and a nearest-neighbour output canvas. */
 /** Anything canvas-drawable with known pixel dimensions. */
+// Cozy dusk grade: pixel-art hue-shift ramps applied per cell. Shadows rotate
+// toward muted violet and keep their saturation; highlights rotate toward warm
+// amber and soften slightly. Values stay put so the hard edges remain crisp.
+export function applyDuskLight(data: Uint8ClampedArray): void {
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 64) continue;
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    const shadow = (1 - luma) * (1 - luma) * 0.32;
+    const highlight = luma * luma * 0.26;
+    let nr = r * (1 - shadow) + 84 * shadow;
+    let ng = g * (1 - shadow) + 66 * shadow;
+    let nb = b * (1 - shadow) + 124 * shadow;
+    nr = nr * (1 - highlight) + 255 * highlight;
+    ng = ng * (1 - highlight) + 226 * highlight;
+    nb = nb * (1 - highlight) + 164 * highlight;
+    // Saturation holds in shadow and eases in highlight, the classic ramp shape.
+    const target = 0.2126 * nr + 0.7152 * ng + 0.0722 * nb;
+    const sat = luma < 0.5 ? 1.06 : luma > 0.72 ? 0.94 : 1;
+    data[i] = target + (nr - target) * sat;
+    data[i + 1] = target + (ng - target) * sat;
+    data[i + 2] = target + (nb - target) * sat;
+  }
+}
+
 export type PixelSource = HTMLImageElement | HTMLCanvasElement;
 
 export function renderPixelArt(image: PixelSource, settings: PixelSettings): PixelRender {
@@ -456,6 +487,7 @@ export function renderPixelArt(image: PixelSource, settings: PixelSettings): Pix
 
   quantizeGrid(data, gridWidth, gridHeight, palette, settings.dithering);
   despeckleGrid(data, gridWidth, gridHeight);
+  if (settings.lighting === "dusk") applyDuskLight(data);
   gridContext.putImageData(imageData, 0, 0);
 
   const preview = document.createElement("canvas");

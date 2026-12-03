@@ -46,6 +46,7 @@ function HeroShowcase() {
                 palette: "Original",
                 colorCount: 32,
                 dithering: "off",
+                lighting: "off",
               });
               if (cancelled) return;
               setLive({ Preview: three.default, rendered, texture: image });
