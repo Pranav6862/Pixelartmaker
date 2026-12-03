@@ -14,7 +14,8 @@
     "lint": "tsc --noEmit",
     "verify:pipeline": "node --experimental-strip-types scripts/verify-pipeline.ts",
     "verify:3d": "node --experimental-strip-types scripts/verify-3d.ts",
-    "verify": "npm run lint && npm run verify:pipeline && npm run verify:3d",
+    "verify:exports": "node --experimental-strip-types scripts/verify-exports.ts",
+    "verify": "npm run lint && npm run verify:pipeline && npm run verify:3d && npm run verify:exports",
     "test:e2e": "playwright test"
   },
   "dependencies": {
