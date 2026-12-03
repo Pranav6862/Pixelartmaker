@@ -441,7 +441,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
 
     // Smooth intro: the scene eases in from a slight angle (skipped for reduced motion).
     const intro = { t: reducedMotion ? 1 : 0 };
-    if (!reducedMotion) animate(intro, { t: 1, duration: 850, ease: "outCubic" });
+    const introTween = reducedMotion ? null : animate(intro, { t: 1, duration: 850, ease: "outCubic" });
 
     // No work while off-screen or the tab is hidden.
     let sceneVisible = true;
@@ -538,9 +538,14 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       requestModelRef.current = null;
       apiRef.current = null;
       controls.dispose();
+      introTween?.pause();
       scene.remove(subject);
+      // The instanced block mesh owns GPU instance buffers beyond its geometry
+      // and material; dispose it so replacing artwork never leaks them.
+      if (subject instanceof InstancedMesh) subject.dispose();
       for (const item of disposables) item.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, [rendered, pixelSize, texture, showFloor, mountAttempts]);
 

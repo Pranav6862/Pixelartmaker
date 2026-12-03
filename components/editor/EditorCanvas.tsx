@@ -97,6 +97,11 @@ export default function EditorCanvas({
   // build can never mark a stale result as ready and leave the loading state up.
   const sceneInputsRef = useRef({ render: rendered, form });
   sceneInputsRef.current = { render: rendered, form };
+  // Release the previous render's memory when a new one lands, without racing
+  // the scene's ready signal for the new render.
+  useEffect(() => {
+    setReadyFor((prev) => (prev.render === rendered ? prev : { render: null, form: "" }));
+  }, [rendered]);
 
   useEffect(() => {
     if (!source) {
