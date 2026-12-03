@@ -480,6 +480,10 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       renderer.setSize(width, height, false);
     };
     window.addEventListener("resize", handleResize);
+    // Refit when the container itself changes size (overlays, sidebars, mobile
+    // panels) so the scene can never render at a stale size.
+    const sizeObserver = new ResizeObserver(() => handleResize());
+    sizeObserver.observe(container);
     handleResize();
 
     let frameId = 0;
@@ -509,6 +513,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     return () => {
       window.cancelAnimationFrame(frameId);
       window.removeEventListener("resize", handleResize);
+      sizeObserver.disconnect();
       visibility.disconnect();
       requestCaptureRef.current = null;
       requestModelRef.current = null;
@@ -539,7 +544,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       ref={containerRef}
       className={chrome ? "relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft" : "relative h-full w-full overflow-hidden"}
     >
-      <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
+      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
       {chrome ? (
         <>
           <span className="pointer-events-none absolute bottom-4 left-4 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
