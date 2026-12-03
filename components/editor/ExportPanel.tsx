@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Clipboard, Code2, Download, FileImage, FileJson2, Layers3, Share2 } from "lucide-react";
+import { Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
 import {
   PALETTE_NAMES,
   renderPixelArt,
@@ -232,7 +232,6 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">Export studio</span>
         </div>
         <h2 className="text-lg font-semibold text-accent-ivory">Take it with you</h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Downloads are created locally from your current preview.</p>
       </div>
 
       <div className="grid grid-cols-2 border-b border-white/5">
@@ -252,49 +251,60 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         {tab === "files" ? (
-          <div className="space-y-2">
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="export-row group border-accent-cyan/35">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-cyan/15 text-accent-cyan"><FileImage size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">PNG image</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Lossless quality, keeps every pixel crisp</span>
-              </span>
-              <Download size={15} className="shrink-0 text-accent-cyan/80 transition group-hover:translate-y-0.5" />
+          <div className="space-y-3">
+            {!ready && (
+              <p className="rounded-lg border border-white/10 bg-charcoal-800 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                Upload or drop an image to unlock instant local exports.
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => void handleDownloadPng()}
+              className={`flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition ${ready ? "bg-accent-emerald text-charcoal-900 hover:brightness-110 active:scale-[0.98]" : "cursor-not-allowed bg-white/5 text-muted-foreground/70 opacity-60"}`}
+            >
+              <span>Download PNG</span>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${ready ? "bg-charcoal-900/15 text-charcoal-900" : "bg-white/5 text-muted-foreground"}`}>Lossless · Crisp</span>
+              <Download size={16} className="ml-auto shrink-0" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng("-transparent")} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><FileImage size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">Transparent PNG</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Same quality, keeps the background empty</span>
-              </span>
-              <Download size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:translate-y-0.5 group-hover:text-accent-ivory" />
+
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => void handleDownloadPng("-transparent")}
+              className={`flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-charcoal-900 px-4 py-2.5 text-left transition ${ready ? "text-accent-ivory hover:border-white/25 hover:bg-charcoal-700 active:scale-[0.99]" : "cursor-not-allowed text-muted-foreground/70 opacity-60"}`}
+            >
+              <span className="text-sm font-semibold">Transparent PNG</span>
+              <span className="text-[10px] text-muted-foreground">No background</span>
+              <Download size={15} className="ml-auto shrink-0 text-muted-foreground/70" />
             </button>
-            <p className="px-0.5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
-            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><Layers3 size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">Palette sheet</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Four palette variants, for game assets</span>
-              </span>
-              <Download size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:translate-y-0.5 group-hover:text-accent-ivory" />
+
+            <p className="px-0.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
+
+            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row border-white/10 hover:border-white/25">
+              <Layers3 size={15} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Palette sheet</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">4-color sprite sheet</span>
+              <Download size={13} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={handleSvg} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><Code2 size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">SVG artwork</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Scales to any size; big images embed a PNG</span>
-              </span>
-              <Download size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:translate-y-0.5 group-hover:text-accent-ivory" />
+            <button type="button" disabled={!ready} onClick={handleSvg} className="export-row border-white/10 hover:border-white/25">
+              <Code2 size={15} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">SVG artwork</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Scalable SVG wrapper</span>
+              <Download size={13} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><Share2 size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">Share artwork</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Sends the PNG to another app</span>
-              </span>
-              <Share2 size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:opacity-100 group-hover:text-accent-ivory" />
+            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row border-white/10 hover:border-white/25">
+              <Share2 size={15} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Share</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Share via device</span>
+              <Share2 size={13} className="shrink-0 text-muted-foreground/70" />
             </button>
-            {!ready && <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-xs leading-relaxed text-muted-foreground">Upload an image to enable exports.</p>}
+
+            <p className="flex items-start gap-1.5 border-t border-white/5 px-0.5 pt-3 text-[10px] leading-relaxed text-muted-foreground">
+              <ShieldCheck size={12} className="mt-0.5 shrink-0" />
+              Processed locally in your browser. Files never leave your device.
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
