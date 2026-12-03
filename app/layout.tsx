@@ -14,11 +14,11 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: {
-    default: "Pixel Art Garden — Free Online Pixel Art Maker & Image Converter",
+    default: "Pixel Art Garden — Image to Pixel Art Converter & 3D Pixel Art Maker",
     template: "%s | Pixel Art Garden",
   },
   description:
-    "Turn photos into pixel art in your browser. Adjust pixel size, palettes and dithering, compare results, then export PNG, SVG or code. Your image stays on your device.",
+    "Convert images to pixel art in your browser, remove backgrounds, spin the result in 3D, and export PNG, SVG or code. No upload, no sign-up — your image stays on your device.",
   applicationName: "Pixel Art Garden",
   keywords: [
     "pixel art converter",
@@ -32,16 +32,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Pixel Art Garden",
-    title: "Free Online Pixel Art Maker & Image Converter | Pixel Art Garden",
+    title: "Image to Pixel Art Converter & 3D Pixel Art Maker | Pixel Art Garden",
     description:
-      "Create and export pixel art from a photo with a free, privacy-first browser tool.",
+      "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
     images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "Pixel Art Garden editor preview" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Online Pixel Art Maker & Image Converter | Pixel Art Garden",
+    title: "Image to Pixel Art Converter & 3D Pixel Art Maker | Pixel Art Garden",
     description:
-      "Create and export pixel art from a photo with a free, privacy-first browser tool.",
+      "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
     images: ["/opengraph-image.png"],
   },
   icons: { icon: `${basePath}/icon.svg` },

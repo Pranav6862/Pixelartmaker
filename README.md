@@ -2,7 +2,7 @@
 
 [![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
 
-Pixel Art Garden is a browser-based image-to-pixel-art editor. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs entirely in your browser — nothing is uploaded to a server.
+Pixel Art Garden is a free pixel art toolkit in the browser. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export PNG, SVG, palette sheets or code — or turn the result into a rotatable 3D pixel model. Image processing runs entirely in your browser — nothing is uploaded to a server.
 
 **[Try it live](https://pranav6862.github.io/Pixelartmaker/)** · **[Guides](https://pranav6862.github.io/Pixelartmaker/guides)**
 
@@ -12,12 +12,11 @@ Pixel Art Garden is a browser-based image-to-pixel-art editor. Drop in a picture
 
 - Drag-and-drop and file-picker image input (20 MB file limit; 40-megapixel decode limit)
 - Browser-side pixelation, palette reduction, preset palettes and dithering (off, Floyd–Steinberg, Bayer pattern)
-- Background removal with a one-click toggle
+- Background removal (beta) with a one-click toggle
 - Pixel-size and color-limit controls with live preview
 - Original/result comparison, zoom, responsive editor and dark/light theme
 - Two pixel forms in 3D — pixel blocks and a smooth solid — with wireframe and clay views
 - Undo/redo for settings and image changes; keyboard shortcuts: `Ctrl/⌘ Z` and `Ctrl/⌘ Shift Z`
-- Save/open a `.pixelforge.json` project file locally
 - PNG, alpha-preserving PNG, four-palette comparison sheet and SVG export; the 3D preview downloads as PNG, GLB, OBJ and STL
 - Code snippets for CSS, HTML Canvas, JavaScript, SVG, Python/Pillow and p5.js, with copy/download actions
 
@@ -31,6 +30,7 @@ Pixel Art Garden is a browser-based image-to-pixel-art editor. Drop in a picture
 
 ## Guides
 
+- [Draw, animate, or convert?](https://pranav6862.github.io/Pixelartmaker/guides/draw-animate-or-convert) — choosing the right pixel art approach for your project
 - [Turn a photo into pixel art](https://pranav6862.github.io/Pixelartmaker/guides/photo-to-pixel-art) — workflow, checklist and best settings for common projects
 - [Pixel art color palettes](https://pranav6862.github.io/Pixelartmaker/guides/pixel-art-color-palettes) — choosing and limiting colors
 - [Floyd–Steinberg dithering explained](https://pranav6862.github.io/Pixelartmaker/guides/floyd-steinberg-dithering) — when dithering helps and when it hurts

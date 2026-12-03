@@ -30,7 +30,9 @@ export const AD_PLACEMENTS: Record<AdPlacement, AdPlacementConfig> = {
   "home.mid": { slotEnv: "LANDING", variant: "banner", reserve: 120, enabled: true },
   "land.mid": { slotEnv: "GUIDE", variant: "banner", reserve: 120, enabled: true },
   "guide.mid": { slotEnv: "GUIDE", variant: "banner", reserve: 120, enabled: true },
-  "studio.sidebar-left": { slotEnv: "STUDIO", variant: "sidebar", reserve: 250, enabled: true },
+  // Disabled until the slot is relocated below the workspace: a slot beside the
+  // control column risks accidental clicks and competes with the editing flow.
+  "studio.sidebar-left": { slotEnv: "STUDIO", variant: "sidebar", reserve: 250, enabled: false },
 };
 
 export function adSlotId(slotEnv: AdSlotEnv): string | undefined {

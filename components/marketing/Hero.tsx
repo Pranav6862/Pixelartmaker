@@ -122,16 +122,16 @@ export default function Hero() {
           </div>
 
           <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.04em] text-accent-ivory sm:text-6xl lg:text-[4.6rem]">
-            Create{" "}
+            Turn your images into{" "}
             <span className="bg-gradient-to-r from-[#2ee6d6] via-[#7ce86b] to-[#f2b33d] bg-clip-text text-transparent">
-              pixel art
-            </span>{" "}
-            online from your images.
+              pixel art and 3D.
+            </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Turn photos, drawings and screenshots into pixel art with adjustable pixel size, retro palettes and dithering.
-            Compare the result, then export PNG, SVG or code — everything runs in your browser.
+            Drop in a photo, tune the pixel grid, palette and dithering, then export PNG, SVG or
+            code — or turn the result into a rotatable 3D pixel model. Everything runs in your
+            browser.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -150,7 +150,7 @@ export default function Hero() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span>No sign-up. Runs locally in your browser. Free PNG, SVG and code export.</span>
+            <span>No sign-up. Runs locally in your browser. Free PNG, SVG, code and 3D export.</span>
           </div>
         </div>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { RotateCcw, Settings2, SlidersHorizontal, Sparkles } from "lucide-react";
-import { DEFAULT_SETTINGS, PALETTE_NAMES, type PixelSettings } from "@/lib/pixel-art";
+import { DEFAULT_SETTINGS, PALETTE_NAMES, type DitherMode, type PaletteName, type PixelSettings } from "@/lib/pixel-art";
 
 interface ControlPanelProps {
   settings: PixelSettings;
@@ -19,6 +19,25 @@ const swatches: Record<string, string[]> = {
   Pastel: ["#53777a", "#84a99a", "#f0d2a2", "#e8a88c"],
   "Neon Sunset": ["#2c1a54", "#a32c86", "#e8447e", "#ffa04f", "#43c6d8"],
 };
+
+// Goal-based starting points. Each one configures the four existing controls
+// together (pixel size is derived from the image's long edge), then leaves
+// every control editable. Values follow the settings table in the guides.
+const GOAL_PRESETS: Array<{
+  id: string;
+  label: string;
+  hint: string;
+  gridTarget: number;
+  colorCount: number;
+  palette: PaletteName;
+  dithering: DitherMode;
+}> = [
+  { id: "photo", label: "Pixelated photo", hint: "Fine grid, smooth tones", gridTarget: 96, colorCount: 24, palette: "Original", dithering: "floyd-steinberg" },
+  { id: "avatar", label: "Retro avatar", hint: "Bold blocks that read small", gridTarget: 64, colorCount: 24, palette: "Original", dithering: "floyd-steinberg" },
+  { id: "sprite", label: "Game sprite", hint: "Flat colors, clear shapes", gridTarget: 48, colorCount: 12, palette: "Original", dithering: "off" },
+  { id: "gameboy", label: "Game Boy look", hint: "Green handheld palette", gridTarget: 64, colorCount: 8, palette: "Game Boy", dithering: "bayer" },
+  { id: "snes", label: "SNES look", hint: "16-bit style palette", gridTarget: 96, colorCount: 16, palette: "SNES-inspired", dithering: "floyd-steinberg" },
+];
 
 export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: ControlPanelProps) {
   const [localSettings, setLocalSettings] = useState<PixelSettings>(settings);
@@ -38,6 +57,18 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
   const handleLocalChange = <K extends keyof PixelSettings>(key: K, value: PixelSettings[K]) => {
     setLocalSettings((prev: PixelSettings) => ({ ...prev, [key]: value }));
     onChange({ ...localSettings, [key]: value });
+  };
+
+  const applyGoal = (preset: (typeof GOAL_PRESETS)[number]) => {
+    const target = imageLongSide > 0 ? Math.round(imageLongSide / preset.gridTarget) : DEFAULT_SETTINGS.pixelSize;
+    const next: PixelSettings = {
+      pixelSize: Math.min(pixelMax, Math.max(pixelMin, target)),
+      colorCount: preset.colorCount,
+      palette: preset.palette,
+      dithering: preset.dithering,
+    };
+    setLocalSettings(next);
+    onChange(next);
   };
 
   return (
@@ -68,6 +99,27 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
       </div>
 
       <div className="space-y-7 p-5">
+        <div className="space-y-2.5">
+          <p className="text-sm font-medium text-accent-ivory">Start with a goal</p>
+          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Goal presets">
+            {GOAL_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => applyGoal(preset)}
+                title={`${preset.label}: sets pixel size, palette, colors and dithering together`}
+                className="min-h-[44px] rounded-lg border border-white/5 bg-charcoal-900 px-2.5 py-2 text-left transition hover:border-white/20 active:scale-[0.98]"
+              >
+                <span className="block text-[11px] font-semibold leading-tight text-accent-ivory">{preset.label}</span>
+                <span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground">{preset.hint}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Each goal sets pixel size, palette, colors and dithering together. Adjust any control after.
+          </p>
+        </div>
+
         <div className="space-y-3">
           <div className="flex items-end justify-between gap-2">
             <label htmlFor="pixel-size" className="text-sm font-medium text-accent-ivory">Pixel size</label>

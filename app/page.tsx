@@ -10,8 +10,8 @@ import ScrollAnimations from "@/components/shared/ScrollAnimations";
 import ExampleGallery from "@/components/marketing/ExampleGallery";
 
 export const metadata: Metadata = {
-  title: "Free Online Pixel Art Maker & Image Converter | Pixel Art Garden",
-  description: "Convert a photo to pixel art online in your browser. Adjust pixel size, palette and dithering, compare the result, and export PNG, SVG or code. No upload, no sign-up.",
+  title: "Image to Pixel Art Converter & 3D Pixel Art Maker | Pixel Art Garden",
+  description: "Convert images to pixel art free in your browser: pixel size, palettes, dithering, background removal, rotatable 3D, and PNG, SVG or code exports. No sign-up.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/" } : undefined,
 };
 
@@ -49,8 +49,8 @@ const softwareSchema = {
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Any modern web browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  description: "A free browser-based tool for converting a photo into pixel art and exporting PNG, SVG and code.",
-  featureList: ["Pixel size control", "Palette reduction", "Floyd–Steinberg dithering", "Side-by-side comparison", "PNG and SVG export", "Client-side image processing"],
+  description: "A free browser-based pixel art toolkit: convert photos into pixel art, remove backgrounds, build rotatable 3D pixel art, and export PNG, SVG, palette sheets or code.",
+  featureList: ["Pixel size control", "Palette reduction and preset retro palettes", "Floyd–Steinberg and Bayer dithering", "Side-by-side comparison", "Background removal (beta)", "Rotatable 3D pixel art with GLB, OBJ and STL downloads", "PNG, transparent PNG, palette sheet and SVG export", "Code export (CSS, HTML, JavaScript, SVG, Python/Pillow, p5.js)", "Client-side image processing"],
 };
 
 const faqSchema = {
@@ -62,6 +62,18 @@ const faqSchema = {
     acceptedAnswer: { "@type": "Answer", text: faq.answer },
   })),
 };
+
+const glanceRows: Array<[string, string]> = [
+  ["What it does", "Converts photos, logos and screenshots into pixel art — and rotatable 3D — in your browser"],
+  ["Price and account", "Free · no sign-up · every feature available without an account"],
+  ["Privacy", "All processing runs on your device; images never leave it"],
+  ["Input", "PNG, JPEG, WebP, GIF, BMP and AVIF · up to 20 MB · processed to a 2048-pixel side"],
+  ["Pixel size", "Block size from 2 to 48 px, scaled to your image"],
+  ["Palette", "Limit of 4–32 colors · Original, Game Boy, SNES-inspired, Cyberpunk, Warm, Pastel, Neon Sunset"],
+  ["Dithering", "Off, Floyd–Steinberg or Bayer pattern"],
+  ["Extras", "Background removal (beta) · rotatable 3D with PNG, GLB, OBJ and STL downloads"],
+  ["Exports", "PNG, transparent PNG, four-palette sheet, SVG artwork, device share, and code (CSS, HTML, JavaScript, SVG, Python/Pillow, p5.js)"],
+];
 
 const features = [
   { icon: SlidersHorizontal, title: "Pixels, your way", text: "Set pixel size and a color limit, then adjust until the subject reads clearly at a glance." },
@@ -95,6 +107,35 @@ export default function HomePage() {
       <main>
         <ScrollAnimations>
         <Hero />
+
+        <section id="at-a-glance" className="scroll-mt-24 px-4 pb-16 sm:px-6 lg:pb-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="scroll-reveal max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">At a glance</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Everything the toolkit includes.</h2>
+              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">More than a converter: tune the grid and palette, remove backgrounds, spin the result in 3D, and export in the format your project needs.</p>
+            </div>
+            <div className="scroll-reveal mt-8 overflow-hidden rounded-2xl border border-white/5 bg-charcoal-800/45">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">Pixel Art Garden features, settings and export formats</caption>
+                <thead>
+                  <tr className="border-b border-white/5 text-xs uppercase tracking-[0.15em] text-muted-foreground">
+                    <th scope="col" className="px-5 py-3 font-semibold">What you get</th>
+                    <th scope="col" className="px-5 py-3 font-semibold">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {glanceRows.map(([label, details]) => (
+                    <tr key={label}>
+                      <th scope="row" className="whitespace-nowrap px-5 py-3.5 align-top font-medium text-accent-ivory">{label}</th>
+                      <td className="px-5 py-3.5 leading-6 text-muted-foreground">{details}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
         <section id="features" className="scroll-mt-24 border-y border-white/5 bg-charcoal-800/45 px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-7xl">
