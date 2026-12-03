@@ -151,7 +151,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
                   type="button"
                   aria-pressed={selected}
                   onClick={() => handleLocalChange("palette", palette)}
-                  className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
+                  className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition active:scale-[0.98] ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
                 >
                   <span
                     className="mb-1.5 block h-2 rounded-xs"

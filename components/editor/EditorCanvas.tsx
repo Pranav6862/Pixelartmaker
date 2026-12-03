@@ -151,7 +151,7 @@ export default function EditorCanvas({
 
   const loadSample = useCallback(() => {
     setError(null);
-    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/portrait.webp`)
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/example-ginger-cat.webp`)
       .then((response) => {
         if (!response.ok) throw new Error("sample");
         return response.blob();
@@ -162,7 +162,7 @@ export default function EditorCanvas({
           const dataUrl = reader.result;
           if (typeof dataUrl !== "string") return;
           const sampleImage = new window.Image();
-          sampleImage.onload = () => onImageUpload(sampleImage, "sample-portrait.jpg", dataUrl, blob.size);
+          sampleImage.onload = () => onImageUpload(sampleImage, "example-ginger-cat.webp", dataUrl, blob.size);
           sampleImage.src = dataUrl;
         };
         reader.readAsDataURL(blob);
@@ -224,24 +224,19 @@ export default function EditorCanvas({
           <div
             className={`pf-panel m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
             onClick={() => document.getElementById("pixel-upload-input")?.click()}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                document.getElementById("pixel-upload-input")?.click();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Choose an image or drop it here"
           >
             <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal-700 text-accent-cyan shadow-soft">
               {dragging ? <ImagePlus size={28} /> : <Upload size={27} />}
             </span>
             <h2 className="mb-2 text-xl font-semibold text-accent-ivory sm:text-2xl">Drop an image to start</h2>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Your image stays in this browser. Choose a PNG, JPEG, WebP or GIF up to 20 MB.</p>
-            <span className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+            <button
+              type="button"
+              onClick={(event) => { event.stopPropagation(); document.getElementById("pixel-upload-input")?.click(); }}
+              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110"
+            >
               <ImagePlus size={16} /> Choose an image
-            </span>
+            </button>
             <button
               type="button"
               onClick={(event) => { event.stopPropagation(); loadSample(); }}
@@ -322,7 +317,7 @@ export default function EditorCanvas({
                 onClick={() => setZoom((value) => Math.max(0.5, Math.round((value - 0.1) * 10) / 10))}
                 disabled={zoom <= 0.5}
                 aria-label="Zoom out"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory active:scale-[0.98] disabled:opacity-40"
               ><Minus size={16} /></button>
               <span className="w-12 text-center font-mono text-[11px] text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
               <button
@@ -330,7 +325,7 @@ export default function EditorCanvas({
                 onClick={() => setZoom((value) => Math.min(2, Math.round((value + 0.1) * 10) / 10))}
                 disabled={zoom >= 2}
                 aria-label="Zoom in"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory active:scale-[0.98] disabled:opacity-40"
               ><Plus size={16} /></button>
               <span className="mx-1 h-5 w-px bg-white/10" />
               <button

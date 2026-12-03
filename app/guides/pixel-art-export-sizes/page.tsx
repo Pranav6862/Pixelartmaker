@@ -39,6 +39,9 @@ export default function ExportSizesGuide() {
           <h2>What is inside the palette sheet?</h2>
           <p>PixelForge&apos;s palette sheet is a static 2 × 2 PNG. Each cell shows the same source processed with a different palette: Original, Game Boy, SNES-inspired and Warm. The cell images are scaled to fit a maximum sheet edge of 2,048 pixels. This makes the sheet useful for comparing treatments, but it is not a sequence of animation frames and does not include timing metadata.</p>
 
+          <h2>3D exports</h2>
+          <p>The editor&apos;s 3D view can also export the converted artwork as a 3D model: GLB, OBJ and STL files, plus a PNG render. Those formats are covered on the <Link href="/3d-pixel-art">3D pixel art maker</Link> page.</p>
+
           <h2>SVG and code exports</h2>
           <p>For grids up to 40,000 reduced pixels, the SVG export groups same-coloured pixel runs into vector paths. This can scale cleanly and remain compact. More detailed grids are exported as an SVG file containing an embedded PNG so that a very large number of vector shapes does not make the file unwieldy.</p>
           <p>Code examples include CSS, HTML Canvas, JavaScript, SVG, Python with Pillow and p5.js. Browser-based snippets embed the generated image data so they can reproduce the current output. The Python example reads a local <code>input.png</code> file and recreates a similar pixelation and palette-reduction process; results can differ slightly because image libraries use different resampling and quantization implementations.</p>
