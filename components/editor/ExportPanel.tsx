@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Clipboard, Code2, Download, FileImage, FileJson2, Layers3, Share2 } from "lucide-react";
+import { Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
 import {
   PALETTE_NAMES,
   renderPixelArt,
@@ -30,7 +30,7 @@ const CODE_OPTIONS: { id: CodeLanguage; label: string; extension: string }[] = [
 ];
 
 function safeBaseName(name: string) {
-  return name.replace(/\.[^.]+$/, "").trim().replace(/[^a-z0-9-_]+/gi, "-").replace(/^-+|-+$/g, "") || "pixelforge-art";
+  return name.replace(/\.[^.]+$/, "").trim().replace(/[^a-z0-9-_]+/gi, "-").replace(/^-+|-+$/g, "") || "pixel-art-garden";
 }
 
 function downloadBlob(blob: Blob, name: string) {
@@ -102,17 +102,17 @@ function makeCode(language: CodeLanguage, render: PixelRender, settings: PixelSe
 
   switch (language) {
     case "css":
-      return `.pixel-forge-art {\n  display: block;\n  width: ${render.width}px;\n  height: auto;\n  aspect-ratio: ${render.width} / ${render.height};\n  background: center / contain no-repeat url("${pngData}");\n  image-rendering: pixelated;\n}`;
+      return `.pixel-art-garden {\n  display: block;\n  width: ${render.width}px;\n  height: auto;\n  aspect-ratio: ${render.width} / ${render.height};\n  background: center / contain no-repeat url("${pngData}");\n  image-rendering: pixelated;\n}`;
     case "html":
-      return `<!doctype html>\n<meta charset="utf-8">\n<title>PixelForge artwork</title>\n<canvas id="pixel-art" aria-label="Pixel art"></canvas>\n<script>\n  const image = new Image();\n  image.onload = () => {\n    const canvas = document.querySelector('#pixel-art');\n    canvas.width = image.naturalWidth;\n    canvas.height = image.naturalHeight;\n    canvas.style.maxWidth = '100%';\n    canvas.getContext('2d').drawImage(image, 0, 0);\n  };\n  image.src = '${pngData}';\n</script>`;
+      return `<!doctype html>\n<meta charset="utf-8">\n<title>Pixel Art Garden artwork</title>\n<canvas id="pixel-art" aria-label="Pixel art"></canvas>\n<script>\n  const image = new Image();\n  image.onload = () => {\n    const canvas = document.querySelector('#pixel-art');\n    canvas.width = image.naturalWidth;\n    canvas.height = image.naturalHeight;\n    canvas.style.maxWidth = '100%';\n    canvas.getContext('2d').drawImage(image, 0, 0);\n  };\n  image.src = '${pngData}';\n</script>`;
     case "js":
-      return `// PixelForge output (${render.width} × ${render.height})\nconst image = new Image();\nimage.onload = () => {\n  const canvas = document.querySelector('#pixel-art');\n  if (!canvas) throw new Error('Add a canvas with id="pixel-art" first.');\n  canvas.width = ${render.width};\n  canvas.height = ${render.height};\n  const context = canvas.getContext('2d');\n  context.imageSmoothingEnabled = false;\n  context.drawImage(image, 0, 0);\n};\nimage.src = '${pngData}';`;
+      return `// Pixel Art Garden output (${render.width} × ${render.height})\nconst image = new Image();\nimage.onload = () => {\n  const canvas = document.querySelector('#pixel-art');\n  if (!canvas) throw new Error('Add a canvas with id="pixel-art" first.');\n  canvas.width = ${render.width};\n  canvas.height = ${render.height};\n  const context = canvas.getContext('2d');\n  context.imageSmoothingEnabled = false;\n  context.drawImage(image, 0, 0);\n};\nimage.src = '${pngData}';`;
     case "svg":
       return svg;
     case "python":
-      return `# PixelForge-style pixelation. Install Pillow with: pip install Pillow\nfrom PIL import Image\n\nPIXEL_SIZE = ${settings.pixelSize}\nCOLOR_LIMIT = ${settings.colorCount}\nDITHER = ${pythonDither}\nsource = Image.open("input.png").convert("RGBA")\nwidth, height = source.size\ngrid_size = (max(1, width // PIXEL_SIZE), max(1, height // PIXEL_SIZE))\nsmall_rgb = source.convert("RGB").resize(grid_size, Image.Resampling.BOX)\npalette_image = small_rgb.quantize(colors=COLOR_LIMIT, method=Image.Quantize.MEDIANCUT, dither=DITHER)\noutput = palette_image.convert("RGB").resize(source.size, Image.Resampling.NEAREST).convert("RGBA")\noutput.putalpha(source.getchannel("A").resize(source.size, Image.Resampling.NEAREST))\noutput.save("pixel-art.png")`;
+      return `# Pixel Art Garden-style pixelation. Install Pillow with: pip install Pillow\nfrom PIL import Image\n\nPIXEL_SIZE = ${settings.pixelSize}\nCOLOR_LIMIT = ${settings.colorCount}\nDITHER = ${pythonDither}\nsource = Image.open("input.png").convert("RGBA")\nwidth, height = source.size\ngrid_size = (max(1, width // PIXEL_SIZE), max(1, height // PIXEL_SIZE))\nsmall_rgb = source.convert("RGB").resize(grid_size, Image.Resampling.BOX)\npalette_image = small_rgb.quantize(colors=COLOR_LIMIT, method=Image.Quantize.MEDIANCUT, dither=DITHER)\noutput = palette_image.convert("RGB").resize(source.size, Image.Resampling.NEAREST).convert("RGBA")\noutput.putalpha(source.getchannel("A").resize(source.size, Image.Resampling.NEAREST))\noutput.save("pixel-art.png")`;
     case "p5":
-      return `// Add p5.js to your page before this sketch.\nlet pixelForgeImage;\nfunction preload() {\n  pixelForgeImage = loadImage('${pngData}');\n}\nfunction setup() {\n  pixelDensity(1);\n  createCanvas(${render.width}, ${render.height});\n  noSmooth();\n  image(pixelForgeImage, 0, 0);\n}`;
+      return `// Add p5.js to your page before this sketch.\nlet pixelArtGardenImage;\nfunction preload() {\n  pixelArtGardenImage = loadImage('${pngData}');\n}\nfunction setup() {\n  pixelDensity(1);\n  createCanvas(${render.width}, ${render.height});\n  noSmooth();\n  image(pixelArtGardenImage, 0, 0);\n}`;
   }
 }
 
@@ -212,7 +212,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
       // Stream directly to File API
       const file = new File([blob], `${baseName}-pixel-art.png`, { type: "image/png" });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: "Pixel art made with PixelForge", files: [file] });
+        await navigator.share({ title: "Pixel art made with Pixel Art Garden", files: [file] });
         setNotice("Artwork shared.");
       } else {
         downloadBlob(blob, file.name);
@@ -232,7 +232,6 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">Export studio</span>
         </div>
         <h2 className="text-lg font-semibold text-accent-ivory">Take it with you</h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Downloads are created locally from your current preview.</p>
       </div>
 
       <div className="grid grid-cols-2 border-b border-white/5">
@@ -252,49 +251,60 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         {tab === "files" ? (
-          <div className="space-y-2">
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="export-row group border-accent-cyan/35">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-cyan/15 text-accent-cyan"><FileImage size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">PNG image</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Lossless quality, keeps every pixel crisp</span>
-              </span>
-              <Download size={15} className="shrink-0 text-accent-cyan/80 transition group-hover:translate-y-0.5" />
+          <div className="space-y-3">
+            {!ready && (
+              <p className="rounded-lg border border-white/10 bg-charcoal-800 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                Upload an image to enable exports.
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => void handleDownloadPng()}
+              className={`flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold transition ${ready ? "bg-accent-emerald text-charcoal-900 hover:brightness-110 active:scale-[0.98]" : "cursor-not-allowed bg-white/5 text-muted-foreground/70 opacity-60"}`}
+            >
+              <span>Download PNG</span>
+              <span className={`text-[10px] font-medium ${ready ? "text-charcoal-900/70" : "text-muted-foreground"}`}>Full-quality image</span>
+              <Download size={16} className="ml-auto shrink-0" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng("-transparent")} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><FileImage size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">Transparent PNG</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Same quality, keeps the background empty</span>
-              </span>
-              <Download size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:translate-y-0.5 group-hover:text-accent-ivory" />
+
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => void handleDownloadPng("-transparent")}
+              className={`flex w-full items-center gap-2.5 rounded-xl border border-white/10 bg-charcoal-900 px-4 py-2.5 text-left transition ${ready ? "text-accent-ivory hover:border-white/25 hover:bg-charcoal-700 active:scale-[0.99]" : "cursor-not-allowed text-muted-foreground/70 opacity-60"}`}
+            >
+              <span className="text-sm font-semibold">Transparent PNG</span>
+              <span className="text-[10px] text-muted-foreground">Preserves transparency</span>
+              <Download size={15} className="ml-auto shrink-0 text-muted-foreground/70" />
             </button>
-            <p className="px-0.5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
-            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><Layers3 size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">Palette sheet</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Four palette variants, for game assets</span>
-              </span>
-              <Download size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:translate-y-0.5 group-hover:text-accent-ivory" />
+
+            <p className="px-0.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
+
+            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row border-white/10 hover:border-white/25">
+              <Layers3 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Palette sheet</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Four palette variations</span>
+              <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={handleSvg} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><Code2 size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">SVG artwork</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Scales to any size; big images embed a PNG</span>
-              </span>
-              <Download size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:translate-y-0.5 group-hover:text-accent-ivory" />
+            <button type="button" disabled={!ready} onClick={handleSvg} className="export-row border-white/10 hover:border-white/25">
+              <Code2 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">SVG artwork</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Scalable SVG export</span>
+              <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row group">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-emerald/10 text-accent-emerald"><Share2 size={16} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-accent-ivory">Share artwork</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">Sends the PNG to another app</span>
-              </span>
-              <Share2 size={15} className="shrink-0 text-muted-foreground/70 transition group-hover:opacity-100 group-hover:text-accent-ivory" />
+            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row border-white/10 hover:border-white/25">
+              <Share2 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Share artwork</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Share using your device</span>
+              <Share2 size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            {!ready && <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-xs leading-relaxed text-muted-foreground">Upload an image to enable exports.</p>}
+
+            <p className="flex items-start gap-1.5 border-t border-white/5 px-0.5 pt-3 text-[10px] leading-relaxed text-muted-foreground">
+              <ShieldCheck size={12} className="mt-0.5 shrink-0" />
+              Processed locally in your browser. Files never leave your device.
+            </p>
           </div>
         ) : (
           <div className="space-y-4">

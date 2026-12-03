@@ -102,13 +102,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40;
   }
   .export-row {
-    @apply flex min-h-[58px] w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 text-left text-accent-ivory transition hover:border-accent-emerald/40 hover:bg-charcoal-700 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply flex w-full items-center gap-2.5 rounded-lg border bg-charcoal-900 px-3 py-2 text-left text-accent-ivory transition disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-45;
   }
-  .export-row:hover {
-    transform: translateY(-1px);
+  .export-row:not(:disabled):hover {
+    background-color: var(--pf-raised);
   }
-  .export-row:active {
-    transform: scale(0.98);
+  .export-row:not(:disabled):active {
+    transform: scale(0.99);
   }
 }
 

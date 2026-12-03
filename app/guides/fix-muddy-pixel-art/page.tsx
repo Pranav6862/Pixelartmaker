@@ -16,8 +16,8 @@ const articleSchema = {
   "@type": "Article",
   headline: "Fix muddy pixel art: why conversions lose clarity",
   description: "Muddy pixel art usually comes from too many colors, too fine a grid or noisy dithering. Learn the fix order that restores crisp, readable blocks.",
-  author: { "@type": "Organization", name: "PixelForge" },
-  publisher: { "@type": "Organization", name: "PixelForge" },
+  author: { "@type": "Organization", name: "Pixel Art Garden" },
+  publisher: { "@type": "Organization", name: "Pixel Art Garden" },
 };
 
 export default function FixMuddyGuide() {
@@ -26,7 +26,7 @@ export default function FixMuddyGuide() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">PixelForge guide · 4 minute read</p>
+          <p className="eyebrow">Pixel Art Garden guide · 4 minute read</p>
           <h1>Fix muddy pixel art</h1>
           <p className="lead">
             When a conversion comes out soft, noisy or hard to read, the cause is almost always the

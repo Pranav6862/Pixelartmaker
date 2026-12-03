@@ -10,15 +10,15 @@ import ScrollAnimations from "@/components/shared/ScrollAnimations";
 import ExampleGallery from "@/components/marketing/ExampleGallery";
 
 export const metadata: Metadata = {
-  title: "Free Online Pixel Art Converter — Photo to Pixel Art, No Upload",
+  title: "Free Online Pixel Art Maker & Image Converter | Pixel Art Garden",
   description: "Convert a photo to pixel art online in your browser. Adjust pixel size, palette and dithering, compare the result, and export PNG, SVG or code. No upload, no sign-up.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/" } : undefined,
 };
 
 const faqs = [
   {
-    question: "Does PixelForge upload my image?",
-    answer: "No. PixelForge reads the image in your browser and uses the browser canvas to make the preview and downloads. The current editor does not send image files to a PixelForge server.",
+    question: "Does Pixel Art Garden upload my image?",
+    answer: "No. Pixel Art Garden reads the image in your browser and uses the browser canvas to make the preview and downloads. The current editor does not send image files to a Pixel Art Garden server.",
   },
   {
     question: "Which image formats can I use?",
@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     question: "What does the palette limit do?",
-    answer: "With Original selected, PixelForge samples colors from the reduced image and builds a palette up to your chosen limit. Preset palettes map each pixel to a set of retro-inspired colors. Lower limits create a more restricted look.",
+    answer: "With Original selected, Pixel Art Garden samples colors from the reduced image and builds a palette up to your chosen limit. Preset palettes map each pixel to a set of retro-inspired colors. Lower limits create a more restricted look.",
   },
   {
     question: "What is dithering?",
@@ -38,14 +38,14 @@ const faqs = [
   },
   {
     question: "Can I use the exported image in a commercial project?",
-    answer: "PixelForge does not add a license to your output. You remain responsible for having the rights and permissions needed for the source image and for how you use the result.",
+    answer: "Pixel Art Garden does not add a license to your output. You remain responsible for having the rights and permissions needed for the source image and for how you use the result.",
   },
 ];
 
 const softwareSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "PixelForge",
+  name: "Pixel Art Garden",
   applicationCategory: "MultimediaApplication",
   operatingSystem: "Any modern web browser",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -67,15 +67,23 @@ const features = [
   { icon: SlidersHorizontal, title: "Pixels, your way", text: "Set pixel size and a color limit, then adjust until the subject reads clearly at a glance." },
   { icon: Palette, title: "Useful retro palettes", text: "Try a sampled original palette, Game Boy greens, warm tones, pastels, neon sunsets or other curated color sets." },
   { icon: Sparkles, title: "Optional dithering", text: "Turn on Floyd–Steinberg error diffusion to bring texture and tonal variation to gradients." },
-  { icon: WandSparkles, title: "A live, local preview", text: "See every adjustment in your browser. Your source image is not uploaded to PixelForge." },
+  { icon: WandSparkles, title: "A live, local preview", text: "See every adjustment in your browser. Your source image is not uploaded to Pixel Art Garden." },
   { icon: Download, title: "Take your art with you", text: "Download a PNG, a four-variant palette sheet, a pixel SVG, or code for common creative workflows." },
   { icon: LockKeyhole, title: "Privacy by design", text: "The editor works on-device, with no account required and no image-processing API call." },
 ];
 
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Pixel Art Garden",
+  url: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  logo: process.env.NEXT_PUBLIC_SITE_URL ? `${process.env.NEXT_PUBLIC_SITE_URL}/icon.svg` : undefined,
+};
+
 const webSiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "PixelForge",
+  name: "Pixel Art Garden",
   url: process.env.NEXT_PUBLIC_SITE_URL || undefined,
 };
 
@@ -93,7 +101,7 @@ export default function HomePage() {
             <div className="scroll-reveal max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">A focused creative tool</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Everything you need to find the right pixels.</h2>
-              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">PixelForge keeps the workflow deliberately simple: get a readable pixel grid, choose a color direction, compare it with the source and export the result.</p>
+              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">Pixel Art Garden keeps the workflow deliberately simple: get a readable pixel grid, choose a color direction, compare it with the source and export the result.</p>
             </div>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, text }, index) => (
@@ -130,7 +138,7 @@ export default function HomePage() {
             </div>
             <ol className="scroll-reveal scroll-clip space-y-3">
               {[
-                ["01", "Choose an image", "Drop in a photo or illustration from your device. PixelForge processes it locally in your browser."],
+                ["01", "Choose an image", "Drop in a photo or illustration from your device. Pixel Art Garden processes it locally in your browser."],
                 ["02", "Tune the pixel look", "Adjust pixel size, palette limit and palette preset. Use dithering when a gradient needs a little more texture."],
                 ["03", "Compare and export", "Check the original against the result, then download a PNG, palette sheet, SVG or code snippet."],
               ].map(([number, title, text]) => (
@@ -173,6 +181,7 @@ export default function HomePage() {
         </ScrollAnimations>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />

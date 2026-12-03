@@ -1,12 +1,12 @@
-# PixelForge
+# Pixel Art Garden
 
 [![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
 
-PixelForge is a browser-based image-to-pixel-art editor. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs entirely in your browser — nothing is uploaded to a server.
+Pixel Art Garden is a browser-based image-to-pixel-art editor. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export artwork or starter code. Image processing runs entirely in your browser — nothing is uploaded to a server.
 
 **[Try it live](https://pranav6862.github.io/Pixelartmaker/)** · **[Guides](https://pranav6862.github.io/Pixelartmaker/guides)**
 
-![PixelForge 3D pixel preview — the pixel grid as a lit, rotatable solid](public/examples/showcase-3d.png)
+![Pixel Art Garden 3D pixel preview — the pixel grid as a lit, rotatable solid](public/examples/showcase-3d.png)
 
 ## Features
 

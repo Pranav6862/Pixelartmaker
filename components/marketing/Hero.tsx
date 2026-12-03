@@ -46,7 +46,6 @@ function HeroShowcase() {
                 palette: "Original",
                 colorCount: 32,
                 dithering: "off",
-                lighting: "off",
               });
               if (cancelled) return;
               setLive({ Preview: three.default, rendered, texture: image });
@@ -76,7 +75,11 @@ function HeroShowcase() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`${base}/${SHOWCASE_FILE}`}
-        alt="An ornate crystal sword with teal gems set along its blade"
+        alt="Pixel art of an ornate crystal sword with teal gems set along its blade"
+        width={1100}
+        height={1091}
+        fetchPriority="high"
+        decoding="async"
         className={`absolute inset-0 h-full w-full object-contain p-8 sm:p-10 ${live ? "invisible" : ""}`}
       />
       {live ? (
@@ -119,16 +122,16 @@ export default function Hero() {
           </div>
 
           <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.04em] text-accent-ivory sm:text-6xl lg:text-[4.6rem]">
-            Transform images into{" "}
+            Create{" "}
             <span className="bg-gradient-to-r from-[#2ee6d6] via-[#7ce86b] to-[#f2b33d] bg-clip-text text-transparent">
-              stunning pixel art
-            </span>
-            .
+              pixel art
+            </span>{" "}
+            online from your images.
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Intelligent quantization, authentic retro palettes, and advanced dithering.
-            Export as PNG, SVG, or generate production-ready code — all in your browser.
+            Turn photos, drawings and screenshots into pixel art with adjustable pixel size, retro palettes and dithering.
+            Compare the result, then export PNG, SVG or code — everything runs in your browser.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -154,6 +157,17 @@ export default function Hero() {
         <div className="pf-enter-lg relative mx-auto w-full max-w-[480px]">
           <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-accent-cyan/6 blur-3xl" />
           <HeroShowcase />
+          <p className="mt-2.5 text-right text-[10px] leading-none text-muted-foreground/70">
+            Sword artwork by{" "}
+            <a
+              href="https://www.cleanpng.com/png-fantasy-sword-with-gemstones-12x4dl/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-white/15 underline-offset-2 transition hover:text-accent-ivory hover:decoration-white/40"
+            >
+              Celie via CleanPNG
+            </a>
+          </p>
         </div>
       </div>
     </section>

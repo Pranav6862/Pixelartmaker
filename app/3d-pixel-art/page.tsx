@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Convert an image into 3D pixel art in your browser. Switch between pixel blocks and smooth solid forms, rotate from any angle, and export GLB, OBJ, STL or PNG. Free, no upload.",
   alternates: siteUrl ? { canonical: "/3d-pixel-art" } : undefined,
   openGraph: {
-    title: "3D Pixel Art Maker — PixelForge",
+    title: "3D Pixel Art Maker — Pixel Art Garden",
     description: "Turn any image into a rotatable 3D pixel form and export GLB, OBJ or STL. In your browser, free.",
     images: siteUrl ? [`${siteUrl}/examples/showcase-3d.png`] : undefined,
   },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: "Is this a voxel editor?",
-    answer: "No. PixelForge converts an image into a 3D pixel form automatically — it does not offer hand-placed voxel editing. If you want to sculpt voxels cube by cube, a dedicated voxel editor is the right tool. If you want a photo or illustration turned into a 3D pixel object quickly, this is built for that.",
+    answer: "No. Pixel Art Garden converts an image into a 3D pixel form automatically — it does not offer hand-placed voxel editing. If you want to sculpt voxels cube by cube, a dedicated voxel editor is the right tool. If you want a photo or illustration turned into a 3D pixel object quickly, this is built for that.",
   },
   {
     question: "What is the difference between pixel blocks and smooth solid?",
@@ -60,7 +60,7 @@ export default function ThreeDPixelArtPage() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">PixelForge tool</p>
+          <p className="eyebrow">Pixel Art Garden tool</p>
           <h1>3D pixel art maker</h1>
           <p className="lead">
             Turn any image into a rotatable 3D pixel object — in your browser, for free. Convert the image
@@ -75,7 +75,7 @@ export default function ThreeDPixelArtPage() {
 
           <h2>What it makes</h2>
           <p>
-            PixelForge&apos;s 3D view rebuilds your converted pixel art as a solid 3D form. Two forms are
+            Pixel Art Garden&apos;s 3D view rebuilds your converted pixel art as a solid 3D form. Two forms are
             available at any time: <strong>pixel blocks</strong>, which stack your styled pixels as cubes for
             a classic voxel look, and <strong>smooth solid</strong>, which turns the same result into a
             smooth object with your pixel colors as its surface. Both carry real depth — drag to rotate and
@@ -83,7 +83,7 @@ export default function ThreeDPixelArtPage() {
           </p>
           <figure className="not-prose my-6">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="examples/showcase-3d.png" alt="PixelForge 3D pixel art model of a crystal sword rendered with depth and shading" width={1200} height={750} loading="lazy" className="w-full rounded-xl border border-white/10" />
+            <img src="examples/showcase-3d.png" alt="Pixel Art Garden 3D pixel art model of a crystal sword rendered with depth and shading" width={1200} height={750} loading="lazy" className="w-full rounded-xl border border-white/10" />
             <figcaption className="mt-2 text-xs text-muted-foreground">
               A converted crystal sword shown as a 3D pixel form — the model can be rotated to any angle in the editor.
             </figcaption>
