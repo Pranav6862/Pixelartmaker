@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Box, Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
 import {
   PALETTE_NAMES,
   renderPixelArt,
@@ -16,6 +16,7 @@ interface ExportPanelProps {
   fileName: string;
   rendered: PixelRender | null;
   settings: PixelSettings;
+  onOpen3d?: () => void;
 }
 
 type CodeLanguage = "css" | "html" | "js" | "svg" | "python" | "p5";
@@ -116,7 +117,7 @@ function makeCode(language: CodeLanguage, render: PixelRender, settings: PixelSe
   }
 }
 
-export default function ExportPanel({ image, fileName, rendered, settings }: ExportPanelProps) {
+export default function ExportPanel({ image, fileName, rendered, settings, onOpen3d }: ExportPanelProps) {
   const [tab, setTab] = useState<"files" | "code">("files");
   const [language, setLanguage] = useState<CodeLanguage>("css");
   const [notice, setNotice] = useState("");
@@ -299,6 +300,12 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
               <span className="text-xs font-semibold text-accent-ivory">Share artwork</span>
               <span className="ml-auto truncate text-[10px] text-muted-foreground">Share using your device</span>
               <Share2 size={14} className="shrink-0 text-muted-foreground/70" />
+            </button>
+            <button type="button" disabled={!ready || !onOpen3d} onClick={onOpen3d} className="export-row border-white/10 hover:border-white/25">
+              <Box size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">3D model</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">GLB, OBJ, STL + PNG render</span>
+              <ArrowUpRight size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
 
             <p className="flex items-start gap-1.5 border-t border-white/5 px-0.5 pt-3 text-[10px] leading-relaxed text-muted-foreground">

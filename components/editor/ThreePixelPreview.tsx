@@ -533,7 +533,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
       {chrome ? (
         <>
-          <span className="pointer-events-none absolute left-4 top-4 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
+          <span className="pointer-events-none absolute bottom-4 left-4 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
             Drag to rotate
           </span>
           {showNudge && !wireframe && stats ? (
@@ -547,7 +547,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
               </button>
             </div>
           ) : null}
-          <div className="absolute inset-x-0 bottom-4 z-10 flex flex-wrap items-center justify-center gap-2 px-4 sm:bottom-6">
+          <div className="absolute inset-x-0 top-4 z-10 flex flex-wrap items-center justify-center gap-2 px-4">
             <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
               <button type="button" onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${wireframe ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Wireframe</button>
               <button type="button" onClick={() => setClayView((value) => !value)} aria-pressed={clayView} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${clayView ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Clay</button>
@@ -562,7 +562,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
               {downloadOpen ? (
                 <>
                   <button type="button" aria-label="Close download menu" tabIndex={-1} onClick={() => setDownloadOpen(false)} className="fixed inset-0 z-0 cursor-default" />
-                  <div className="absolute bottom-full right-0 z-10 mb-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-charcoal-900/95 shadow-soft backdrop-blur">
+                  <div className="absolute top-full right-0 z-10 mt-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-charcoal-900/95 shadow-soft backdrop-blur">
                     <button type="button" onClick={() => { requestCaptureRef.current?.(); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Save 3D PNG</button>
                     <button type="button" onClick={() => { requestModelRef.current?.("glb"); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Download .glb</button>
                     <button type="button" onClick={() => { requestModelRef.current?.("obj"); setDownloadOpen(false); }} className="block w-full px-3.5 py-2.5 text-left text-xs font-medium text-accent-ivory transition hover:bg-white/5">Download .obj</button>

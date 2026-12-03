@@ -336,7 +336,7 @@ export default function PixelForgeEditor() {
                   <AdSlot placement="studio.sidebar-left" />
                 </div>
               ) : (
-                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} onOpen3d={() => { setView3d(true); setMobilePanel(null); }} />
               )}
             </div>
           )}
@@ -370,7 +370,7 @@ export default function PixelForgeEditor() {
             <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-4 lg:block">
               <div className="space-y-3">
                 {sourceControls}
-                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} />
+                <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} onOpen3d={() => { setView3d(true); setMobilePanel(null); }} />
               </div>
             </aside>
           </div>
