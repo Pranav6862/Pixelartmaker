@@ -13,7 +13,7 @@ import type { PixelRender } from "@/lib/pixel-art";
 // (never in the landing bundle); the scene pauses off-screen and on
 // hidden tabs and is disposed with the card. Reduced motion keeps the
 // static PNG.
-const SHOWCASE_FILE = "examples/crystal-sword.png";
+const SHOWCASE_FILE = "examples/crystal-sword.webp";
 
 type Preview3D = ComponentType<{ rendered: PixelRender; pixelSize: number; chrome?: boolean; texture?: HTMLImageElement | HTMLCanvasElement }>;
 
