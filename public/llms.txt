@@ -1,16 +1,23 @@
 # PixelForge
 
-PixelForge is a free, browser-based photo-to-pixel-art editor. All image processing happens locally in the browser; images are never uploaded to a server, and no account is required.
+> A free, in-browser image-to-pixel-art converter with palettes, dithering, 3D previews and exports. No uploads, no accounts.
 
-## Pages
+## Tools
 
-- [Home](https://pranav6862.github.io/Pixelartmaker/): product overview, live before/after examples and FAQ
-- [Editor](https://pranav6862.github.io/Pixelartmaker/dashboard): the pixel art studio — pixel size, palette limits, dithering, background removal and 3D preview
-- [Guides](https://pranav6862.github.io/Pixelartmaker/guides): photo to pixel art, color palettes, Floyd–Steinberg dithering, export sizes and formats
+- [Image to pixel art converter](/image-to-pixel-art): convert photos, illustrations and screenshots to pixel art with pixel size, palette and dithering controls.
+- [3D pixel art maker](/3d-pixel-art): turn a converted image into a rotatable 3D pixel form and export GLB, OBJ, STL or PNG.
+- [Editor](/dashboard): the tool itself — conversion, comparison view, remove background (beta) and all exports.
+
+## Guides
+
+- [How to turn a photo into pixel art](/guides/photo-to-pixel-art)
+- [Choosing a color palette for pixel art](/guides/pixel-art-color-palettes)
+- [Floyd–Steinberg dithering, explained](/guides/floyd-steinberg-dithering)
+- [Pixel art export sizes and formats](/guides/pixel-art-export-sizes)
 
 ## Facts
 
-- Free to use: no accounts, no watermarks, no image uploads
-- Controls: pixel size, palette limit, palette presets, dithering (off / Floyd–Steinberg / Bayer pattern), background removal
-- Exports: PNG, transparent PNG, SVG, palette sheet, CSS/JavaScript/Python code, and 3D formats (PNG, GLB, OBJ, STL)
-- Images are processed in the visitor's browser and discarded when the page closes
+- All processing runs in the browser; images are never uploaded to a server.
+- Exports: PNG, transparent PNG, SVG, palette sheet, code snippets (CSS, HTML Canvas, JavaScript, SVG, Python, p5.js), and 3D files (GLB, OBJ, STL, PNG).
+- The service is free; exported artwork may be used commercially. Users are responsible for rights to the images they convert.
+- Palettes include Game Boy, SNES-inspired, Cyberpunk, Warm, Pastel and Neon Sunset.

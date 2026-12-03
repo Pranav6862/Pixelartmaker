@@ -72,6 +72,13 @@ const features = [
   { icon: LockKeyhole, title: "Privacy by design", text: "The editor works on-device, with no account required and no image-processing API call." },
 ];
 
+const webSiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "PixelForge",
+  url: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+};
+
 export default function HomePage() {
   return (
     <>
@@ -166,6 +173,7 @@ export default function HomePage() {
         </ScrollAnimations>
       </main>
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
     </>

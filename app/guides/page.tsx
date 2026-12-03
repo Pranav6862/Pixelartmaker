@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowUpRight, BookOpen, Box, Wand2 } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 
@@ -32,6 +32,20 @@ export default function GuidesIndexPage() {
             <Link href="/dashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900">Open the editor <ArrowUpRight size={16} /></Link>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <Link href="/image-to-pixel-art" className="group rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/30">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-emerald/10 text-accent-emerald"><Wand2 size={18} /></span>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.17em] text-accent-emerald">Tool</p>
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-accent-ivory group-hover:text-accent-cyan">Image to pixel art converter</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Convert a photo with pixel size, palettes and dithering, then export PNG, SVG or code.</p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-cyan">Open the converter <ArrowUpRight size={14} /></span>
+            </Link>
+            <Link href="/3d-pixel-art" className="group rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/30">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-emerald/10 text-accent-emerald"><Box size={18} /></span>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.17em] text-accent-emerald">Tool</p>
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-accent-ivory group-hover:text-accent-cyan">3D pixel art maker</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Turn the conversion into a rotatable 3D form and export GLB, OBJ, STL or PNG.</p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-cyan">Open the 3D maker <ArrowUpRight size={14} /></span>
+            </Link>
             {articles.map((article) => (
               <Link key={article.href} href={article.href} className="group rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/30">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><BookOpen size={18} /></span>
