@@ -44,7 +44,15 @@ export const metadata: Metadata = {
       "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
     images: ["/opengraph-image.png"],
   },
-  icons: { icon: `${basePath}/icon.svg` },
+  icons: {
+    icon: [
+      // Versioned URL forces browsers to fetch the updated tab icon instead of reusing a cached favicon.
+      { url: `${basePath}/favicon-v2.png`, type: "image/png", sizes: "48x48" },
+      { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
+      { url: `${basePath}/icons/pwa-192.png`, type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: `${basePath}/icons/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }],
+  },
   manifest: `${basePath}/manifest.webmanifest`,
   // Preview builds are intentionally noindex until a real public domain is configured.
   robots: siteUrl ? { index: true, follow: true } : { index: false, follow: false },
