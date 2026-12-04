@@ -544,8 +544,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       // and material; dispose it so replacing artwork never leaks them.
       if (subject instanceof InstancedMesh) subject.dispose();
       for (const item of disposables) item.dispose();
+      // The effect also restarts when the form or render changes, reusing this
+      // canvas. Force-losing its WebGL context here makes the next renderer
+      // initialization on the same canvas fail (notably smooth-solid ↔ pixels).
+      // dispose() releases scene/GPU resources while keeping the canvas reusable.
       renderer.dispose();
-      renderer.forceContextLoss();
     };
   }, [rendered, pixelSize, texture, showFloor, mountAttempts]);
 
