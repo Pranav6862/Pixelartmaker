@@ -89,10 +89,10 @@ Copy `.env.example` to `.env.local` and replace the example values before a publ
 | `NEXT_PUBLIC_ADS_ENABLED` | Master ad switch. Ads render only when this is `true`, a client ID is set and consent is ready. Leave unset. |
 | `NEXT_PUBLIC_GA4_ID` | Optional analytics measurement ID. Analytics stay off while unset. |
 | `NEXT_PUBLIC_CF_BEACON_TOKEN` | Optional web-analytics beacon token. Off while unset. |
-| `ADSENSE_PUBLISHER_ID` | Publisher ID used to serve `/ads.txt`. |
+| `ADSENSE_PUBLISHER_ID` | Optional public publisher ID override for `/ads.txt`; defaults to the ID used by the AdSense verification tag. This does not enable ads. |
 | `NEXT_PUBLIC_ADSENSE_CONSENT_READY` | Keep `false` until a suitable consent platform is installed and configured. For regions where Google requires it, use a Google-certified CMP before enabling ads. |
 
-No AdSense IDs are included and ads are disabled by default. Ad approval and search traffic are not guaranteed. A temporary workspace preview is not a substitute for a stable, owner-controlled domain.
+The public AdSense publisher ID used for site verification is in the page metadata; slot IDs and ad delivery remain disabled by default. Ad approval and search traffic are not guaranteed. A temporary workspace preview is not a substitute for a stable, owner-controlled domain.
 
 ## Security and secrets
 
