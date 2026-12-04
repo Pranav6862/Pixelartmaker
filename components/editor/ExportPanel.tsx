@@ -127,7 +127,7 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
       // Stream directly to File API
       const file = new File([blob], `${baseName}-pixel-art.png`, { type: "image/png" });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: "Pixel art made with Pixel Art Garden", files: [file] });
+        await navigator.share({ title: "Pixel art made with Pixel Art Maker", files: [file] });
         setNotice("Artwork shared.");
       } else {
         downloadBlob(blob, file.name);

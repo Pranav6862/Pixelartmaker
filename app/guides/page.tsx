@@ -25,7 +25,7 @@ export default function GuidesIndexPage() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <div className="mx-auto max-w-7xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Pixel Art Garden field notes</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Pixel Art Maker field notes</p>
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-accent-ivory sm:text-5xl">Practical notes for making better pixels.</h1>

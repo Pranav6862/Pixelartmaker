@@ -1,12 +1,12 @@
-# Pixel Art Garden
+# Pixel Art Maker
 
 [![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
 
-Pixel Art Garden is a free pixel art toolkit in the browser. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export PNG, SVG, palette sheets or code — or turn the result into a rotatable 3D pixel model. Image processing runs entirely in your browser — nothing is uploaded to a server.
+Pixel Art Maker is a free pixel art toolkit in the browser. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export PNG, SVG, palette sheets or code — or turn the result into a rotatable 3D pixel model. Image processing runs entirely in your browser — nothing is uploaded to a server.
 
 **[Try it live](https://pranav6862.github.io/Pixelartmaker/)** · **[Guides](https://pranav6862.github.io/Pixelartmaker/guides)**
 
-![Pixel Art Garden 3D pixel preview — the pixel grid as a lit, rotatable solid](public/examples/showcase-3d.png)
+![Pixel Art Maker 3D pixel preview — the pixel grid as a lit, rotatable solid](public/examples/showcase-3d.png)
 
 ## Features
 

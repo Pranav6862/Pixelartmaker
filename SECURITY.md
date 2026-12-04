@@ -2,7 +2,7 @@
 
 ## Scope
 
-Pixel Art Garden is a static website. The editor runs entirely in the visitor's browser, there are no accounts, and images are never uploaded to a server. The security surface is the frontend code, the GitHub Pages deployment, and the optional advertising integration, which stays off until it is explicitly configured.
+Pixel Art Maker is a static website. The editor runs entirely in the visitor's browser, there are no accounts, and images are never uploaded to a server. The security surface is the frontend code, the GitHub Pages deployment, and the optional advertising integration, which stays off until it is explicitly configured.
 
 ## Reporting a vulnerability
 

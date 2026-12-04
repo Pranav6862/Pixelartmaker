@@ -7,7 +7,7 @@ import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
   title: "Pixel Art Export Sizes and Formats",
-  description: "Understand the PNG, transparent PNG, SVG, code and palette-sheet exports in Pixel Art Garden, including dimensions and limitations.",
+  description: "Understand the PNG, transparent PNG, SVG, code and palette-sheet exports in Pixel Art Maker, including dimensions and limitations.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/pixel-art-export-sizes" } : undefined,
 };
 
@@ -15,9 +15,9 @@ const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: "Pixel art export sizes and formats",
-  description: "Understand the PNG, transparent PNG, SVG, code and palette-sheet exports in Pixel Art Garden, including dimensions and limitations.",
-  author: { "@type": "Organization", name: "Pixel Art Garden" },
-  publisher: { "@type": "Organization", name: "Pixel Art Garden" },
+  description: "Understand the PNG, transparent PNG, SVG, code and palette-sheet exports in Pixel Art Maker, including dimensions and limitations.",
+  author: { "@type": "Organization", name: "Pixel Art Maker" },
+  publisher: { "@type": "Organization", name: "Pixel Art Maker" },
 };
 
 export default function ExportSizesGuide() {
@@ -26,12 +26,12 @@ export default function ExportSizesGuide() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">Pixel Art Garden guide · 5 minute read</p>
+          <p className="eyebrow">Pixel Art Maker guide · 5 minute read</p>
           <h1>Pixel art export sizes and formats</h1>
-          <p className="lead">The best export depends on where the artwork will be used. Pixel Art Garden creates a raster PNG for general use, an SVG representation for scalable layouts, a four-variant palette sheet and code examples for development.</p>
+          <p className="lead">The best export depends on where the artwork will be used. Pixel Art Maker creates a raster PNG for general use, an SVG representation for scalable layouts, a four-variant palette sheet and code examples for development.</p>
 
           <h2>Image dimensions in the editor</h2>
-          <p>The editor keeps the source aspect ratio and processes an output whose longest side is at most 2,048 pixels. Smaller images retain their original dimensions. If an uploaded image is larger, Pixel Art Garden scales it down before applying the pixel grid. The visible preview and PNG download use those processed dimensions.</p>
+          <p>The editor keeps the source aspect ratio and processes an output whose longest side is at most 2,048 pixels. Smaller images retain their original dimensions. If an uploaded image is larger, Pixel Art Maker scales it down before applying the pixel grid. The visible preview and PNG download use those processed dimensions.</p>
           <p>Pixel size is measured in pixels on the processed image. For example, a 1,200-pixel-wide image with a 10-pixel setting is sampled into roughly 120 columns before it is enlarged with nearest-neighbour rendering. The final output is enlarged back to the processed image dimensions.</p>
 
           <h2>PNG and transparent PNG</h2>
@@ -39,7 +39,7 @@ export default function ExportSizesGuide() {
           <p>Use PNG for a stable, broadly compatible copy. If a project requires a specific sprite size or color profile, verify the downloaded file in the target application before importing it.</p>
 
           <h2>What is inside the palette sheet?</h2>
-          <p>Pixel Art Garden&apos;s palette sheet is a static 2 × 2 PNG. Each cell shows the same source processed with a different palette: Original, Game Boy, SNES-inspired and Warm. The cell images are scaled to fit a maximum sheet edge of 2,048 pixels. This makes the sheet useful for comparing treatments, but it is not a sequence of animation frames and does not include timing metadata.</p>
+          <p>Pixel Art Maker&apos;s palette sheet is a static 2 × 2 PNG. Each cell shows the same source processed with a different palette: Original, Game Boy, SNES-inspired and Warm. The cell images are scaled to fit a maximum sheet edge of 2,048 pixels. This makes the sheet useful for comparing treatments, but it is not a sequence of animation frames and does not include timing metadata.</p>
 
           <AdSlot placement="guide.mid" />
 

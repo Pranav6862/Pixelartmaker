@@ -17,8 +17,8 @@ const articleSchema = {
   headline: "Draw, animate, or convert? Choosing a pixel art approach",
   description:
     "Drawing editors, sprite animation tools and photo-to-pixel converters do different jobs. Learn which approach fits your project and what image conversion can and cannot do.",
-  author: { "@type": "Organization", name: "Pixel Art Garden" },
-  publisher: { "@type": "Organization", name: "Pixel Art Garden" },
+  author: { "@type": "Organization", name: "Pixel Art Maker" },
+  publisher: { "@type": "Organization", name: "Pixel Art Maker" },
 };
 
 export default function DrawAnimateOrConvertGuide() {
@@ -27,7 +27,7 @@ export default function DrawAnimateOrConvertGuide() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">Pixel Art Garden guide · 4 minute read</p>
+          <p className="eyebrow">Pixel Art Maker guide · 4 minute read</p>
           <h1>Draw, animate, or convert? Choosing a pixel art approach</h1>
           <p className="lead">
             If you already have an image — a photo, sketch, logo or screenshot — you want a
@@ -52,7 +52,7 @@ export default function DrawAnimateOrConvertGuide() {
             <strong>An image converter</strong> rebuilds an existing image on a pixel grid: it
             reduces the picture to a chosen grid size and palette in seconds. It is the right
             choice when the artwork already exists and you want the retro look, not a redraw.
-            Pixel Art Garden is a converter — it does not include pencil tools or a frame timeline,
+            Pixel Art Maker is a converter — it does not include pencil tools or a frame timeline,
             and it says so here so you can pick the right class of tool on the first try.
           </p>
 

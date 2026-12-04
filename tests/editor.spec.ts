@@ -81,7 +81,7 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
   const projectPath = testInfo.outputPath("saved.pixelforge.json");
   await projectDownload.saveAs(projectPath);
   await page.locator('input[accept=".pixelforge.json,application/json"]').setInputFiles(projectPath);
-  await expect(page.getByText("Pixel Art Garden project opened.")).toBeVisible();
+  await expect(page.getByText("Pixel Art Maker project opened.")).toBeVisible();
 });
 
 test("theme toggle and mobile editor controls are usable", async ({ page }) => {

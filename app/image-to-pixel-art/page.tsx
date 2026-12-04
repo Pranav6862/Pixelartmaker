@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Turn a PNG, JPEG or WebP into pixel art in your browser. Set pixel size, palette and dithering, compare before and after, and export PNG, SVG or code. No upload, no sign-up.",
   alternates: siteUrl ? { canonical: "/image-to-pixel-art" } : undefined,
   openGraph: {
-    title: "Image to Pixel Art Converter — Pixel Art Garden",
+    title: "Image to Pixel Art Converter — Pixel Art Maker",
     description: "Turn any photo into crisp pixel art in your browser. Free, private, no upload.",
     images: siteUrl ? [`${siteUrl}/examples/example-ginger-cat-warm-pixels.png`] : undefined,
   },
@@ -28,7 +28,7 @@ const faqs = [
   },
   {
     question: "Does my image get uploaded anywhere?",
-    answer: "No. Pixel Art Garden reads your image in the browser and builds the result with the browser canvas. Nothing is sent to a server, and closing the tab clears the work unless you downloaded a file.",
+    answer: "No. Pixel Art Maker reads your image in the browser and builds the result with the browser canvas. Nothing is sent to a server, and closing the tab clears the work unless you downloaded a file.",
   },
   {
     question: "How do I get the best-looking result?",
@@ -84,7 +84,7 @@ export default function ImageToPixelArtPage() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">Pixel Art Garden tool</p>
+          <p className="eyebrow">Pixel Art Maker tool</p>
           <h1>Image to pixel art converter</h1>
           <p className="lead">
             Turn a photo, illustration or screenshot into pixel art directly in your browser. Set the pixel
@@ -102,7 +102,7 @@ export default function ImageToPixelArtPage() {
           </p>
 
           <h2>Real conversions, made with this tool</h2>
-          <p>Every pair below was produced by Pixel Art Garden&apos;s own converter from the source image on the left. The caption lists the exact settings.</p>
+          <p>Every pair below was produced by Pixel Art Maker&apos;s own converter from the source image on the left. The caption lists the exact settings.</p>
           {examples.map((example) => (
             <figure key={example.after} className="not-prose my-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -114,7 +114,7 @@ export default function ImageToPixelArtPage() {
                 <div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={example.after} alt={example.afterAlt} width={700} height={420} loading="lazy" className="w-full rounded-xl border border-white/10 object-cover" style={{ imageRendering: "pixelated" }} />
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">Pixel Art Garden result</p>
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">Pixel Art Maker result</p>
                 </div>
               </div>
               <figcaption className="mt-2 text-xs text-muted-foreground">{example.caption}</figcaption>
@@ -156,7 +156,7 @@ export default function ImageToPixelArtPage() {
 
           <h2>How your image is handled</h2>
           <p>
-            Pixel Art Garden runs entirely in your browser. The image is read by the page, processed with the
+            Pixel Art Maker runs entirely in your browser. The image is read by the page, processed with the
             browser canvas, and shown back to you — there is no upload step and no server copy. Closing the
             tab clears the work unless you downloaded a file. That means it is safe to convert private photos,
             unreleased game art or client work.

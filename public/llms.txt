@@ -1,4 +1,4 @@
-# Pixel Art Garden
+# Pixel Art Maker
 
 > A free, in-browser image-to-pixel-art converter — turn a PNG, JPEG or WebP into pixel art or a rotatable 3D pixel model, with palettes, dithering and exports. No uploads, no accounts.
 
