@@ -1,10 +1,10 @@
 # Pixel Art Maker
 
-[![Deploy to GitHub Pages](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
+[![GitHub Pages fallback deployment](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Pranav6862/Pixelartmaker/actions/workflows/deploy-pages.yml)
 
 Pixel Art Maker is a free pixel art toolkit in the browser. Drop in a picture, tune the pixel grid and palette, compare the source and result, then export PNG, SVG, palette sheets or code — or turn the result into a rotatable 3D pixel model. Image processing runs entirely in your browser — nothing is uploaded to a server.
 
-**[Try it live](https://pranav6862.github.io/Pixelartmaker/)** · **[Guides](https://pranav6862.github.io/Pixelartmaker/guides)**
+**[Live website](https://pixelartmaker.pages.dev/)** · **[Open the editor](https://pixelartmaker.pages.dev/dashboard)** · **[Guides](https://pixelartmaker.pages.dev/guides)** · [GitHub Pages fallback](https://pranav6862.github.io/Pixelartmaker/)
 
 ![Pixel Art Maker 3D pixel preview — the pixel grid as a lit, rotatable solid](public/examples/showcase-3d.png)
 
@@ -30,11 +30,11 @@ Pixel Art Maker is a free pixel art toolkit in the browser. Drop in a picture, t
 
 ## Guides
 
-- [Draw, animate, or convert?](https://pranav6862.github.io/Pixelartmaker/guides/draw-animate-or-convert) — choosing the right pixel art approach for your project
-- [Turn a photo into pixel art](https://pranav6862.github.io/Pixelartmaker/guides/photo-to-pixel-art) — workflow, checklist and best settings for common projects
-- [Pixel art color palettes](https://pranav6862.github.io/Pixelartmaker/guides/pixel-art-color-palettes) — choosing and limiting colors
-- [Floyd–Steinberg dithering explained](https://pranav6862.github.io/Pixelartmaker/guides/floyd-steinberg-dithering) — when dithering helps and when it hurts
-- [Pixel art export sizes and formats](https://pranav6862.github.io/Pixelartmaker/guides/pixel-art-export-sizes) — PNG, SVG and code exports
+- [Draw, animate, or convert?](https://pixelartmaker.pages.dev/guides/draw-animate-or-convert) — choosing the right pixel art approach for your project
+- [Turn a photo into pixel art](https://pixelartmaker.pages.dev/guides/photo-to-pixel-art) — workflow, checklist and best settings for common projects
+- [Pixel art color palettes](https://pixelartmaker.pages.dev/guides/pixel-art-color-palettes) — choosing and limiting colors
+- [Floyd–Steinberg dithering explained](https://pixelartmaker.pages.dev/guides/floyd-steinberg-dithering) — when dithering helps and when it hurts
+- [Pixel art export sizes and formats](https://pixelartmaker.pages.dev/guides/pixel-art-export-sizes) — PNG, SVG and code exports
 
 ## Privacy
 
