@@ -54,7 +54,10 @@ export const metadata: Metadata = {
     apple: [{ url: `${basePath}/icons/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }],
   },
   manifest: `${basePath}/manifest.webmanifest`,
-  verification: { google: "BKksVBBYr7ZMlvDWkKBeFJ3Z04OtOhlb6hEq7tHnY14" },
+  verification: {
+    google: "BKksVBBYr7ZMlvDWkKBeFJ3Z04OtOhlb6hEq7tHnY14",
+    other: { "google-adsense-account": "ca-pub-3581278590246994" },
+  },
   // Preview builds are intentionally noindex until a real public domain is configured.
   robots: siteUrl ? { index: true, follow: true } : { index: false, follow: false },
 };
