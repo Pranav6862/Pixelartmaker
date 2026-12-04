@@ -14,12 +14,12 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: {
-    default: "Pixel Art Garden — Image to Pixel Art Converter & 3D Pixel Art Maker",
-    template: "%s | Pixel Art Garden",
+    default: "Pixel Art Maker — Image to Pixel Art Converter & 3D Pixel Art",
+    template: "%s | Pixel Art Maker",
   },
   description:
     "Convert images to pixel art in your browser, remove backgrounds, spin the result in 3D, and export PNG, SVG or code. No upload, no sign-up — your image stays on your device.",
-  applicationName: "Pixel Art Garden",
+  applicationName: "Pixel Art Maker",
   keywords: [
     "pixel art converter",
     "photo to pixel art",
@@ -31,15 +31,15 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "website",
-    siteName: "Pixel Art Garden",
-    title: "Image to Pixel Art Converter & 3D Pixel Art Maker | Pixel Art Garden",
+    siteName: "Pixel Art Maker",
+    title: "Image to Pixel Art Converter & 3D Pixel Art | Pixel Art Maker",
     description:
       "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
-    images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "Pixel Art Garden editor preview" }],
+    images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "Pixel Art Maker editor preview" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Image to Pixel Art Converter & 3D Pixel Art Maker | Pixel Art Garden",
+    title: "Image to Pixel Art Converter & 3D Pixel Art | Pixel Art Maker",
     description:
       "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
     images: ["/opengraph-image.png"],

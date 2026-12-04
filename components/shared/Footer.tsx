@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="border-t border-white/5 px-4 py-8 sm:px-6">
       <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Link href="/" className="text-sm font-semibold tracking-tight text-accent-ivory">Pixel Art Garden</Link>
+          <Link href="/" className="text-sm font-semibold tracking-tight text-accent-ivory">Pixel Art Maker</Link>
           <span className="text-xs text-muted-foreground">A small, browser-based tool for making pixel art.</span>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
@@ -17,7 +17,7 @@ export default function Footer() {
           <Link href="/terms" className="transition hover:text-accent-cyan">Terms</Link>
         </nav>
       </div>
-      <p className="mx-auto mt-6 max-w-7xl text-[11px] text-muted-foreground">© {new Date().getFullYear()} Pixel Art Garden. Built for playful pixels.</p>
+      <p className="mx-auto mt-6 max-w-7xl text-[11px] text-muted-foreground">© {new Date().getFullYear()} Pixel Art Maker. Built for playful pixels.</p>
     </footer>
   );
 }

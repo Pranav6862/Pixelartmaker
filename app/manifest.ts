@@ -5,8 +5,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Pixel Art Garden",
-    short_name: "Pixel Art Garden",
+    name: "Pixel Art Maker",
+    short_name: "Pixel Art Maker",
     description:
       "Turn photos into pixel art in your browser. Your image stays on your device.",
     start_url: process.env.NEXT_PUBLIC_BASE_PATH || "/",

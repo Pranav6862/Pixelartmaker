@@ -221,7 +221,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
 
 
         <p className="border-t border-white/5 pt-4 text-[11px] leading-relaxed text-muted-foreground">
-          <span className="font-semibold text-accent-emerald">Private by design.</span> Image processing happens locally in this browser; your picture is not uploaded to Pixel Art Garden.
+          <span className="font-semibold text-accent-emerald">Private by design.</span> Image processing happens locally in this browser; your picture is not uploaded to Pixel Art Maker.
         </p>
       </div>
     </section>

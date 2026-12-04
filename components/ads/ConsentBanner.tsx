@@ -20,7 +20,7 @@ export default function ConsentBanner() {
       className="fixed bottom-4 left-1/2 z-[70] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal-800 p-4 shadow-soft sm:bottom-6"
     >
       <p className="text-sm leading-relaxed text-accent-ivory">
-        Pixel Art Garden keeps your images on your device. With your permission, Google may use cookies to
+        Pixel Art Maker keeps your images on your device. With your permission, Google may use cookies to
         serve and measure advertising that supports the site. Read the{" "}
         <Link href="/privacy" className="text-accent-cyan underline-offset-2 hover:underline">privacy policy</Link>.
       </p>
