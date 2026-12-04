@@ -71,6 +71,7 @@ check("EditorCanvas wraps the 3D preview in SceneErrorBoundary", editorCanvas.in
 check("ThreePixelPreview lazy-loaded (dynamic import, never in the main bundle)", editorCanvas.includes("dynamic(") && editorCanvas.includes("ThreePixelPreview"));
 check("hero showcase image exists", existsSync(new URL("../public/examples/crystal-sword.webp", import.meta.url)));
 check("ThreePixelPreview pauses while off-screen", threePreview.includes("IntersectionObserver") && threePreview.includes("document.hidden"));
+check("ThreePixelPreview disposal keeps its canvas WebGL context reusable", threePreview.includes("renderer.dispose()") && !threePreview.includes("renderer.forceContextLoss()"));
 check("ThreePixelPreview can save a 3D snapshot", threePreview.includes("toBlob"));
 check("ThreePixelPreview can export a 3D model (GLB)", threePreview.includes("GLTFExporter"));
 

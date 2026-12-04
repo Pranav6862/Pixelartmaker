@@ -84,6 +84,34 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
   await expect(page.getByText("Pixel Art Maker project opened.")).toBeVisible();
 });
 
+test("3D renderer survives switching between pixel blocks and smooth solid", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
+  await expect(page.getByText("sample.png", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "3D", exact: true }).click();
+  const canvas = page.getByLabel("3D pixel art preview");
+  await expect(canvas).toBeVisible();
+  const webglAvailable = await canvas.evaluate((element) => {
+    const canvasElement = element as HTMLCanvasElement;
+    const gl = canvasElement.getContext("webgl2") || canvasElement.getContext("webgl");
+    return Boolean(gl && !gl.isContextLost());
+  });
+  test.skip(!webglAvailable, "WebGL is unavailable in this browser environment");
+
+  const pixelBlocks = page.getByRole("button", { name: "Pixel blocks" });
+  const smoothSolid = page.getByRole("button", { name: "Smooth solid" });
+  await pixelBlocks.click();
+  await expect(pixelBlocks).toHaveAttribute("aria-pressed", "true");
+  await smoothSolid.click();
+  await expect(smoothSolid).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => canvas.evaluate((element) => {
+    const canvasElement = element as HTMLCanvasElement;
+    const gl = canvasElement.getContext("webgl2") || canvasElement.getContext("webgl");
+    return Boolean(gl && !gl.isContextLost() && gl.drawingBufferWidth > 0 && gl.drawingBufferHeight > 0);
+  })).toBe(true);
+});
+
 test("theme toggle and mobile editor controls are usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/dashboard");
