@@ -42,7 +42,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   onReadyRef.current = onReady;
   const [wireframe, setWireframe] = useState(false);
   const [clayView, setClayView] = useState(false);
-  const [spin, setSpin] = useState(true);
+  const [spin, setSpin] = useState(false);
   const [stats, setStats] = useState<ThreePreviewStats | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
@@ -199,6 +199,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
         rearB / Math.max(1, rearSamples) / 255,
         SRGBColorSpace,
       );
+      const rearFaceColor = rearColor.clone().multiplyScalar(0.62);
       const sideColor = rearColor.clone().multiplyScalar(0.72);
 
       const positions = new Float32Array(sampleTotal * 2 * 3);
@@ -314,27 +315,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const solidTexture = new CanvasTexture(source);
       solidTexture.colorSpace = SRGBColorSpace;
 
-      // Retain the source's broad color layout on the reverse without carrying
-      // its fine detail around the curved surface. This keeps the back cohesive
-      // while avoiding the stretched bands produced by reusing the full image.
-      const rearLongSide = 96;
-      const rearScale = rearLongSide / Math.max(texW, texH);
-      const rearCanvas = document.createElement("canvas");
-      rearCanvas.width = Math.max(2, Math.round(texW * rearScale));
-      rearCanvas.height = Math.max(2, Math.round(texH * rearScale));
-      const rearContext = rearCanvas.getContext("2d");
-      if (!rearContext) return;
-      rearContext.imageSmoothingEnabled = true;
-      rearContext.filter = "blur(2px)";
-      rearContext.drawImage(source, 0, 0, rearCanvas.width, rearCanvas.height);
-      const rearTexture = new CanvasTexture(rearCanvas);
-      rearTexture.colorSpace = SRGBColorSpace;
-
       const frontMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
-      const rearMaterial = new MeshStandardMaterial({ map: rearTexture, color: 0xffffff, roughness: 0.88, vertexColors: true, side: DoubleSide });
+      const rearMaterial = new MeshStandardMaterial({ color: rearFaceColor, roughness: 0.92, vertexColors: true, side: DoubleSide });
       const sideMaterial = new MeshStandardMaterial({ color: sideColor, roughness: 0.82, vertexColors: true, side: DoubleSide });
       subject = new Mesh(geometry, [frontMaterial, rearMaterial, sideMaterial]);
-      disposables.push(geometry, frontMaterial, rearMaterial, sideMaterial, solidTexture, rearTexture);
+      disposables.push(geometry, frontMaterial, rearMaterial, sideMaterial, solidTexture);
       triangleCount = indices.length / 3;
       vertexCount = sampleTotal * 2;
     } else {
@@ -413,7 +398,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     controls.enableZoom = false;
     controls.enablePan = false;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    controls.autoRotate = !reducedMotion;
+    // Keep the artwork facing forward by default; users can opt into spin.
+    controls.autoRotate = false;
     controls.autoRotateSpeed = 0.8;
     controls.saveState();
 
