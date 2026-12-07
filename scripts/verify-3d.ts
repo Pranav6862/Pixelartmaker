@@ -28,6 +28,7 @@ function code(path: string): string {
 }
 
 const threePreview = code("components/editor/ThreePixelPreview.tsx");
+const voxelSurface = code("lib/voxel-surface.ts");
 const scrollAnimations = code("components/shared/ScrollAnimations.tsx");
 const editorCanvas = code("components/editor/EditorCanvas.tsx");
 const hero = code("components/marketing/Hero.tsx");
@@ -44,9 +45,9 @@ for (const [name, source] of [["ThreePixelPreview", threePreview]] as const) {
   // every InstancedMesh cube black (three r1xx shader chunks multiply by the
   // missing attribute). Per-instance setColorAt works without it.
   check(`${name}: vertexColors only with a geometry color attribute (black-cube regression)`, !/vertexColors/.test(source) || /setAttribute\("color"/.test(source));
-  check(`${name}: smooth-solid sidewalls use a separate untextured material`, source.includes("sideMaterial") && source.includes("geometry.addGroup"));
-  check(`${name}: smooth-solid starts front-facing without auto-spin`, source.includes("const [spin, setSpin] = useState(false)") && source.includes("controls.autoRotate = false"));
-  check(`${name}: uses InstancedMesh`, source.includes("InstancedMesh"));
+  check(`${name}: voxel mode builds a boundary-only closed surface`, source.includes("createVoxelSurface") && voxelSurface.includes("if (!isSolid(x, y"));
+  check(`${name}: voxel occupancy uses alpha > 128`, /gridData\[offset \+ 3\] > 128/.test(source));
+  check(`${name}: voxel surface has front and back caps`, voxelSurface.includes("zFront") && voxelSurface.includes("zBack"));
   check(`${name}: cancels requestAnimationFrame on unmount`, source.includes("cancelAnimationFrame"));
   check(`${name}: disposes GPU resources`, /\.dispose\(\)/.test(source));
   check(`${name}: respects prefers-reduced-motion`, source.includes("prefers-reduced-motion"));
