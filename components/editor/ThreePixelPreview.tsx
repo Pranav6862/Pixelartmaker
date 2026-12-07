@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AmbientLight, Box3, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, GridHelper, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
-import { createVoxelSurfaceData, voxelOccupancyFromRgba } from "@/lib/voxel-surface";
+import { AmbientLight, Box3, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { createVoxelSurface } from "@/lib/voxel-surface";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
@@ -135,7 +135,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     }
     const cubeEdge = pixelSize * stride * 0.85;
     const disposables: { dispose(): void }[] = [];
-    let subject: Mesh;
+    let subject: Mesh | InstancedMesh;
 
     if (texture) {
       // Showcase mode: a closed solid built from the artwork itself.
@@ -287,19 +287,16 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       // and boundary-only walls prevent gaps and internal faces between cells.
       const sampledWidth = Math.ceil(gridWidth / stride);
       const sampledHeight = Math.ceil(gridHeight / stride);
-      const colors = new Uint8Array(sampledWidth * sampledHeight * 4);
+      const solid = new Uint8Array(sampledWidth * sampledHeight);
+      const colors = new Uint8Array(solid.length * 4);
       for (let sy = 0; sy < sampledHeight; sy++) for (let sx = 0; sx < sampledWidth; sx++) {
         const offset = ((sy * stride) * gridWidth + sx * stride) * 4;
         const i = sy * sampledWidth + sx;
+        if (gridData[offset + 3] > 128) solid[i] = 1;
         colors.set(gridData.subarray(offset, offset + 4), i * 4);
       }
-      const solid = voxelOccupancyFromRgba(colors, sampledWidth * sampledHeight);
       const maxDepth = Math.min(gridWidth, gridHeight) * pixelSize * 0.14;
-      const surface = createVoxelSurfaceData(sampledWidth, sampledHeight, pixelSize * stride, maxDepth, solid, colors);
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new BufferAttribute(surface.positions, 3));
-      geometry.setAttribute("color", new BufferAttribute(surface.colors, 3));
-      geometry.computeVertexNormals();
+      const geometry = createVoxelSurface(sampledWidth, sampledHeight, pixelSize * stride, maxDepth, solid, colors);
       const voxelMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, vertexColors: true });
       const mesh = new Mesh(geometry, voxelMaterial);
       triangleCount = geometry.getIndex()?.count ? geometry.getIndex()!.count / 3 : geometry.getAttribute("position").count / 3;
@@ -375,8 +372,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     // View controls drive the live scene without rebuilding it.
     const subjectMaterials = (Array.isArray(subject.material) ? subject.material : [subject.material]) as (MeshBasicMaterial | MeshStandardMaterial)[];
     const savedMaps = subjectMaterials.map((material) => material.map ?? null);
-    const subjectColors = subject.geometry.getAttribute("color");
-    const savedVertexColors = subjectColors?.array.slice(0) as Float32Array | undefined;
+    const savedInstanceColors = subject instanceof InstancedMesh ? subject.instanceColor?.array.slice(0) : undefined;
     apiRef.current = {
       setWireframe(on) {
         for (const material of subjectMaterials) material.wireframe = on;
@@ -388,11 +384,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           material.color.set(on ? 0xd8d1c4 : 0xffffff);
           material.needsUpdate = true;
         }
-        if (subjectColors && savedVertexColors) {
-          const colors = subjectColors.array as Float32Array;
-          if (on) colors.fill(1);
-          else colors.set(savedVertexColors);
-          subjectColors.needsUpdate = true;
+        if (subject instanceof InstancedMesh && subject.instanceColor && savedInstanceColors) {
+          const colors = subject.instanceColor.array as Float32Array;
+          if (on) {
+            for (let i = 0; i < colors.length; i += 3) {
+              colors[i] = 0.85;
+              colors[i + 1] = 0.82;
+              colors[i + 2] = 0.76;
+            }
+          } else {
+            colors.set(savedInstanceColors);
+          }
+          subject.instanceColor.needsUpdate = true;
         }
       },
       setSpin(on) {
@@ -508,6 +511,9 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       controls.dispose();
       introTween?.pause();
       scene.remove(subject);
+      // The instanced block mesh owns GPU instance buffers beyond its geometry
+      // and material; dispose it so replacing artwork never leaks them.
+      if (subject instanceof InstancedMesh) subject.dispose();
       for (const item of disposables) item.dispose();
       // The effect also restarts when the form or render changes, reusing this
       // canvas. Force-losing its WebGL context here makes the next renderer
