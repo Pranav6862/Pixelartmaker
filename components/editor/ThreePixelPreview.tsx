@@ -569,16 +569,20 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   return (
     <div
       ref={containerRef}
-      className={chrome ? "relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft" : "relative h-full w-full overflow-hidden"}
+      className={chrome ? "relative flex h-auto min-h-64 w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft sm:h-full" : "relative h-full w-full overflow-hidden"}
     >
-      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
-      {chrome ? (
-        <>
+      <div className={chrome ? "relative h-[min(55vh,28rem)] min-h-64 w-full flex-none overflow-hidden sm:h-full sm:min-h-0 sm:flex-1" : "absolute inset-0"}>
+        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
+        {chrome ? (
           <span className="pointer-events-none absolute bottom-4 left-4 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
             Drag to rotate
           </span>
+        ) : null}
+      </div>
+      {chrome ? (
+        <>
           {showNudge && !wireframe && stats ? (
-            <div className="absolute inset-x-0 bottom-16 z-10 flex justify-center px-4 sm:bottom-20">
+            <div className="relative order-2 z-10 flex justify-center px-3 py-2 sm:absolute sm:inset-x-0 sm:bottom-20 sm:order-none sm:px-4 sm:py-0">
               <button
                 type="button"
                 onClick={() => { setWireframe(true); setShowNudge(false); }}
@@ -588,8 +592,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
               </button>
             </div>
           ) : null}
-          <div className="absolute inset-x-0 top-4 z-10 flex flex-wrap items-center justify-center gap-2 px-4">
-            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-charcoal-900/90 px-2 py-2 backdrop-blur sm:absolute sm:inset-x-0 sm:top-4 sm:border-0 sm:bg-transparent sm:px-4 sm:py-0">
+            <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
               <button type="button" onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${wireframe ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Wireframe</button>
               <button type="button" onClick={() => setClayView((value) => !value)} aria-pressed={clayView} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${clayView ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Clay</button>
               <button type="button" onClick={() => setSpin((value) => !value)} aria-pressed={spin} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${spin ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Spin</button>
