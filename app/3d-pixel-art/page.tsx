@@ -7,12 +7,12 @@ import Footer from "@/components/shared/Footer";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
-  title: "3D Pixel Art Maker — Turn Images into Rotatable 3D Pixel Art",
-  description: "Image to 3D pixel art in your browser. Convert a photo or PNG into a rotatable 3D pixel model, switch between pixel blocks and smooth solid forms, and export GLB, OBJ, STL or PNG. Free, no upload.",
+  title: "3D Pixel Art Creator & Maker",
+  description: "Use this free 3D pixel art creator to turn a photo, drawing or logo into rotatable 3D pixel art. Choose pixel blocks or a smooth solid, then export GLB, OBJ, STL or PNG in your browser.",
   alternates: siteUrl ? { canonical: "/3d-pixel-art" } : undefined,
   openGraph: {
-    title: "Create Rotatable 3D Pixel Art",
-    description: "Turn any image into a rotatable 3D pixel form and export GLB, OBJ or STL. In your browser, free.",
+    title: "Free 3D Pixel Art Creator & Maker",
+    description: "Create rotatable 3D pixel art from a photo, drawing or logo. Choose voxel-style blocks or a smooth solid, and export your model in your browser.",
     images: siteUrl ? [`${siteUrl}/examples/showcase-3d.png`] : undefined,
   },
 };
@@ -61,11 +61,11 @@ export default function ThreeDPixelArtPage() {
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
           <p className="eyebrow">Pixel Art Maker tool</p>
-          <h1>3D pixel art maker</h1>
+          <h1>3D pixel art creator &amp; maker</h1>
           <p className="lead">
-            Turn any image into a rotatable 3D pixel object — in your browser, for free. Convert the image
-            to pixel art first, then switch to the 3D view to see it as pixel blocks or a smooth solid form
-            with real depth from every angle, and export GLB, OBJ, STL or PNG.
+            Use this free 3D pixel art creator to turn a photo, drawing or logo into a rotatable 3D pixel
+            object. Convert the image to pixel art first, then switch to the 3D view for voxel-style blocks
+            or a smooth solid, and export GLB, OBJ, STL or PNG right in your browser.
           </p>
           <p>
             <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
