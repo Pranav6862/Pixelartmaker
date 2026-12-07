@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AmbientLight, Box3, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
-import { createVoxelSurface } from "@/lib/voxel-surface";
+import { AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
@@ -43,7 +42,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   onReadyRef.current = onReady;
   const [wireframe, setWireframe] = useState(false);
   const [clayView, setClayView] = useState(false);
-  const [spin, setSpin] = useState(true);
+  const [spin, setSpin] = useState(false);
   const [stats, setStats] = useState<ThreePreviewStats | null>(null);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
@@ -176,6 +175,29 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           solid[y * sampleW + x] = sourcePixels[(py * texW + px) * 4 + 3] >= 128 ? 1 : 0;
         }
       }
+      let colorR = 0;
+      let colorG = 0;
+      let colorB = 0;
+      let colorSamples = 0;
+      for (let i = 0; i < sampleTotal; i++) {
+        if (!solid[i]) continue;
+        const x = i % sampleW;
+        const y = Math.floor(i / sampleW);
+        const px = Math.min(texW - 1, Math.floor(((x + 0.5) / sampleW) * texW));
+        const py = Math.min(texH - 1, Math.floor(((y + 0.5) / sampleH) * texH));
+        const p = (py * texW + px) * 4;
+        colorR += sourcePixels[p];
+        colorG += sourcePixels[p + 1];
+        colorB += sourcePixels[p + 2];
+        colorSamples++;
+      }
+      const rearColor = new Color().setRGB(
+        colorR / Math.max(1, colorSamples) / 255,
+        colorG / Math.max(1, colorSamples) / 255,
+        colorB / Math.max(1, colorSamples) / 255,
+        SRGBColorSpace,
+      );
+      const sideColor = rearColor.clone().multiplyScalar(0.72);
       const bevelCells = Math.max(3, Math.round((7 * sampleW) / gridWidth));
       const sampleDist = chamferDistance(sampleW, sampleH, solid);
       const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.07;
@@ -183,7 +205,9 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const positions = new Float32Array(sampleTotal * 2 * 3);
       const uvs = new Float32Array(sampleTotal * 2 * 2);
       const colors = new Float32Array(sampleTotal * 2 * 3);
-      const indices: number[] = [];
+      const frontIndices: number[] = [];
+      const rearIndices: number[] = [];
+      const sideIndices: number[] = [];
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
           const i = y * sampleW + x;
@@ -212,18 +236,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const c = a + sampleW;
           const d = c + 1;
           if (!(solid[a] || solid[b] || solid[c] || solid[d])) continue;
-          indices.push(a, c, b, b, c, d);
+          frontIndices.push(a, c, b, b, c, d);
           const A = sampleTotal + a;
           const B = sampleTotal + b;
           const C = sampleTotal + c;
           const D = sampleTotal + d;
-          indices.push(A, B, C, B, D, C);
+          rearIndices.push(A, B, C, B, D, C);
         }
       }
       // Side walls stitch the front surface to the back along the silhouette
       // so the solid is closed from every angle — no see-through at the rim.
       const wall = (a: number, b: number) => {
-        indices.push(a, b, sampleTotal + b, a, sampleTotal + b, sampleTotal + a);
+        sideIndices.push(a, b, sampleTotal + b, a, sampleTotal + b, sampleTotal + a);
       };
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
@@ -239,7 +263,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const geometry = new BufferGeometry();
       geometry.setAttribute("position", new BufferAttribute(positions, 3));
       geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
+      const indices = [...frontIndices, ...rearIndices, ...sideIndices];
       geometry.setIndex(indices);
+      geometry.addGroup(0, frontIndices.length, 0);
+      geometry.addGroup(frontIndices.length, rearIndices.length, 1);
+      geometry.addGroup(frontIndices.length + rearIndices.length, sideIndices.length, 2);
       geometry.computeVertexNormals();
       // Bake soft shading into vertex colors so slopes and the back read as
       // gently lit while the texture itself stays the exact artwork.
@@ -284,32 +312,57 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       sourceContext.putImageData(sourceImage, 0, 0);
       const solidTexture = new CanvasTexture(source);
       solidTexture.colorSpace = SRGBColorSpace;
-      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
-      subject = new Mesh(geometry, solidMaterial);
-      disposables.push(geometry, solidMaterial, solidTexture);
+      const frontMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
+      const rearMaterial = new MeshStandardMaterial({ color: rearColor.clone().multiplyScalar(0.72), roughness: 0.92, vertexColors: true, side: DoubleSide });
+      const sideMaterial = new MeshStandardMaterial({ color: sideColor, roughness: 0.84, vertexColors: true, side: DoubleSide });
+      subject = new Mesh(geometry, [frontMaterial, rearMaterial, sideMaterial]);
+      disposables.push(geometry, frontMaterial, rearMaterial, sideMaterial, solidTexture);
       triangleCount = indices.length / 3;
       vertexCount = sampleTotal * 2;
     } else {
-      // One indexed occupancy grid defines the voxel shell. Shared-depth caps
-      // and boundary-only walls prevent gaps and internal faces between cells.
-      const sampledWidth = Math.ceil(gridWidth / stride);
-      const sampledHeight = Math.ceil(gridHeight / stride);
-      const solid = new Uint8Array(sampledWidth * sampledHeight);
-      const colors = new Uint8Array(solid.length * 4);
-      for (let sy = 0; sy < sampledHeight; sy++) for (let sx = 0; sx < sampledWidth; sx++) {
-        const offset = ((sy * stride) * gridWidth + sx * stride) * 4;
-        const i = sy * sampledWidth + sx;
-        if (gridData[offset + 3] > 128) solid[i] = 1;
-        colors.set(gridData.subarray(offset, offset + 4), i * 4);
-      }
+      // Voxel mode (studio): one cube per sampled pixel via InstancedMesh.
+      // Note: per-instance colors (setColorAt) work without `vertexColors:
+      // true` — enabling it without a geometry color attribute renders every
+      // cube black.
+      const boxGeometry = new BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
+      const voxelMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+      const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
+      const instancedMesh = new InstancedMesh(boxGeometry, voxelMaterial, capacity);
       const maxDepth = Math.min(gridWidth, gridHeight) * pixelSize * 0.14;
-      const geometry = createVoxelSurface(sampledWidth, sampledHeight, pixelSize * stride, maxDepth, solid, colors);
-      const voxelMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, vertexColors: true });
-      const mesh = new Mesh(geometry, voxelMaterial);
-      triangleCount = geometry.getIndex()?.count ? geometry.getIndex()!.count / 3 : geometry.getAttribute("position").count / 3;
-      vertexCount = geometry.getAttribute("position").count;
-      subject = mesh;
-      disposables.push(geometry, voxelMaterial);
+      const faceZ = maxDepth / 2;
+      const color = new Color();
+      const matrix = new Matrix4();
+      const position = new Vector3();
+      const orientation = new Quaternion();
+      const scale = new Vector3();
+      let count = 0;
+      for (let y = 0; y < gridHeight; y += stride) {
+        for (let x = 0; x < gridWidth; x += stride) {
+          const offset = (y * gridWidth + x) * 4;
+          if (gridData[offset + 3] === 0) continue; // skip transparent cells
+          color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
+          const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
+          const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
+          const depth = maxDepth * (0.45 + 0.55 * Math.sqrt(bevel)) * (0.92 + 0.16 * luma);
+          position.set(
+            (x - gridWidth / 2) * pixelSize,
+            -(y - gridHeight / 2) * pixelSize,
+            faceZ - depth / 2
+          );
+          scale.set(1, 1, depth / cubeEdge);
+          matrix.compose(position, orientation, scale);
+          instancedMesh.setMatrixAt(count, matrix);
+          instancedMesh.setColorAt(count, color);
+          count++;
+        }
+      }
+      instancedMesh.count = count;
+      instancedMesh.instanceMatrix.needsUpdate = true;
+      if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
+      triangleCount = count * 12;
+      vertexCount = count * 24;
+      subject = instancedMesh;
+      disposables.push(boxGeometry, voxelMaterial);
     }
     scene.add(subject);
 
@@ -342,7 +395,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     controls.enableZoom = false;
     controls.enablePan = false;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    controls.autoRotate = !reducedMotion;
+    // Keep a single-image relief facing forward until the user chooses to rotate it.
+    controls.autoRotate = false;
     controls.autoRotateSpeed = 0.8;
     controls.saveState();
 
