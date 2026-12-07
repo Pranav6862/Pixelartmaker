@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AmbientLight, Box3, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, GridHelper, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
-import { createVoxelSurfaceData, voxelOccupancyFromRgba } from "@/lib/voxel-surface";
+import { AmbientLight, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
@@ -98,8 +97,12 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     fillLight.position.set(-6, -4, 6);
     scene.add(fillLight);
 
-    // Chamfer distance from an artwork's silhouette edge, used to ease the
-    // showcase solid's front bulge toward its outer boundary.
+    // How deep each cell sits inside the silhouette (0 at the edge) — the
+    // shared basis for the smooth solid and the voxel body's bevel.
+    const mask = new Uint8Array(totalCells);
+    for (let i = 0; i < totalCells; i++) mask[i] = gridData[i * 4 + 3] === 0 ? 0 : 1;
+    // Distance from the silhouette edge (0 at the edge): the shared basis for
+    // the smooth solid's bulge and the voxel body's bevel.
     function chamferDistance(w: number, h: number, m: Uint8Array): Float32Array {
       const d = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) d[i] = m[i] ? 1e9 : 0;
@@ -133,9 +136,12 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       }
       return d;
     }
+    const dist = chamferDistance(gridWidth, gridHeight, mask);
+    const BEVEL_CELLS = 7;
+
     const cubeEdge = pixelSize * stride * 0.85;
     const disposables: { dispose(): void }[] = [];
-    let subject: Mesh;
+    let subject: Mesh | InstancedMesh;
 
     if (texture) {
       // Showcase mode: a closed solid built from the artwork itself.
@@ -283,29 +289,49 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       triangleCount = indices.length / 3;
       vertexCount = sampleTotal * 2;
     } else {
-      // One indexed occupancy grid defines the voxel shell. Shared-depth caps
-      // and boundary-only walls prevent gaps and internal faces between cells.
-      const sampledWidth = Math.ceil(gridWidth / stride);
-      const sampledHeight = Math.ceil(gridHeight / stride);
-      const colors = new Uint8Array(sampledWidth * sampledHeight * 4);
-      for (let sy = 0; sy < sampledHeight; sy++) for (let sx = 0; sx < sampledWidth; sx++) {
-        const offset = ((sy * stride) * gridWidth + sx * stride) * 4;
-        const i = sy * sampledWidth + sx;
-        colors.set(gridData.subarray(offset, offset + 4), i * 4);
-      }
-      const solid = voxelOccupancyFromRgba(colors, sampledWidth * sampledHeight);
+      // Voxel mode (studio): one cube per sampled pixel via InstancedMesh.
+      // Note: per-instance colors (setColorAt) work without `vertexColors:
+      // true` — enabling it without a geometry color attribute renders every
+      // cube black.
+      const boxGeometry = new BoxGeometry(cubeEdge, cubeEdge, cubeEdge);
+      const voxelMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
+      const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
+      const instancedMesh = new InstancedMesh(boxGeometry, voxelMaterial, capacity);
       const maxDepth = Math.min(gridWidth, gridHeight) * pixelSize * 0.14;
-      const surface = createVoxelSurfaceData(sampledWidth, sampledHeight, pixelSize * stride, maxDepth, solid, colors);
-      const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new BufferAttribute(surface.positions, 3));
-      geometry.setAttribute("color", new BufferAttribute(surface.colors, 3));
-      geometry.computeVertexNormals();
-      const voxelMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, vertexColors: true });
-      const mesh = new Mesh(geometry, voxelMaterial);
-      triangleCount = geometry.getIndex()?.count ? geometry.getIndex()!.count / 3 : geometry.getAttribute("position").count / 3;
-      vertexCount = geometry.getAttribute("position").count;
-      subject = mesh;
-      disposables.push(geometry, voxelMaterial);
+      const faceZ = maxDepth / 2;
+      const color = new Color();
+      const matrix = new Matrix4();
+      const position = new Vector3();
+      const orientation = new Quaternion();
+      const scale = new Vector3();
+      let count = 0;
+      for (let y = 0; y < gridHeight; y += stride) {
+        for (let x = 0; x < gridWidth; x += stride) {
+          const offset = (y * gridWidth + x) * 4;
+          if (gridData[offset + 3] === 0) continue; // skip transparent cells
+          color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
+          const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
+          const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
+          const depth = maxDepth * (0.45 + 0.55 * Math.sqrt(bevel)) * (0.92 + 0.16 * luma);
+          position.set(
+            (x - gridWidth / 2) * pixelSize,
+            -(y - gridHeight / 2) * pixelSize,
+            faceZ - depth / 2
+          );
+          scale.set(1, 1, depth / cubeEdge);
+          matrix.compose(position, orientation, scale);
+          instancedMesh.setMatrixAt(count, matrix);
+          instancedMesh.setColorAt(count, color);
+          count++;
+        }
+      }
+      instancedMesh.count = count;
+      instancedMesh.instanceMatrix.needsUpdate = true;
+      if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
+      triangleCount = count * 12;
+      vertexCount = count * 24;
+      subject = instancedMesh;
+      disposables.push(boxGeometry, voxelMaterial);
     }
     scene.add(subject);
 
@@ -375,8 +401,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     // View controls drive the live scene without rebuilding it.
     const subjectMaterials = (Array.isArray(subject.material) ? subject.material : [subject.material]) as (MeshBasicMaterial | MeshStandardMaterial)[];
     const savedMaps = subjectMaterials.map((material) => material.map ?? null);
-    const subjectColors = subject.geometry.getAttribute("color");
-    const savedVertexColors = subjectColors?.array.slice(0) as Float32Array | undefined;
+    const savedInstanceColors = subject instanceof InstancedMesh ? subject.instanceColor?.array.slice(0) : undefined;
     apiRef.current = {
       setWireframe(on) {
         for (const material of subjectMaterials) material.wireframe = on;
@@ -388,11 +413,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           material.color.set(on ? 0xd8d1c4 : 0xffffff);
           material.needsUpdate = true;
         }
-        if (subjectColors && savedVertexColors) {
-          const colors = subjectColors.array as Float32Array;
-          if (on) colors.fill(1);
-          else colors.set(savedVertexColors);
-          subjectColors.needsUpdate = true;
+        if (subject instanceof InstancedMesh && subject.instanceColor && savedInstanceColors) {
+          const colors = subject.instanceColor.array as Float32Array;
+          if (on) {
+            for (let i = 0; i < colors.length; i += 3) {
+              colors[i] = 0.85;
+              colors[i + 1] = 0.82;
+              colors[i + 2] = 0.76;
+            }
+          } else {
+            colors.set(savedInstanceColors);
+          }
+          subject.instanceColor.needsUpdate = true;
         }
       },
       setSpin(on) {
@@ -508,6 +540,9 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       controls.dispose();
       introTween?.pause();
       scene.remove(subject);
+      // The instanced block mesh owns GPU instance buffers beyond its geometry
+      // and material; dispose it so replacing artwork never leaks them.
+      if (subject instanceof InstancedMesh) subject.dispose();
       for (const item of disposables) item.dispose();
       // The effect also restarts when the form or render changes, reusing this
       // canvas. Force-losing its WebGL context here makes the next renderer
@@ -534,20 +569,16 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   return (
     <div
       ref={containerRef}
-      className={chrome ? "relative flex h-auto min-h-64 w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft sm:h-full" : "relative h-full w-full overflow-hidden"}
+      className={chrome ? "relative h-full min-h-64 w-full overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-charcoal-800 to-charcoal-900 shadow-soft" : "relative h-full w-full overflow-hidden"}
     >
-      <div className={chrome ? "relative h-[min(55vh,28rem)] min-h-64 w-full flex-none overflow-hidden sm:h-full sm:min-h-0 sm:flex-1" : "absolute inset-0"}>
-        <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
-        {chrome ? (
+      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab active:cursor-grabbing" aria-label="3D pixel art preview" />
+      {chrome ? (
+        <>
           <span className="pointer-events-none absolute bottom-4 left-4 rounded-lg bg-charcoal-900/80 px-3 py-1 text-xs font-medium text-accent-cyan backdrop-blur">
             Drag to rotate
           </span>
-        ) : null}
-      </div>
-      {chrome ? (
-        <>
           {showNudge && !wireframe && stats ? (
-            <div className="relative order-2 z-10 flex justify-center px-3 py-2 sm:absolute sm:inset-x-0 sm:bottom-20 sm:order-none sm:px-4 sm:py-0">
+            <div className="absolute inset-x-0 bottom-16 z-10 flex justify-center px-4 sm:bottom-20">
               <button
                 type="button"
                 onClick={() => { setWireframe(true); setShowNudge(false); }}
@@ -557,8 +588,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
               </button>
             </div>
           ) : null}
-          <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-charcoal-900/90 px-2 py-2 backdrop-blur sm:absolute sm:inset-x-0 sm:top-4 sm:border-0 sm:bg-transparent sm:px-4 sm:py-0">
-            <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+          <div className="absolute inset-x-0 top-4 z-10 flex flex-wrap items-center justify-center gap-2 px-4">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
               <button type="button" onClick={() => setWireframe((value) => !value)} aria-pressed={wireframe} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${wireframe ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Wireframe</button>
               <button type="button" onClick={() => setClayView((value) => !value)} aria-pressed={clayView} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${clayView ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Clay</button>
               <button type="button" onClick={() => setSpin((value) => !value)} aria-pressed={spin} className={`glass-btn rounded-lg px-2.5 py-1 text-xs font-medium ${spin ? "text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Spin</button>
