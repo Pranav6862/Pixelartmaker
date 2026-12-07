@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AmbientLight, Box3, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { AmbientLight, Box3, BufferAttribute, BufferGeometry, CanvasTexture, DirectionalLight, DoubleSide, GridHelper, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { createVoxelSurface } from "@/lib/voxel-surface";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
@@ -98,12 +98,8 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     fillLight.position.set(-6, -4, 6);
     scene.add(fillLight);
 
-    // How deep each cell sits inside the silhouette (0 at the edge) — the
-    // shared basis for the smooth solid and the voxel body's bevel.
-    const mask = new Uint8Array(totalCells);
-    for (let i = 0; i < totalCells; i++) mask[i] = gridData[i * 4 + 3] === 0 ? 0 : 1;
-    // Distance from the silhouette edge (0 at the edge): the shared basis for
-    // the smooth solid's bulge and the voxel body's bevel.
+    // Chamfer distance from an artwork's silhouette edge, used to ease the
+    // showcase solid's front bulge toward its outer boundary.
     function chamferDistance(w: number, h: number, m: Uint8Array): Float32Array {
       const d = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) d[i] = m[i] ? 1e9 : 0;
@@ -137,9 +133,6 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       }
       return d;
     }
-    const dist = chamferDistance(gridWidth, gridHeight, mask);
-    const BEVEL_CELLS = 7;
-
     const cubeEdge = pixelSize * stride * 0.85;
     const disposables: { dispose(): void }[] = [];
     let subject: Mesh | InstancedMesh;
