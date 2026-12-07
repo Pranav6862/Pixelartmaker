@@ -144,10 +144,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     let subject: Mesh | InstancedMesh;
 
     if (texture) {
-      // Showcase mode: a closed, shallow relief built from the artwork itself.
-      // The artwork's alpha defines the silhouette; its texture stays on the
-      // front and wraps the softly rounded rear surface. A single image cannot
-      // reveal true hidden geometry, so keep the back contour restrained.
+      // Showcase mode: a closed solid built from the artwork itself.
+      // The artwork's alpha defines the silhouette at high resolution; its own
+      // pixels are mapped onto a gently inflated front surface with a flat
+      // back and side walls stitched along the edge — smooth, crisp, and
+      // solid from every angle.
       const texW = (texture as HTMLImageElement).naturalWidth || texture.width || 1;
       const texH = (texture as HTMLImageElement).naturalHeight || texture.height || 1;
       const sampleLong = 288;
@@ -198,9 +199,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const j = (sampleTotal + i) * 3;
           positions[j] = wx;
           positions[j + 1] = wy;
-          // Give the back a subtle convex contour instead of the flat-card
-          // profile; this reads as a solid when the user rotates edge-on.
-          positions[j + 2] = -maxBulge / 2 - maxBulge * 0.18 * Math.sqrt(bevel);
+          positions[j + 2] = -maxBulge / 2;
           uvs[(sampleTotal + i) * 2] = u;
           uvs[(sampleTotal + i) * 2 + 1] = v;
         }
