@@ -313,11 +313,28 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       sourceContext.putImageData(sourceImage, 0, 0);
       const solidTexture = new CanvasTexture(source);
       solidTexture.colorSpace = SRGBColorSpace;
+
+      // Retain the source's broad color layout on the reverse without carrying
+      // its fine detail around the curved surface. This keeps the back cohesive
+      // while avoiding the stretched bands produced by reusing the full image.
+      const rearLongSide = 96;
+      const rearScale = rearLongSide / Math.max(texW, texH);
+      const rearCanvas = document.createElement("canvas");
+      rearCanvas.width = Math.max(2, Math.round(texW * rearScale));
+      rearCanvas.height = Math.max(2, Math.round(texH * rearScale));
+      const rearContext = rearCanvas.getContext("2d");
+      if (!rearContext) return;
+      rearContext.imageSmoothingEnabled = true;
+      rearContext.filter = "blur(2px)";
+      rearContext.drawImage(source, 0, 0, rearCanvas.width, rearCanvas.height);
+      const rearTexture = new CanvasTexture(rearCanvas);
+      rearTexture.colorSpace = SRGBColorSpace;
+
       const frontMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
-      const rearMaterial = new MeshStandardMaterial({ color: rearColor, roughness: 0.88, vertexColors: true, side: DoubleSide });
+      const rearMaterial = new MeshStandardMaterial({ map: rearTexture, color: 0xffffff, roughness: 0.88, vertexColors: true, side: DoubleSide });
       const sideMaterial = new MeshStandardMaterial({ color: sideColor, roughness: 0.82, vertexColors: true, side: DoubleSide });
       subject = new Mesh(geometry, [frontMaterial, rearMaterial, sideMaterial]);
-      disposables.push(geometry, frontMaterial, rearMaterial, sideMaterial, solidTexture);
+      disposables.push(geometry, frontMaterial, rearMaterial, sideMaterial, solidTexture, rearTexture);
       triangleCount = indices.length / 3;
       vertexCount = sampleTotal * 2;
     } else {
