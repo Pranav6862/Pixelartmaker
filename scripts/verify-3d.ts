@@ -45,7 +45,6 @@ for (const [name, source] of [["ThreePixelPreview", threePreview]] as const) {
   // missing attribute). Per-instance setColorAt works without it.
   check(`${name}: vertexColors only with a geometry color attribute (black-cube regression)`, !/vertexColors/.test(source) || /setAttribute\("color"/.test(source));
   check(`${name}: smooth-solid rear follows a convex contour instead of a flat card`, source.includes("maxBulge * 0.18 * Math.sqrt(bevel)"));
-  check(`${name}: source texture is isolated to the front face`, source.includes("rearMaterial") && source.includes("sideMaterial") && source.includes("geometry.addGroup"));
   check(`${name}: uses InstancedMesh`, source.includes("InstancedMesh"));
   check(`${name}: cancels requestAnimationFrame on unmount`, source.includes("cancelAnimationFrame"));
   check(`${name}: disposes GPU resources`, /\.dispose\(\)/.test(source));

@@ -177,36 +177,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const bevelCells = Math.max(3, Math.round((7 * sampleW) / gridWidth));
       const sampleDist = chamferDistance(sampleW, sampleH, solid);
       const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.07;
-      let rearR = 0;
-      let rearG = 0;
-      let rearB = 0;
-      let rearSamples = 0;
-      for (let i = 0; i < sampleTotal; i++) {
-        if (!solid[i]) continue;
-        const x = i % sampleW;
-        const y = Math.floor(i / sampleW);
-        const px = Math.min(texW - 1, Math.floor(((x + 0.5) / sampleW) * texW));
-        const py = Math.min(texH - 1, Math.floor(((y + 0.5) / sampleH) * texH));
-        const p = (py * texW + px) * 4;
-        rearR += sourcePixels[p];
-        rearG += sourcePixels[p + 1];
-        rearB += sourcePixels[p + 2];
-        rearSamples++;
-      }
-      const rearColor = new Color().setRGB(
-        rearR / Math.max(1, rearSamples) / 255,
-        rearG / Math.max(1, rearSamples) / 255,
-        rearB / Math.max(1, rearSamples) / 255,
-        SRGBColorSpace,
-      );
-      const sideColor = rearColor.clone().multiplyScalar(0.72);
 
       const positions = new Float32Array(sampleTotal * 2 * 3);
       const uvs = new Float32Array(sampleTotal * 2 * 2);
       const colors = new Float32Array(sampleTotal * 2 * 3);
-      const frontIndices: number[] = [];
-      const rearIndices: number[] = [];
-      const sideIndices: number[] = [];
+      const indices: number[] = [];
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
           const i = y * sampleW + x;
@@ -237,18 +212,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const c = a + sampleW;
           const d = c + 1;
           if (!(solid[a] || solid[b] || solid[c] || solid[d])) continue;
-          frontIndices.push(a, c, b, b, c, d);
+          indices.push(a, c, b, b, c, d);
           const A = sampleTotal + a;
           const B = sampleTotal + b;
           const C = sampleTotal + c;
           const D = sampleTotal + d;
-          rearIndices.push(A, B, C, B, D, C);
+          indices.push(A, B, C, B, D, C);
         }
       }
       // Side walls stitch the front surface to the back along the silhouette
       // so the solid is closed from every angle — no see-through at the rim.
       const wall = (a: number, b: number) => {
-        sideIndices.push(a, b, sampleTotal + b, a, sampleTotal + b, sampleTotal + a);
+        indices.push(a, b, sampleTotal + b, a, sampleTotal + b, sampleTotal + a);
       };
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
@@ -264,11 +239,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const geometry = new BufferGeometry();
       geometry.setAttribute("position", new BufferAttribute(positions, 3));
       geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
-      const indices = [...frontIndices, ...rearIndices, ...sideIndices];
       geometry.setIndex(indices);
-      geometry.addGroup(0, frontIndices.length, 0);
-      geometry.addGroup(frontIndices.length, rearIndices.length, 1);
-      geometry.addGroup(frontIndices.length + rearIndices.length, sideIndices.length, 2);
       geometry.computeVertexNormals();
       // Bake soft shading into vertex colors so slopes and the back read as
       // gently lit while the texture itself stays the exact artwork.
@@ -313,11 +284,9 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       sourceContext.putImageData(sourceImage, 0, 0);
       const solidTexture = new CanvasTexture(source);
       solidTexture.colorSpace = SRGBColorSpace;
-      const frontMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
-      const rearMaterial = new MeshStandardMaterial({ color: rearColor, roughness: 0.88, vertexColors: true, side: DoubleSide });
-      const sideMaterial = new MeshStandardMaterial({ color: sideColor, roughness: 0.82, vertexColors: true, side: DoubleSide });
-      subject = new Mesh(geometry, [frontMaterial, rearMaterial, sideMaterial]);
-      disposables.push(geometry, frontMaterial, rearMaterial, sideMaterial, solidTexture);
+      const solidMaterial = new MeshBasicMaterial({ map: solidTexture, vertexColors: true, side: DoubleSide });
+      subject = new Mesh(geometry, solidMaterial);
+      disposables.push(geometry, solidMaterial, solidTexture);
       triangleCount = indices.length / 3;
       vertexCount = sampleTotal * 2;
     } else {
