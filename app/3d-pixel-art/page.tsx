@@ -7,17 +7,21 @@ import Footer from "@/components/shared/Footer";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
-  title: "3D Pixel Art Maker — Turn Images into Rotatable 3D Pixel Art",
-  description: "Image to 3D pixel art in your browser. Convert a photo or PNG into a rotatable 3D pixel model, switch between pixel blocks and smooth solid forms, and export GLB, OBJ, STL or PNG. Free, no upload.",
+  title: "3D Pixel Art Maker & Creator — Free Online Tool",
+  description: "Create 3D pixel art from an image with this free online 3D pixel art maker. Build rotatable pixel-block or smooth-solid models and export GLB, OBJ, STL or PNG.",
   alternates: siteUrl ? { canonical: "/3d-pixel-art" } : undefined,
   openGraph: {
-    title: "Create Rotatable 3D Pixel Art",
-    description: "Turn any image into a rotatable 3D pixel form and export GLB, OBJ or STL. In your browser, free.",
+    title: "Free 3D Pixel Art Maker & Creator",
+    description: "Create a rotatable 3D pixel model from an image with this free online maker. Export GLB, OBJ, STL or PNG in your browser.",
     images: siteUrl ? [`${siteUrl}/examples/showcase-3d.png`] : undefined,
   },
 };
 
 const faqs = [
+  {
+    question: "How do I create 3D pixel art online?",
+    answer: "Upload an image to the free online 3D pixel art maker, convert it with the pixel size and palette you want, then switch to 3D. Choose pixel blocks or a smooth solid, rotate the model, and export GLB, OBJ, STL or PNG. Processing happens in your browser.",
+  },
   {
     question: "Is this a voxel editor?",
     answer: "No. Pixel Art Maker converts an image into a 3D pixel form automatically — it does not offer hand-placed voxel editing. If you want to sculpt voxels cube by cube, a dedicated voxel editor is the right tool. If you want a photo or illustration turned into a 3D pixel object quickly, this is built for that.",
@@ -61,11 +65,11 @@ export default function ThreeDPixelArtPage() {
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
           <p className="eyebrow">Pixel Art Maker tool</p>
-          <h1>3D pixel art maker</h1>
+          <h1>3D pixel art maker and creator</h1>
           <p className="lead">
-            Turn any image into a rotatable 3D pixel object — in your browser, for free. Convert the image
-            to pixel art first, then switch to the 3D view to see it as pixel blocks or a smooth solid form
-            with real depth from every angle, and export GLB, OBJ, STL or PNG.
+            Use this free online 3D pixel art maker to create a rotatable model from an image. Convert it to
+            pixel art, switch to the 3D view, and choose pixel blocks or a smooth solid form. Export your
+            3D pixel art as GLB, OBJ, STL or PNG — all in your browser.
           </p>
           <p>
             <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
