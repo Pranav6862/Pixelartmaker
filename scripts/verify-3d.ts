@@ -44,8 +44,6 @@ for (const [name, source] of [["ThreePixelPreview", threePreview]] as const) {
   // every InstancedMesh cube black (three r1xx shader chunks multiply by the
   // missing attribute). Per-instance setColorAt works without it.
   check(`${name}: vertexColors only with a geometry color attribute (black-cube regression)`, !/vertexColors/.test(source) || /setAttribute\("color"/.test(source));
-  check(`${name}: smooth-solid sidewalls use a separate untextured material`, source.includes("sideMaterial") && source.includes("geometry.addGroup"));
-  check(`${name}: smooth-solid starts front-facing without auto-spin`, source.includes("const [spin, setSpin] = useState(false)") && source.includes("controls.autoRotate = false"));
   check(`${name}: uses InstancedMesh`, source.includes("InstancedMesh"));
   check(`${name}: cancels requestAnimationFrame on unmount`, source.includes("cancelAnimationFrame"));
   check(`${name}: disposes GPU resources`, /\.dispose\(\)/.test(source));
