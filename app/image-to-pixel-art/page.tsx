@@ -7,8 +7,8 @@ import Footer from "@/components/shared/Footer";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
-  title: "Image to Pixel Art Converter — Free, In-Browser, No Upload",
-  description: "Turn a PNG, JPEG or WebP into pixel art in your browser. Set pixel size, palette and dithering, compare before and after, and export PNG, SVG or code. No upload, no sign-up.",
+  title: "Image to Pixel Art Maker & Converter — Free Online",
+  description: "Make pixel art from photos, PNG, JPG, WebP or GIF in your browser. Adjust pixel size, colors and dithering, then export PNG, SVG or code with no sign-up.",
   alternates: siteUrl ? { canonical: "/image-to-pixel-art" } : undefined,
   openGraph: {
     title: "Image to Pixel Art Converter — Pixel Art Maker",
@@ -27,8 +27,8 @@ const faqs = [
     answer: "Yes. The converter, the palettes, the dithering modes and every export are free to use, with no account and no sign-up.",
   },
   {
-    question: "Does my image get uploaded anywhere?",
-    answer: "No. Pixel Art Maker reads your image in the browser and builds the result with the browser canvas. Nothing is sent to a server, and closing the tab clears the work unless you downloaded a file.",
+    question: "Does the converter upload my image?",
+    answer: "The editor processes your selected image in the browser and does not intentionally send it to Pixel Art Maker's image-processing service. Advertising, hosting, or analytics providers may still receive page and browser information; see the privacy policy for details.",
   },
   {
     question: "How do I get the best-looking result?",
@@ -87,9 +87,9 @@ export default function ImageToPixelArtPage() {
           <p className="eyebrow">Pixel Art Maker tool</p>
           <h1>Image to pixel art converter</h1>
           <p className="lead">
-            Turn a photo, illustration or screenshot into pixel art directly in your browser. Set the pixel
-            size, pick a palette, choose a dithering style, compare the result with the original, then
-            download it as PNG, SVG or ready-to-paste code. Free, no upload, no sign-up.
+            Use this free image to pixel art maker to turn a photo, illustration or screenshot into pixel
+            art in your browser. Set the pixel size, choose original or retro palette colors, adjust
+            dithering, compare the result, then download PNG, SVG or code. No account is needed.
           </p>
           <p>
             <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
@@ -123,8 +123,8 @@ export default function ImageToPixelArtPage() {
 
           <h2>How to convert an image to pixel art</h2>
           <ol>
-            <li><strong>Open the converter</strong> and drop in a PNG, JPEG or WebP. The file never leaves your device.</li>
-            <li><strong>Set the pixel size</strong> — the number of cells along the longest edge. Smaller grids read as retro icons; larger grids keep more detail.</li>
+            <li><strong>Open the converter</strong> and choose a PNG, JPEG, WebP, GIF, BMP or AVIF image. The editor reads it in your browser.</li>
+            <li><strong>Set the pixel size</strong> — smaller block sizes create a finer grid and keep more detail; larger sizes make chunkier pixels. The right balance depends on the subject and where you will use the result.</li>
             <li><strong>Choose a palette</strong> (Game Boy, SNES-inspired, Neon Sunset and more) or keep the original colors, and pick a dithering mode.</li>
             <li><strong>Compare and export</strong>. The before-and-after view shows exactly what changed; download the result as PNG, transparent PNG, SVG or code.</li>
           </ol>
@@ -146,6 +146,17 @@ export default function ImageToPixelArtPage() {
             limitations.
           </p>
 
+          <h2>Choose a pixel art style</h2>
+          <p>Start with the look you want, then tune the controls for your image. A preset changes pixel size, palette, color limit and dithering together; it is a starting point, not a one-click guarantee, because photos and illustrations contain different detail and contrast.</p>
+          <ul>
+            <li><strong>Photo:</strong> a finer grid and more colors help retain facial features, lighting and natural tones.</li>
+            <li><strong>Avatar or game sprite:</strong> chunkier blocks and dithering turned off often make the silhouette and small shapes easier to read.</li>
+            <li><strong>Handheld or 16-bit look:</strong> try the built-in Game Boy or SNES-inspired palette, then compare the result at its intended display size.</li>
+          </ul>
+
+          <h2>Image to pixel art generator for Minecraft references</h2>
+          <p>Use the converter to simplify a character, logo or landscape into a block-style reference for a Minecraft build. Tune the grid and colors until the shapes are easy to follow, then export a PNG to view beside your game. This creates a pixel-art image, not a Minecraft schematic, world file or automatic in-game build.</p>
+
           <h2>What people make with it</h2>
           <ul>
             <li><strong>Profile pictures and avatars</strong> — a 32–64 cell grid reads clearly at chat size.</li>
@@ -156,10 +167,11 @@ export default function ImageToPixelArtPage() {
 
           <h2>How your image is handled</h2>
           <p>
-            Pixel Art Maker runs entirely in your browser. The image is read by the page, processed with the
-            browser canvas, and shown back to you — there is no upload step and no server copy. Closing the
-            tab clears the work unless you downloaded a file. That means it is safe to convert private photos,
-            unreleased game art or client work.
+            The editor processes the selected image in your browser and does not intentionally upload it to
+            Pixel Art Maker&apos;s image-processing service. This does not mean the website collects no data:
+            hosting, advertising or analytics providers may process technical and page-use information when
+            their services run. Review the <Link href="/privacy">privacy policy</Link> before using the tool,
+            especially with sensitive images.
           </p>
 
           <h2>Frequently asked questions</h2>
