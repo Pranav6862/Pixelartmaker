@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OPEN_CONSENT_EVENT, useConsent, writeConsent } from "./consent";
-import { adsConfigured, analyticsConfigured } from "./ads-config";
+import { analyticsConfigured } from "./ads-config";
 
 // Stores a browser-level choice for this site's advertising and analytics scripts.
 // This lightweight control is not a certified CMP for regulated regions.
