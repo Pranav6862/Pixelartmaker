@@ -1,17 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useConsent, writeConsent } from "./consent";
+import { useEffect, useState } from "react";
+import { OPEN_CONSENT_EVENT, useConsent, writeConsent } from "./consent";
 import { adsConfigured, analyticsConfigured } from "./ads-config";
 
-// Asks once for advertising and analytics consent where those are configured.
-// The choice is stored locally and controls whether ad and analytics scripts load.
-
+// Stores a browser-level choice for this site's advertising and analytics scripts.
+// This lightweight control is not a certified CMP for regulated regions.
 export default function ConsentBanner() {
   const consent = useConsent();
-  const needed = adsConfigured() || analyticsConfigured();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const adsClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-3581278590246994";
+  const needed = Boolean(adsClient) || analyticsConfigured();
 
-  if (!needed || consent !== null) return null;
+  useEffect(() => {
+    const open = () => setSettingsOpen(true);
+    window.addEventListener(OPEN_CONSENT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, open);
+  }, []);
+
+  if (!needed || (consent !== null && !settingsOpen)) return null;
 
   return (
     <div
@@ -20,24 +28,26 @@ export default function ConsentBanner() {
       className="fixed bottom-4 left-1/2 z-[70] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal-800 p-4 shadow-soft sm:bottom-6"
     >
       <p className="text-sm leading-relaxed text-accent-ivory">
-        Pixel Art Maker keeps your images on your device. With your permission, Google may use cookies to
-        serve and measure advertising that supports the site. Read the{" "}
-        <Link href="/privacy" className="text-accent-cyan underline-offset-2 hover:underline">privacy policy</Link>.
+        With your permission, this site loads Google advertising scripts. Google and its partners may process
+        browser, device, page, and ad-interaction information and may use cookies or similar technologies as
+        described in their policies. Your image is processed in your browser and is not intentionally sent to
+        Google by the editor. Read our{" "}
+        <Link href="/privacy" className="text-accent-cyan underline-offset-2 hover:underline">privacy policy</Link>. This choice is stored in this browser; it is not a regional certified CMP.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => writeConsent("granted")}
+          onClick={() => { writeConsent("granted"); setSettingsOpen(false); }}
           className="inline-flex min-h-10 items-center justify-center rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110 active:scale-[0.98]"
         >
-          Allow ads
+          Allow advertising
         </button>
         <button
           type="button"
-          onClick={() => writeConsent("denied")}
+          onClick={() => { writeConsent("denied"); setSettingsOpen(false); }}
           className="glass-btn inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-sm font-medium text-muted-foreground transition hover:text-accent-ivory"
         >
-          No thanks
+          Decline
         </button>
       </div>
     </div>
