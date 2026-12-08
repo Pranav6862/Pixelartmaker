@@ -168,15 +168,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="privacy-overview" className="scroll-mt-24 border-y border-white/5 bg-charcoal-800/45 px-4 py-16 sm:px-6 lg:py-20">
-          <div className="scroll-reveal mx-auto max-w-4xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Privacy</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">How images and privacy work</h2>
-            <p className="mt-4 leading-7 text-muted-foreground">The editor processes selected image pixels in your browser with the Canvas API and does not intentionally upload them to a Pixel Art Maker image-processing service. There is no account registration or cloud image library in the current editor. This does not mean that no information is processed: the hosting provider and, when enabled, Google advertising or analytics services may receive technical, browser, page-use or ad-interaction information. Any consent experience depends on the production provider configuration and applicable settings; the site does not use a homemade, sitewide advertising prompt.</p>
-            <p className="mt-4 text-sm leading-6 text-muted-foreground">Providers may process information under their own policies, and we may not see every detail. Read the full <Link href="/privacy" className="text-accent-cyan hover:underline">Privacy Policy</Link> for details about images, advertising, local storage, third-party providers and your choices.</p>
-          </div>
-        </section>
-
         <section id="how-it-works" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.75fr_1.25fr]">
             <div className="scroll-reveal">
