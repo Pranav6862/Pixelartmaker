@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { AD_PLACEMENTS, ADS_ENABLED, adSlotId, adsConfigured, type AdPlacement } from "./ads-config";
-import { useConsent } from "./consent";
 
 // One labelled, space-reserved advertisement slot.
-// Renders nothing unless ads are enabled, configured and the visitor consented.
+// Renders nothing unless ads are enabled and configured.
 
 declare global {
   interface Window {
@@ -14,11 +13,10 @@ declare global {
 }
 
 export default function AdSlot({ placement }: { placement: AdPlacement }) {
-  const consent = useConsent();
   const config = AD_PLACEMENTS[placement];
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const slot = config ? adSlotId(config.slotEnv) : undefined;
-  const ready = Boolean(config?.enabled && ADS_ENABLED && client && slot && consent === "granted");
+  const ready = Boolean(config?.enabled && ADS_ENABLED && client && slot);
 
   useEffect(() => {
     if (!ready) return;
