@@ -151,7 +151,6 @@ function LivePair({ example, delay = 0 }: { example: LiveExample; delay?: number
       </div>
       <figcaption className="px-4 py-3.5">
         <p className="text-sm font-semibold text-accent-ivory">{example.caption}</p>
-        <p className="mt-1 text-xs text-muted-foreground">Rendered live in your browser with the same converter engine as the editor.</p>
       </figcaption>
     </WindowFrame>
   );
