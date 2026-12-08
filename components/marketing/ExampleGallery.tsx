@@ -5,7 +5,36 @@ import { type PixelSettings } from "@/lib/pixel-art";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const DEMO_SETTINGS: PixelSettings = { pixelSize: 6, colorCount: 16, palette: "Warm", dithering: "off" };
+type LiveExample = {
+  title: string;
+  source: string;
+  alt: string;
+  sourceLabel: string;
+  resultLabel: string;
+  settings: PixelSettings;
+  caption: string;
+};
+
+const LIVE_EXAMPLES: LiveExample[] = [
+  {
+    title: "Warm palette conversion",
+    source: "examples/example-ginger-cat.webp",
+    alt: "Ginger cat curled up before conversion",
+    sourceLabel: "Source image",
+    resultLabel: "Pixel Art Maker result",
+    settings: { pixelSize: 6, colorCount: 16, palette: "Warm", dithering: "floyd-steinberg" },
+    caption: "Warm palette · 16 colors · Floyd–Steinberg dithering",
+  },
+  {
+    title: "SNES-inspired conversion",
+    source: "examples/example-coastal-landscape.webp",
+    alt: "Coastal landscape before conversion",
+    sourceLabel: "Source image",
+    resultLabel: "Pixel Art Maker result",
+    settings: { pixelSize: 6, colorCount: 16, palette: "SNES-inspired", dithering: "bayer" },
+    caption: "SNES-inspired palette · 16 colors · Bayer dithering",
+  },
+];
 
 /** A slim title bar that makes each demo look like a small app window. */
 function WindowFrame({ title, delay = 0, children }: { title: string; delay?: number; children: ReactNode }) {
@@ -27,21 +56,7 @@ function WindowFrame({ title, delay = 0, children }: { title: string; delay?: nu
   );
 }
 
-function Caption({ title, chip }: { title: string; chip: string }) {
-  return (
-    <figcaption className="flex items-center justify-between gap-3 px-4 py-3.5">
-      <span className="text-sm font-semibold text-accent-ivory">{title}</span>
-      <span className="rounded-md border border-white/8 bg-charcoal-900 px-2 py-1 font-mono text-[10px] text-muted-foreground">{chip}</span>
-    </figcaption>
-  );
-}
-
-/**
- * The one live demo: the photo converts in the browser with the editor's own
- * pipeline, deferred until the page is idle. If this device can't run it, the
- * card degrades to a calm note instead of a broken preview.
- */
-function LivePair() {
+function LivePair({ example, delay = 0 }: { example: LiveExample; delay?: number }) {
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
@@ -59,7 +74,7 @@ function LivePair() {
           if (!cancelled) setFailed(true);
           return;
         }
-        // Defer the heavy work so page interaction stays smooth after paint.
+        // Defer conversion so the hero stays responsive while the page paints.
         await new Promise<void>((resolve) => {
           if (typeof window.requestIdleCallback === "function") {
             window.requestIdleCallback(() => resolve(), { timeout: 1500 });
@@ -68,9 +83,8 @@ function LivePair() {
           }
         });
         if (cancelled) return;
-        // Loaded on demand so the landing page ships without the quantize pipeline.
         const { renderPixelArt } = await import("@/lib/pixel-art");
-        const rendered = renderPixelArt(image, DEMO_SETTINGS);
+        const rendered = renderPixelArt(image, example.settings);
         canvas.width = rendered.width;
         canvas.height = rendered.height;
         const context = canvas.getContext("2d");
@@ -96,63 +110,50 @@ function LivePair() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [example]);
 
   return (
-    <WindowFrame title="Photo to pixel art">
+    <WindowFrame title={example.title} delay={delay}>
       <div className="grid grid-cols-2 gap-px bg-white/5">
-        <div className="relative bg-charcoal-900">
+        <div className="relative min-w-0 bg-charcoal-900">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imageRef}
-            src={`${BASE}/examples/example-ginger-cat.webp`}
-            alt="Ginger cat photo before conversion"
-            className="block h-64 w-full object-cover"
+            src={`${BASE}/${example.source}`}
+            alt={example.alt}
+            width={700}
+            height={420}
+            className="block h-48 w-full object-cover sm:h-56 lg:h-64"
             loading="lazy"
             decoding="async"
           />
-          <span className="absolute left-2 top-2 rounded-md bg-charcoal-900/80 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur">Photo</span>
+          <span className="absolute left-2 top-2 rounded-md bg-charcoal-900/80 px-2 py-1 text-[10px] font-medium text-muted-foreground backdrop-blur">{example.sourceLabel}</span>
         </div>
-        <div className="relative bg-charcoal-900">
+        <div className="relative min-w-0 bg-charcoal-900">
           {failed ? (
-            <div className="flex h-64 items-center justify-center px-4 text-center text-[11px] leading-relaxed text-muted-foreground">
-              Live conversion isn&apos;t available on this device — the studio will walk you through it step by step.
+            <div className="flex h-48 items-center justify-center px-3 text-center text-[11px] leading-relaxed text-muted-foreground sm:h-56 lg:h-64">
+              Live conversion isn&apos;t available on this device — open the studio to try it yourself.
             </div>
           ) : (
-            <canvas ref={canvasRef} className="pixelated-canvas block h-64 w-full object-cover" aria-label="Pixel art result — Warm palette" />
+            <canvas ref={canvasRef} className="pixelated-canvas block h-48 w-full object-cover sm:h-56 lg:h-64" aria-label={`${example.resultLabel}: ${example.caption}`} />
           )}
-          <span className="absolute left-2 top-2 rounded-md bg-accent-cyan/15 px-2 py-1 text-[10px] font-medium text-accent-cyan backdrop-blur">Pixel art</span>
+          <span className="absolute left-2 top-2 rounded-md bg-accent-cyan/15 px-2 py-1 text-[10px] font-medium text-accent-cyan backdrop-blur">{example.resultLabel}</span>
         </div>
       </div>
-      <Caption title="Ginger cat" chip="Warm palette" />
-
-    </WindowFrame>
-  );
-}
-
-function Showcase() {
-  return (
-    <WindowFrame title="gallery · finished piece" delay={0.15}>
-      <div className="relative bg-black">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`${BASE}/examples/showcase-3d.png`}
-          alt="3D-converted pixel art: a cabin at night rebuilt as chunky glowing cubes on a black grid"
-          className="block h-64 w-full object-cover"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      <Caption title="Night cabin, in 3D" chip="3D · showcase" />
+      <figcaption className="px-4 py-3.5">
+        <p className="text-sm font-semibold text-accent-ivory">{example.caption}</p>
+        <p className="mt-1 text-xs text-muted-foreground">Rendered live in your browser with the same converter engine as the editor.</p>
+      </figcaption>
     </WindowFrame>
   );
 }
 
 export default function ExampleGallery() {
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
-      <LivePair />
-      <Showcase />
+    <div className="grid gap-5 lg:grid-cols-2">
+      {LIVE_EXAMPLES.map((example, index) => (
+        <LivePair key={example.title} example={example} delay={index * 0.12} />
+      ))}
     </div>
   );
 }
