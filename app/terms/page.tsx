@@ -29,7 +29,6 @@ export default function TermsPage() {
           <p>Do not use the website to violate another person&apos;s rights, disrupt the service, attempt unauthorized access, or upload content that you are not permitted to use. Nothing in these terms gives Pixel Art Maker ownership of your source images or grants rights to third-party material contained in them.</p>
           <h2>Changes and contact</h2>
           <p>These terms may be updated as the service changes. Continued use after an update means you accept the revised terms to the extent allowed by applicable law. Contact details should be provided on the <a href="/contact">Contact page</a>.</p>
-          <p className="legal-note">This starter document is not legal advice. The site owner should have it reviewed for the jurisdiction and business model in which the website is published.</p>
         </article>
       </main>
       <Footer />
