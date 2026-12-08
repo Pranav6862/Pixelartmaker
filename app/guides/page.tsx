@@ -17,6 +17,9 @@ const articles = [
   { href: "/guides/floyd-steinberg-dithering", category: "Technique", title: "Floyd–Steinberg dithering, explained", description: "Understand error diffusion, when it can improve a gradient and when to leave it off." },
   { href: "/guides/pixel-art-export-sizes", category: "Exporting", title: "Pixel art export sizes and formats", description: "Compare PNG, transparent PNG, SVG, code and the four-palette comparison sheet." },
   { href: "/guides/fix-muddy-pixel-art", category: "Troubleshooting", title: "Fix muddy pixel art", description: "Why conversions lose clarity and the fix order that restores crisp, readable blocks." },
+  { href: "/guides/image-to-3d-voxel-stl-glb", category: "3D exporting", title: "Convert an image to a 3D voxel model", description: "Turn a converted image into a rotatable block-style model and choose GLB, OBJ or STL for your next tool." },
+  { href: "/guides/photo-to-minecraft-pixel-art-obj", category: "Game-art workflow", title: "Photo to Minecraft-style pixel art and OBJ", description: "Create a block-art reference and OBJ mesh, with clear notes on what the export does and does not generate." },
+  { href: "/guides/image-to-css-pixel-art-generator", category: "Web exporting", title: "Image to CSS pixel art generator", description: "Create a CSS snippet for displaying a converted pixel-art image on the web." },
 ];
 
 export default function GuidesIndexPage() {
