@@ -97,7 +97,7 @@ export default function FixMuddyGuide() {
           <ul>
             <li><Link href="/guides/pixel-art-color-palettes">Choosing a color palette</Link> — how limits create hierarchy and contrast.</li>
             <li><Link href="/guides/floyd-steinberg-dithering">Dithering, explained</Link> — when error diffusion helps and when it hurts.</li>
-            <li><Link href="/image-to-pixel-art">Image to pixel art converter</Link> — try the fix order on your own image.</li>
+            <li><Link href="/dashboard">Image to pixel art converter</Link> — try the fix order on your own image.</li>
           </ul>
         </article>
       </main>

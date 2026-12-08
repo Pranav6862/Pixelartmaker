@@ -30,7 +30,7 @@ export default function PhotoToPixelArtGuide() {
           <p className="eyebrow">Pixel Art Maker guide · 6 minute read</p>
           <h1>How to turn a photo into pixel art</h1>
           <p className="lead">A good photo-to-pixel-art conversion keeps the subject recognizable while simplifying detail into a deliberate grid. The most useful controls are pixel size, palette size and dithering—and the best settings depend on the image.</p>
-          <p>Ready to try it? The <Link href="/image-to-pixel-art">image to pixel art converter</Link> runs this whole workflow in your browser.</p>
+          <p>Ready to try it? The <Link href="/dashboard">image to pixel art converter</Link> runs this whole workflow in your browser.</p>
           <p>Pixel art is often associated with games, but a pixel treatment can also be used for profile images, posters, mockups and visual experiments. A converter gives you a starting point. Treat the result as a design choice rather than assuming one preset will work for every photograph.</p>
 
           <div className="my-8 rounded-2xl border border-accent-cyan/20 bg-charcoal-800 p-5 sm:p-6">

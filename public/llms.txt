@@ -4,9 +4,8 @@
 
 ## Tools
 
-- [Image to pixel art converter](/image-to-pixel-art): convert photos, illustrations and screenshots to pixel art with pixel size, palette and dithering controls.
 - [3D pixel art maker](/3d-pixel-art): turn a converted image into a rotatable 3D pixel form and export GLB, OBJ, STL or PNG.
-- [Editor](/dashboard): the tool itself — conversion, comparison view, remove background (beta) and all exports.
+- [Editor and image-to-pixel-art converter](/dashboard): convert images with pixel size, palette and dithering controls, compare results, remove backgrounds (beta), and export.
 
 ## Guides
 

@@ -112,7 +112,7 @@ export default function DrawAnimateOrConvertGuide() {
 
           <h2>A quick decision list</h2>
           <ul>
-            <li>I have a photo, logo or screenshot → convert it with the{" "}<Link href="/image-to-pixel-art">image to pixel art converter</Link>.</li>
+            <li>I have a photo, logo or screenshot → convert it with the{" "}<Link href="/dashboard">image to pixel art converter</Link>.</li>
             <li>I am designing a character pixel by pixel → use a drawing editor.</li>
             <li>I need a walk cycle or animated GIF → use a sprite animation tool.</li>
             <li>I want to show the result as a 3D object → convert, then open the{" "}<Link href="/3d-pixel-art">3D view</Link>.</li>
@@ -129,7 +129,7 @@ export default function DrawAnimateOrConvertGuide() {
               SVG, code and the palette sheet.
             </li>
             <li>
-              <Link href="/image-to-pixel-art">Image to pixel art converter</Link> — try the
+              <Link href="/dashboard">Image to pixel art converter</Link> — try the
               workflow on your own image.
             </li>
           </ul>
