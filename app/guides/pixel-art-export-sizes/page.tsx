@@ -64,7 +64,7 @@ export default function ExportSizesGuide() {
 
           <h2>Before you publish</h2>
           <p>Check that the artwork remains legible at its final display size, inspect transparent edges against a contrasting background and confirm that the source image is yours to use. If the export is for a game atlas, create and validate your final atlas layout in the game engine or image editor that will consume it.</p>
-          <p>See the <Link href="/guides/photo-to-pixel-art">photo-to-pixel-art guide</Link> for help tuning the image before you export, or open the <Link href="/dashboard">editor</Link> to make a new version.</p>
+          <p>See the <Link href="/guides/photo-to-pixel-art">photo-to-pixel-art guide</Link> for help tuning the image before you export, read the <Link href="/guides/image-to-css-pixel-art-generator">CSS pixel-art export guide</Link>, or open the <Link href="/dashboard">editor</Link> to make a new version.</p>
         </article>
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Export sizes and formats", url: "/guides/pixel-art-export-sizes" }]} />
