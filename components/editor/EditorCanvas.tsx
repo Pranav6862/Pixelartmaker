@@ -336,9 +336,13 @@ export default function EditorCanvas({
 
             {image && rendered && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4 pl-4 pr-44 pt-2 text-[11px] leading-relaxed text-muted-foreground sm:pl-6">
-                <span>{image.naturalWidth} × {image.naturalHeight} photo</span>
+                <span>{image.naturalWidth} × {image.naturalHeight} source image</span>
+                {(rendered.width !== image.naturalWidth || rendered.height !== image.naturalHeight) && <>
+                  <span aria-hidden="true">→</span>
+                  <span>{rendered.width} × {rendered.height} processed</span>
+                </>}
                 <span aria-hidden="true">→</span>
-                <span>{Math.ceil(rendered.width / rendered.pixelSize)} × {Math.ceil(rendered.height / rendered.pixelSize)} pixel grid</span>
+                <span>{Math.ceil(rendered.width / rendered.pixelSize)} × {Math.ceil(rendered.height / rendered.pixelSize)} pixel grid ({rendered.pixelSize}px cells)</span>
                 <span aria-hidden="true">·</span>
                 <span>{settings.palette}</span>
                 <span aria-hidden="true">·</span>
