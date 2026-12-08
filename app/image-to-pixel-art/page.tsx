@@ -137,6 +137,9 @@ export default function ImageToPixelArtPage() {
             controls how many colors survive; dithering decides how those colors blend. Undo and redo cover
             every step, and the Remove background option (beta) isolates the subject before converting.
           </p>
+          <h2>Seven built-in palettes and a quick comparison download</h2>
+          <p>Choose from <strong>Original</strong> (colors sampled from the image), <strong>Game Boy</strong>, <strong>SNES-inspired</strong>, <strong>Cyberpunk</strong>, <strong>Warm</strong>, <strong>Pastel</strong> and <strong>Neon Sunset</strong>. Select a palette, adjust the color limit and dithering, and preview the result before exporting.</p>
+          <p>The <strong>Palette sheet</strong> button quickly downloads one 2 × 2 PNG with four variations: Original, Game Boy, SNES-inspired and Warm. The other built-in palettes can be selected and downloaded individually as PNG. The comparison sheet currently contains four looks, not all seven in one file.</p>
           <p>
             Exports cover the common workflows: a plain <strong>PNG</strong> for general use, a{" "}
             <strong>transparent PNG</strong> that preserves existing alpha, a crisp <strong>SVG</strong> for
@@ -156,6 +159,9 @@ export default function ImageToPixelArtPage() {
 
           <h2>Image to pixel art generator for Minecraft references</h2>
           <p>Use the converter to simplify a character, logo or landscape into a block-style reference for a Minecraft build. Tune the grid and colors until the shapes are easy to follow, then export a PNG to view beside your game. This creates a pixel-art image, not a Minecraft schematic, world file or automatic in-game build.</p>
+
+          <h2>Go from pixel art to a 3D model</h2>
+          <p>Pixel Art Maker can take the same converted image beyond a flat PNG: open the 3D view to rotate it as pixel blocks or a smooth solid, then export a GLB, OBJ or STL model. This is useful for exploring a game prop or printable form, alongside the PNG, SVG, palette-sheet and code exports. See the <Link href="/3d-pixel-art">3D pixel art maker</Link> for details.</p>
 
           <h2>What people make with it</h2>
           <ul>

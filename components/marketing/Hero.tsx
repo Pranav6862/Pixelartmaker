@@ -149,7 +149,14 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+          <p className="mt-4 text-sm text-muted-foreground">
+            Want the conversion details first? Visit the{" "}
+            <Link href="/image-to-pixel-art" className="font-medium text-accent-cyan underline-offset-2 hover:underline">
+              image to pixel art converter
+            </Link>{" "}
+            page.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
             <span>No sign-up. Runs locally in your browser. Free PNG, SVG, code and 3D export.</span>
           </div>
         </div>

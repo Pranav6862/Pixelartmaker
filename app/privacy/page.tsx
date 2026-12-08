@@ -41,6 +41,9 @@ export default function PrivacyPage() {
           <h2>Retention and sharing</h2>
           <p>Theme and preference values remain in this browser until changed or cleared. Pixel Art Maker does not operate an account system or image-processing upload service in the current editor. Third-party providers set their own retention periods for information they process. We do not sell information from an account database; this statement does not describe or limit the independent practices of providers whose code or infrastructure may be used on the site.</p>
 
+          <h2>Children’s privacy</h2>
+          <p>Pixel Art Maker is a general-purpose creative tool and is not specifically designed for children. The site does not ask visitors for their age and does not provide child accounts or an age gate. The editor does not intentionally send selected images to Pixel Art Maker’s image-processing service, but hosting and advertising providers may process browser, device, page, or ad information as described above. Adults should supervise children’s use and avoid entering personal information. If a parent or guardian has a privacy concern, use the Contact page to check the site operator’s current contact option.</p>
+
           <h2>Your choices and contact</h2>
           <p>You can decline advertising in the site preference control, adjust Google ad settings, manage cookies in your browser, or stop using the site. Your options and rights depend on your location and the provider involved. For questions about this site’s practices, use the <a href="/contact">Contact page</a>.</p>
           <p className="legal-note">This policy is a plain-language summary, not legal advice or a guarantee of compliance. The site operator should verify the actual production configuration, identify the responsible operator and contact details, and obtain legal review for the jurisdictions served. Update this page when providers or settings change.</p>
