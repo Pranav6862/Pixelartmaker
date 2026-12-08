@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const pages = [
     "",
-    "/image-to-pixel-art",
     "/3d-pixel-art",
     "/guides",
     "/guides/draw-animate-or-convert",

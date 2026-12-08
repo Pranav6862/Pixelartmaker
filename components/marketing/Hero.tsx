@@ -150,11 +150,10 @@ export default function Hero() {
           </div>
 
           <p className="mt-4 text-sm text-muted-foreground">
-            Want the conversion details first? Visit the{" "}
-            <Link href="/image-to-pixel-art" className="font-medium text-accent-cyan underline-offset-2 hover:underline">
-              image to pixel art converter
-            </Link>{" "}
-            page.
+            Want to see real results first? Jump to the{" "}
+            <Link href="#examples" className="font-medium text-accent-cyan underline-offset-2 hover:underline">
+              live image conversions
+            </Link>.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
             <span>No sign-up. Runs locally in your browser. Free PNG, SVG, code and 3D export.</span>

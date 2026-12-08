@@ -34,6 +34,15 @@ const LIVE_EXAMPLES: LiveExample[] = [
     settings: { pixelSize: 6, colorCount: 16, palette: "SNES-inspired", dithering: "bayer" },
     caption: "SNES-inspired palette · 16 colors · Bayer dithering",
   },
+  {
+    title: "Neon Sunset conversion",
+    source: "examples/crystal-sword.webp",
+    alt: "Fantasy crystal sword illustration before conversion",
+    sourceLabel: "Source image",
+    resultLabel: "Pixel Art Maker result",
+    settings: { pixelSize: 6, colorCount: 16, palette: "Neon Sunset", dithering: "floyd-steinberg" },
+    caption: "Neon Sunset palette · 16 colors · Floyd–Steinberg dithering",
+  },
 ];
 
 /** A slim title bar that makes each demo look like a small app window. */

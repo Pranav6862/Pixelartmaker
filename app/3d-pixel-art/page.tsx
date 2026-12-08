@@ -134,7 +134,7 @@ export default function ThreeDPixelArtPage() {
 
           <h2>Keep going</h2>
           <ul>
-            <li><Link href="/image-to-pixel-art">Image to pixel art converter</Link> — start with the 2D conversion.</li>
+            <li><Link href="/dashboard">Image to pixel art converter</Link> — start with the 2D conversion.</li>
             <li><Link href="/guides/pixel-art-export-sizes">Export sizes guide</Link> — PNG, SVG and code exports in detail.</li>
             <li><Link href="/guides/photo-to-pixel-art">Photo to pixel art guide</Link> — get the best source result before going 3D.</li>
           </ul>
