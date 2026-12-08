@@ -1,7 +1,6 @@
-// Central advertisement configuration.
-// Ads render only when ALL of these hold: the master switch is on, the AdSense
-// client and slot are configured, and the visitor granted consent.
-// Flip enabled flags here to change density without touching any page code.
+// Manual ad-slot configuration. These placements require the master switch,
+// a client and slot ID, and the visitor's saved advertising preference.
+// AdSense Auto ads are initialized separately by AdScripts in the root layout.
 
 export type AdSlotEnv = "LANDING" | "GUIDE" | "STUDIO";
 
@@ -22,7 +21,7 @@ export interface AdPlacementConfig {
 // Placements deliberately NOT configured here (policy: accidental clicks, tool UX):
 // - studio right sidebar beside the export/download panel (removed after review)
 // - anything over the canvas, preview, upload zone, palettes, dropdowns or modals
-// - anchor/vignette formats and Auto Ads (reserved for later, measured experiments)
+// - any additional manually placed formats; Google controls Auto ads placement and eligibility
 
 export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
 

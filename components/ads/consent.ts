@@ -9,6 +9,11 @@ export type ConsentChoice = "granted" | "denied";
 
 const KEY = "pixelforge-consent";
 const EVENT = "pf:consent-changed";
+export const OPEN_CONSENT_EVENT = "pf:consent-open";
+
+export function openConsentSettings() {
+  window.dispatchEvent(new Event(OPEN_CONSENT_EVENT));
+}
 
 export function readConsent(): ConsentChoice | null {
   try {

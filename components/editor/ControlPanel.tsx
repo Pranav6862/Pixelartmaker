@@ -32,15 +32,16 @@ const GOAL_PRESETS: Array<{
   palette: PaletteName;
   dithering: DitherMode;
 }> = [
-  { id: "photo", label: "Pixelated photo", hint: "Fine grid, smooth tones", gridTarget: 96, colorCount: 24, palette: "Original", dithering: "floyd-steinberg" },
-  { id: "avatar", label: "Retro avatar", hint: "Bold blocks that read small", gridTarget: 64, colorCount: 24, palette: "Original", dithering: "floyd-steinberg" },
-  { id: "sprite", label: "Game sprite", hint: "Flat colors, clear shapes", gridTarget: 48, colorCount: 12, palette: "Original", dithering: "off" },
-  { id: "gameboy", label: "Game Boy look", hint: "Green handheld palette", gridTarget: 64, colorCount: 8, palette: "Game Boy", dithering: "bayer" },
-  { id: "snes", label: "SNES look", hint: "16-bit style palette", gridTarget: 96, colorCount: 16, palette: "SNES-inspired", dithering: "floyd-steinberg" },
+  { id: "photo", label: "Photo", hint: "Fine detail · natural tones", gridTarget: 120, colorCount: 32, palette: "Original", dithering: "floyd-steinberg" },
+  { id: "avatar", label: "Avatar", hint: "Bold shapes · reads small", gridTarget: 48, colorCount: 16, palette: "Original", dithering: "off" },
+  { id: "sprite", label: "Game sprite", hint: "Flat colors · crisp edges", gridTarget: 40, colorCount: 12, palette: "Original", dithering: "off" },
+  { id: "gameboy", label: "Handheld green", hint: "Four-tone Game Boy palette", gridTarget: 64, colorCount: 4, palette: "Game Boy", dithering: "off" },
+  { id: "snes", label: "16-bit scene", hint: "SNES-inspired · 16 colors", gridTarget: 80, colorCount: 16, palette: "SNES-inspired", dithering: "off" },
 ];
 
 export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: ControlPanelProps) {
   const [localSettings, setLocalSettings] = useState<PixelSettings>(settings);
+  const [activeGoal, setActiveGoal] = useState<string | null>(null);
   // Offer only usable pixel sizes for the loaded image: the fine end stops
   // where blocks get too small to read as pixels (and grids get too dense to
   // stay quick), the chunky end stops where the image dissolves into slabs.
@@ -55,6 +56,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
   }, [settings]);
 
   const handleLocalChange = <K extends keyof PixelSettings>(key: K, value: PixelSettings[K]) => {
+    setActiveGoal(null);
     setLocalSettings((prev: PixelSettings) => ({ ...prev, [key]: value }));
     onChange({ ...localSettings, [key]: value });
   };
@@ -67,6 +69,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
       palette: preset.palette,
       dithering: preset.dithering,
     };
+    setActiveGoal(preset.id);
     setLocalSettings(next);
     onChange(next);
   };
@@ -87,6 +90,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
                 ...DEFAULT_SETTINGS,
                 pixelSize: Math.min(pixelMax, Math.max(pixelMin, DEFAULT_SETTINGS.pixelSize)),
               };
+              setActiveGoal(null);
               setLocalSettings(reset);
               onChange(reset);
             }}
@@ -100,23 +104,30 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
 
       <div className="space-y-7 p-5">
         <div className="space-y-2.5">
-          <p className="text-sm font-medium text-accent-ivory">Start with a goal</p>
-          <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Goal presets">
-            {GOAL_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyGoal(preset)}
-                title={`${preset.label}: sets pixel size, palette, colors and dithering together`}
-                className="min-h-[44px] rounded-lg border border-white/5 bg-charcoal-900 px-2.5 py-2 text-left transition hover:border-white/20 active:scale-[0.98]"
-              >
-                <span className="block text-[11px] font-semibold leading-tight text-accent-ivory">{preset.label}</span>
-                <span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground">{preset.hint}</span>
-              </button>
-            ))}
+          <div>
+            <p className="text-sm font-medium text-accent-ivory">Quick starts</p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Choose a look; these are starting settings, not locked styles.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Starting looks">
+            {GOAL_PRESETS.map((preset) => {
+              const selected = activeGoal === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => applyGoal(preset)}
+                  title={`${preset.label}: applies a starting pixel size, color limit, palette and dithering mode`}
+                  className={`min-h-[64px] rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${selected ? "border-accent-cyan/70 bg-accent-cyan/10" : "border-white/10 bg-charcoal-900 hover:border-white/25"}`}
+                >
+                  <span className="block text-xs font-semibold leading-tight text-accent-ivory">{preset.label}</span>
+                  <span className="mt-1 block text-[10px] leading-snug text-muted-foreground">{preset.hint}</span>
+                </button>
+              );
+            })}
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Each goal sets pixel size, palette, colors and dithering together. Adjust any control after.
+            Pixel size scales to your image. Fine-tune the sliders and palette below; choose another look anytime to start over.
           </p>
         </div>
 
