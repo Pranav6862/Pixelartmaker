@@ -50,7 +50,6 @@ export default function PrivacyPage() {
 
           <h2>Your choices and contact</h2>
           <p>You can review or revoke consent through Google’s consent control where the CMP is available, adjust your <a href="https://myadcenter.google.com/">Google Ads Settings</a>, manage cookies in your browser, or stop using the site. Your options and rights depend on your location and the provider involved. For questions about this site’s privacy practices, please reach out via our <a href="/contact">Contact page</a>.</p>
-          <p className="legal-note">This policy is a plain-language summary, not legal advice or a guarantee of compliance. The site operator should verify the actual production configuration, identify the responsible operator and contact details, and obtain legal review for the jurisdictions served. Update this page when providers or settings change.</p>
         </article>
       </main>
       <Footer />
