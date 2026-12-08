@@ -12,13 +12,24 @@ export default function ConsentPreferences() {
   const [unavailable, setUnavailable] = useState(false);
 
   function showConsentSettings() {
-    const googlefc = window.googlefc;
-    if (!googlefc) {
-      setUnavailable(true);
-      return;
-    }
+    const googlefc = window.googlefc || (window.googlefc = {});
     googlefc.callbackQueue = googlefc.callbackQueue || [];
-    googlefc.callbackQueue.push(() => googlefc.showRevocationMessage?.());
+    setUnavailable(false);
+
+    let callbackHandled = false;
+    const timeout = window.setTimeout(() => {
+      if (!callbackHandled) setUnavailable(true);
+    }, 3000);
+
+    googlefc.callbackQueue.push(() => {
+      callbackHandled = true;
+      window.clearTimeout(timeout);
+      if (typeof googlefc.showRevocationMessage === "function") {
+        googlefc.showRevocationMessage();
+      } else {
+        setUnavailable(true);
+      }
+    });
   }
 
   return (
@@ -30,7 +41,7 @@ export default function ConsentPreferences() {
       >
         Review advertising consent settings
       </button>
-      {unavailable && <p role="status" className="mt-2 text-sm text-muted-foreground">Google consent settings are not currently available. The site operator must configure and publish the relevant message in AdSense.</p>}
+      {unavailable && <p role="status" className="mt-2 text-sm text-muted-foreground">Google consent settings have not loaded. Try again shortly; if this continues, the CMP may not be published or active for this site in AdSense.</p>}
     </div>
   );
 }
