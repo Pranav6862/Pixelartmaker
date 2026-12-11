@@ -290,7 +290,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} className="mt-10 overflow-hidden rounded-3xl border border-border bg-charcoal-800 shadow-soft">
         <div className="grid lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]">
           <div className="min-w-0 p-5 sm:p-8 xl:p-9">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>Choose images</span></div>
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
             <div
               onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
               onDragLeave={() => setDragging(false)}
@@ -298,9 +298,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
               className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-9 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"}`}
             >
               <div className="pointer-events-none mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan"><Upload size={22} /></div>
-              <h2 className="pointer-events-none mt-4 text-lg font-semibold text-accent-ivory">Drop images here</h2>
+              <h2 className="pointer-events-none mt-4 text-lg font-semibold text-accent-ivory">{jobs.length ? "Drop more images here" : "Drop images here"}</h2>
               <p className="pointer-events-none mt-1 text-xs leading-5 text-muted-foreground">or browse from your device · JPEG, PNG, WebP, AVIF, GIF, BMP</p>
-              <span aria-hidden="true" className="pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16} /> Browse files</span>
+              <span aria-hidden="true" className="pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16} /> Select images</span>
               <p className="pointer-events-none mt-2 text-[11px] text-muted-foreground">Up to {MAX_BATCH_FILES} images · 20 MB each</p>
               {jobs.length >= MAX_BATCH_FILES && <p className="pointer-events-none mt-1 text-[11px] font-medium text-accent-orange">Batch full · remove an image to add another</p>}
               <input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy} className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 focus-visible:rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed" onChange={onChoose} aria-label={variant === "convert" ? "Browse images to convert" : "Browse images to compress"} />
@@ -308,8 +308,8 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
-            <div className="mt-6 space-y-5 rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2>Choose output and settings</h2></div>
+            {jobs.length > 0 && <div className="mt-6 space-y-5 rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:p-6">
+              <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2>Configure output</h2></div>
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
                 <select id={formatSelectId} value={format ?? ""} disabled={!availableFormats.length || busy} onChange={(event) => updateFormat(event.target.value as OutputMime)} className="mt-2.5 h-12 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
@@ -354,19 +354,20 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                 </div>
               </details>}
 
+              {variant === "compress" && pendingCount > 0 && <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">3</span><h2>Compress images</h2></div>}
               {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1">About <strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> total, {delta.increased ? `approximately ${formatBytes(sizeEstimate.output - sizeEstimate.input)} larger` : `saving about ${formatBytes(delta.saved)} (${delta.percent}%)`} from {formatBytes(sizeEstimate.input)}. This is encoded locally using your selected settings.</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
               <button type="button" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">
                 {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <><ArrowDownToLine size={17} /> {pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
               </button>
               <p className="text-center text-[11px] leading-4 text-muted-foreground">No account. No upload. Your original files are never overwritten.</p>
-            </div>
+            </div>}
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-accent-emerald/5 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-emerald" /><span>Files are decoded and encoded in this browser. Canvas output does not retain embedded photo metadata.</span></div>
           </div>
 
           <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><h2 className="text-xl font-semibold text-accent-ivory">Image queue</h2><p className="mt-1.5 text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Add files to see their previews and results"}</p></div>
+              <div><h2 className="text-xl font-semibold text-accent-ivory">{completed.length > 0 ? "4 Review and download" : "Image queue"}</h2><p className="mt-1.5 text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Add files to see their previews and results"}</p></div>
               <div className="flex items-center gap-2">{completed.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14} /> Download all</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div>
             </div>
             {completed.length > 0 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-emerald/20 bg-accent-emerald/5 p-4 text-sm"><span className="text-muted-foreground">Completed {formatBytes(completed.reduce((sum, job) => sum + job.file.size, 0))} → {formatBytes(totalOutput)}</span><strong className={overallChange.increased ? "text-accent-orange" : "text-accent-emerald"}>{overallChange.increased ? `${overallChange.percent}% larger` : `${overallChange.percent}% smaller`}</strong></div>}

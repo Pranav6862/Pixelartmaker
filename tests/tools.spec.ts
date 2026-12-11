@@ -11,16 +11,19 @@ test.beforeEach(async ({ page }) => {
 
 test("image compressor processes a batch and downloads valid PNG outputs", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
+  await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
   const input = page.getByLabel("Browse images to compress");
   const sampleBytes = await readFile(sampleImage);
   await input.setInputFiles([
     { name: "sample.png", mimeType: "image/png", buffer: sampleBytes },
     { name: "sample-copy.png", mimeType: "image/png", buffer: sampleBytes },
   ]);
+  await expect(page.getByRole("heading", { name: "Configure output" })).toBeVisible();
   await page.locator("#compress-format").selectOption("image/png");
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });
   await expect(downloads).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "4 Review and download" })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await downloads.first().click();
   const download = await downloadPromise;
