@@ -21,6 +21,7 @@ type ResizeJob = {
   outputWidth?: number;
   outputHeight?: number;
   outputMime?: OutputMime;
+  targetMet?: boolean | null;
   previewFailed?: boolean;
 };
 
@@ -48,6 +49,8 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
   const [format, setFormat] = useState<OutputMime | null>(null);
   const [resize, setResize] = useState<ResizeSettings>(defaultResize);
   const [quality, setQuality] = useState(90);
+  const [targetSize, setTargetSize] = useState("");
+  const [targetUnit, setTargetUnit] = useState<"KB" | "MB">("KB");
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState("");
   const jobsRef = useRef<ResizeJob[]>([]);
@@ -134,14 +137,15 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
       if (!mountedRef.current) return;
       setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: "working", error: undefined } : item));
       try {
-        const result = await reduceImage(job.file, { format, quality, mode: "quality", targetKB: 200, resize });
+        const targetKB = targetSize.trim() ? Number(targetSize) * (targetUnit === "MB" ? 1024 : 1) : 0;
+        const result = await reduceImage(job.file, { format, quality, mode: targetKB > 0 ? "target" : "quality", targetKB: targetKB || 200, resize, minimumTargetQuality: 0.65, preserveTargetDimensions: true });
         const outputUrl = URL.createObjectURL(result.blob);
         if (!mountedRef.current) { URL.revokeObjectURL(outputUrl); return; }
         succeeded = true;
         setJobs((current) => current.map((item) => {
           if (item.id !== job.id) return item;
           if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
-          return { ...item, status: "done", outputUrl, outputBytes: result.blob.size, outputWidth: result.width, outputHeight: result.height, outputMime: format };
+          return { ...item, status: "done", outputUrl, outputBytes: result.blob.size, outputWidth: result.width, outputHeight: result.height, outputMime: format, targetMet: result.targetMet };
         }));
       } catch (error) {
         if (!mountedRef.current) return;
@@ -167,6 +171,9 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
 
   const totalInput = jobs.reduce((sum, job) => sum + job.file.size, 0);
   const pendingCount = jobs.filter((job) => (job.status === "ready" || job.status === "error") && SUPPORTED_INPUTS.has(inputMime(job.file)) && job.file.size <= MAX_FILE_BYTES).length;
+  const targetNumber = targetSize.trim() ? Number(targetSize) : null;
+  const targetError = targetSize.trim() && (!Number.isFinite(targetNumber) || (targetNumber ?? 0) <= 0 || (targetNumber ?? 0) * (targetUnit === "MB" ? 1024 : 1) < 5 || (targetNumber ?? Infinity) > (targetUnit === "MB" ? 20 : 20480))
+    ? `Enter a target between ${targetUnit === "MB" ? "0.005" : "5"} KB and 20 MB.` : "";
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
@@ -205,6 +212,15 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
                 </fieldset>}
               </div>
               {resize.mode === "dimensions" && <div className="space-y-2"><label className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={resize.maintainAspectRatio} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, maintainAspectRatio: event.target.checked, widthOnly: event.target.checked ? current.widthOnly : false })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Lock aspect ratio and fit within the bounds. Smaller images won’t be enlarged.</span></label>{resize.maintainAspectRatio && <label className="ml-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={Boolean(resize.widthOnly)} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, widthOnly: event.target.checked })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Auto-calculate height from width <span className="block text-[11px]">Each image keeps its proportions; height is calculated separately per image.</span></span></label>}{!resize.maintainAspectRatio && <p className="text-[11px] leading-4 text-muted-foreground">Exact width and height will be used; proportions may change.</p>}</div>}
+              <div className="rounded-xl border border-border bg-charcoal-800/50 p-3">
+                <label htmlFor="resizer-target" className="text-sm font-semibold text-accent-ivory">Target maximum file size <span className="font-normal text-muted-foreground">(optional)</span></label>
+                <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+                  <input id="resizer-target" type="number" min={targetUnit === "KB" ? 5 : 0.005} max={targetUnit === "KB" ? 20480 : 20} step="any" value={targetSize} disabled={busy} onChange={(event) => { clearResults(); setTargetSize(event.target.value); }} placeholder="e.g. 50" aria-invalid={Boolean(targetError)} className="h-11 min-w-0 rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory" />
+                  <select aria-label="Target file size unit" value={targetUnit} disabled={busy} onChange={(event) => { clearResults(); setTargetUnit(event.target.value as "KB" | "MB"); }} className="h-11 rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory"><option>KB</option><option>MB</option></select>
+                </div>
+                {targetError ? <p role="alert" className="mt-1 text-[11px] text-accent-orange">{targetError}</p> : <p className="mt-1 text-[11px] leading-4 text-muted-foreground">A maximum, not an exact-size guarantee. Compression depends on image content and format; your selected dimensions stay fixed.</p>}
+                {targetSize.trim() && !targetError && <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Dimensions will stay fixed while quality is adjusted (minimum 65%). PNG preserves transparency but cannot use lossy quality reduction.</p>}
+              </div>
               <div>
                 <label htmlFor="resizer-format" className="text-sm font-semibold text-accent-ivory">Output format</label>
                 <select id="resizer-format" value={format ?? ""} disabled={!formats.length || busy} onChange={(event) => { clearResults(); setFormat(event.target.value as OutputMime); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory"><option value="">Checking browser support…</option>{formats.map((mime) => <option key={mime} value={mime}>{outputLabel(mime)}{mime === "image/png" ? " · keeps transparency" : mime === "image/jpeg" ? " · widely compatible" : mime === "image/bmp" ? " · lossless, no alpha" : mime === "image/gif" ? " · still image, palette based" : " · transparent where supported"}</option>)}</select>
@@ -220,7 +236,7 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="text-xl font-semibold text-accent-ivory">{finished.length > 0 ? "Review resized images" : "Image queue"}</h2><p className="mt-1.5 text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2">
-                {(pendingCount > 0 || busy) && <button type="button" disabled={!format || busy || pendingCount === 0} onClick={resizeBatch} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">{busy ? <><LoaderCircle size={16} className="animate-spin"/> Resizing…</> : `Resize ${pendingCount} ${pendingCount === 1 ? "image" : "images"}`}</button>}
+                {(pendingCount > 0 || busy) && <button type="button" disabled={!format || busy || pendingCount === 0 || Boolean(targetError)} onClick={resizeBatch} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">{busy ? <><LoaderCircle size={16} className="animate-spin"/> Resizing…</> : `Resize ${pendingCount} ${pendingCount === 1 ? "image" : "images"}`}</button>}
                 {finished.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14}/> Download all</button>}
                 {jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}
               </div>
@@ -238,7 +254,7 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
                 <div className="min-w-0"><p className="mb-1 text-[10px] font-medium text-accent-emerald">{job.outputMime ? `${outputLabel(job.outputMime)} · ${formatBytes(job.outputBytes!)}` : job.status === "working" ? "Processing" : "Resized preview"}</p><div className="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg">{job.outputUrl ? <img src={job.outputUrl} alt={`Resized ${job.file.name}`} className="max-h-full max-w-full object-contain"/> : job.status === "working" ? <LoaderCircle size={17} className="animate-spin text-accent-cyan"/> : job.status === "error" ? <p className="px-2 text-center text-[10px] leading-4 text-accent-orange">Couldn’t create a preview</p> : <p className="px-2 text-center text-[10px] leading-4 text-muted-foreground">Preview after resize</p>}</div></div>
               </div>
               {job.status === "error" && <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-accent-orange"><AlertCircle size={14} className="mt-0.5 shrink-0"/>{job.error}</p>}
-              {job.status === "done" && job.outputUrl && <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs"><span className="font-semibold text-accent-emerald">{job.outputWidth} × {job.outputHeight}</span><span className="ml-1 text-muted-foreground">· {formatBytes(job.file.size)} → {formatBytes(job.outputBytes!)}</span></p><a href={job.outputUrl} download={nameFor(job.file.name, job.outputMime!)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 hover:brightness-110"><ArrowDownToLine size={13}/> Download</a></div>}
+              {job.status === "done" && job.outputUrl && <><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs"><span className="font-semibold text-accent-emerald">{job.outputWidth} × {job.outputHeight}</span><span className="ml-1 text-muted-foreground">· {formatBytes(job.file.size)} → {formatBytes(job.outputBytes!)}</span></p><a href={job.outputUrl} download={nameFor(job.file.name, job.outputMime!)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 hover:brightness-110"><ArrowDownToLine size={13}/> Download</a></div>{targetSize.trim() && <p className={`mt-2 text-[11px] leading-4 ${job.targetMet ? "text-accent-emerald" : "text-accent-orange"}`}>{job.targetMet ? `Target met: output is within ${targetSize} ${targetUnit}.` : `Could not meet the ${targetSize} ${targetUnit} maximum with this format, quality floor, and minimum dimensions. Try a smaller dimension, JPEG/WebP, or a larger limit.`}</p>}</>}
             </li>)}</ul>}
             {finished.length > 1 && <p className="mt-3 text-[11px] leading-4 text-muted-foreground">Download all saves each file separately; your browser may ask to allow multiple downloads.</p>}
           </aside>

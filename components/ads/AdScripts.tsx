@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { adsAllowedOnRoute, analyticsConfigured, adsConfigured, insightsConfigured } from "./ads-config";
 import { useConsent } from "./consent";
 
-// Keep third-party ad/analytics scripts off active file-workspace routes.
+// Load third-party scripts only on routes allowed by the ad policy and after consent.
 export default function AdScripts() {
   const pathname = usePathname();
   const consent = useConsent();

@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { FileImage, FileText } from "lucide-react";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 import PdfWorkspace from "@/components/tools/PdfWorkspace";
+import AdSlot from "@/components/ads/AdSlot";
 
 type Category = "images" | "pdf";
 type ImageMode = "compress" | "resize";
@@ -36,6 +37,7 @@ export default function ImageToolSwitcher({ initialMode = "compress", initialCat
       </div>
       <div role="tabpanel" id="category-images-panel" aria-labelledby="category-images-tab" hidden={category !== "images"}><ImageWorkflows initialMode={initialMode}/></div>
       <div role="tabpanel" id="category-pdf-panel" aria-labelledby="category-pdf-tab" hidden={category !== "pdf"}><PdfWorkspace compact initialOperation={initialPdfOperation}/></div>
+      <AdSlot placement="tool.after-workspace" />
     </>
   );
 }

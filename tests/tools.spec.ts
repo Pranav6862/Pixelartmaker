@@ -107,6 +107,29 @@ test("image converter creates a traced SVG rather than renaming raster data", as
   expect(svg).not.toContain("data:image/png;base64");
 });
 
+test("image resizer honors a target maximum without changing requested dimensions", async ({ page }, testInfo) => {
+  await page.goto("/image-resizer");
+  await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
+  await page.getByLabel("Resize by").selectOption("dimensions");
+  await page.getByRole("checkbox", { name: /Lock aspect ratio/ }).uncheck();
+  await page.getByLabel("Output width").fill("200");
+  await page.getByLabel("Output height").fill("150");
+  await page.getByLabel(/Target maximum file size/).fill("50");
+  await page.getByLabel("Target file size unit").selectOption("KB");
+  await page.locator("#resizer-format").selectOption("image/webp");
+  await page.getByRole("button", { name: "Resize 1 image" }).click();
+  await expect(page.getByText("200 × 150", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Target met: output is within 50 KB.")).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download" }).click();
+  const download = await downloadPromise;
+  const outputPath = testInfo.outputPath("target-resized.webp");
+  await download.saveAs(outputPath);
+  const output = await readFile(outputPath);
+  expect(output.byteLength).toBeLessThanOrEqual(50 * 1024);
+  expect(output.subarray(8, 12).toString()).toBe("WEBP");
+});
+
 test("image resizer and cropper export valid PNG dimensions", async ({ page }, testInfo) => {
   await page.goto("/image-resizer");
   await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);

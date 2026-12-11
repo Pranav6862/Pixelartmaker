@@ -15,6 +15,8 @@ export type ReductionSettings = {
   mode: "quality" | "target";
   targetKB: number;
   resize: ResizeSettings;
+  minimumTargetQuality?: number;
+  preserveTargetDimensions?: boolean;
 };
 export type ReductionResult = {
   blob: Blob;
@@ -281,9 +283,9 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
       context.drawImage(bitmap, 0, 0, w, h);
     };
 
-    if (settings.mode === "target" && settings.format !== "image/png" && settings.format !== "image/bmp") {
+    if (settings.mode === "target") {
       const targetBytes = Math.max(5, settings.targetKB) * 1024;
-      const minQuality = 0.28;
+      const minQuality = Math.max(0.28, Math.min(0.9, settings.minimumTargetQuality ?? 0.28));
       let scale = 1;
       let best: Blob | null = null;
       let bestWidth = width;
@@ -320,7 +322,7 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
 
         tooLargeScale = scale;
         hasTooLargeBound = true;
-        if (Math.max(candidateWidth, candidateHeight) <= MIN_TARGET_SIDE) {
+        if (settings.preserveTargetDimensions || Math.max(candidateWidth, candidateHeight) <= MIN_TARGET_SIDE) {
           if (!best) {
             best = minimumBlob;
             bestWidth = candidateWidth;

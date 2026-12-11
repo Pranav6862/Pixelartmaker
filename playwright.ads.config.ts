@@ -18,7 +18,7 @@ export default defineConfig({
       : undefined,
   },
   webServer: {
-    command: "NEXT_PUBLIC_ADS_ENABLED=true NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-test NEXT_PUBLIC_ADSENSE_CONSENT_READY=true NEXT_PUBLIC_ADSENSE_SLOT_LANDING=123 npm run dev -- --port 3000",
+    command: "NEXT_PUBLIC_ADS_ENABLED=true NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-test NEXT_PUBLIC_ADSENSE_CONSENT_READY=true NEXT_PUBLIC_ADSENSE_SLOT_LANDING=123 NEXT_PUBLIC_ADSENSE_SLOT_TOOL=456 npm run dev -- --port 3000",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: true,
     timeout: 120_000,

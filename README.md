@@ -85,7 +85,8 @@ Copy `.env.example` to `.env.local` and replace the example values before a publ
 | `NEXT_PUBLIC_ADSENSE_CLIENT` | AdSense client ID, only after Google approves the site. |
 | `NEXT_PUBLIC_ADSENSE_SLOT_LANDING` | Approved landing-page ad slot. |
 | `NEXT_PUBLIC_ADSENSE_SLOT_GUIDE` | Approved guide-page ad slot. |
-| `NEXT_PUBLIC_ADSENSE_SLOT_STUDIO` | Approved studio-sidebar ad slot. The placement stays disabled in the placement config regardless. |
+| `NEXT_PUBLIC_ADSENSE_SLOT_STUDIO` | Approved editor banner slot, rendered below the workspace. |
+| `NEXT_PUBLIC_ADSENSE_SLOT_TOOL` | Approved image/PDF tool banner slot, rendered below the complete workspace. |
 | `NEXT_PUBLIC_ADS_ENABLED` | Master ad switch. Ads render only when this is `true`, a client ID is set and consent is ready. Leave unset. |
 | `NEXT_PUBLIC_GA4_ID` | Optional analytics measurement ID. Analytics stay off while unset. |
 | `NEXT_PUBLIC_CF_BEACON_TOKEN` | Optional web-analytics beacon token. Off while unset. |
