@@ -80,6 +80,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
   const [activeCount, setActiveCount] = useState(0);
   const [sizeEstimate, setSizeEstimate] = useState<{ input: number; output: number } | null>(null);
   const [estimating, setEstimating] = useState(false);
+  const [previewResults, setPreviewResults] = useState<Record<string, { url: string; bytes: number; width: number; height: number }>>({});
   const jobsRef = useRef<Job[]>([]);
   const mountedRef = useRef(false);
   const busy = jobs.some((job) => job.status === "working");
@@ -134,6 +135,12 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
           if (cancelled) return;
           input += job.file.size;
           output += result.blob.size * result.estimateScale;
+          const url = URL.createObjectURL(result.blob);
+          setPreviewResults((current) => {
+            const previous = current[job.id];
+            if (previous) URL.revokeObjectURL(previous.url);
+            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height } };
+          });
         }
         if (!cancelled) setSizeEstimate({ input, output });
       } catch {
@@ -408,7 +415,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                       <div className="min-w-0">
                         <div className="mb-1 flex justify-between gap-1 text-[10px] font-medium text-accent-emerald"><span>{job.outputMime ? outputLabel(job.outputMime) : "Result"}</span><span>{job.outputBytes ? formatBytes(job.outputBytes) : "—"}</span></div>
                         <div className="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
-                          {job.status === "done" && job.outputUrl ? <img src={job.outputUrl} alt={`Reduced ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : job.status === "working" ? <p className="flex flex-col items-center gap-2 px-2 text-center text-[10px] text-accent-cyan"><LoaderCircle size={17} className="animate-spin"/>Processing…</p> : job.status === "error" ? <p role="alert" className="flex items-start gap-1.5 px-2 text-left text-[10px] leading-4 text-accent-orange"><AlertCircle size={13} className="mt-0.5 shrink-0"/>{job.error}</p> : <p className="px-2 text-center text-[10px] leading-4 text-muted-foreground">Result preview appears here</p>}
+                          {job.status === "done" && job.outputUrl ? <img src={job.outputUrl} alt={`Reduced ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : job.status === "working" ? <p className="flex flex-col items-center gap-2 px-2 text-center text-[10px] text-accent-cyan"><LoaderCircle size={17} className="animate-spin"/>Processing…</p> : job.status === "error" ? <p role="alert" className="flex items-start gap-1.5 px-2 text-left text-[10px] leading-4 text-accent-orange"><AlertCircle size={13} className="mt-0.5 shrink-0"/>{job.error}</p> : previewResults[job.id] ? <img src={previewResults[job.id].url} alt={`Estimated result preview for ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : <p className="px-2 text-center text-[10px] leading-4 text-muted-foreground">Preparing lightweight preview…</p>}
                         </div>
                         <p className="mt-1 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : "Not processed"}</p>
                       </div>
