@@ -164,28 +164,28 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
   const pendingCount = jobs.filter((job) => (job.status === "ready" || job.status === "error") && SUPPORTED_INPUTS.has(inputMime(job.file)) && job.file.size <= MAX_FILE_BYTES).length;
 
   return (
-    <div className={`mx-auto max-w-6xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
+    <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-3xl text-center">
         <p className="eyebrow">Free image tool · private by design</p>
         <h1>Resize images to the dimensions you need</h1>
         <p className="lead mx-auto">Set exact pixel bounds or scale an image by percentage. Keep proportions, preview the result, and save a copy—your original stays untouched.</p>
       </header>
 
-      <section aria-label="Image resizer" className="mt-8 overflow-hidden rounded-3xl border border-border bg-charcoal-800 shadow-soft">
-        <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="min-w-0 p-4 sm:p-7">
-            <div onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`relative rounded-2xl border-2 border-dashed p-5 text-center transition sm:p-7 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"}`}>
-              <div className="pointer-events-none mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan"><Upload size={22}/></div>
-              <h2 className="pointer-events-none mt-3 text-base font-semibold text-accent-ivory">Drop images here</h2>
+      <section aria-label="Image resizer" className="mt-10 overflow-hidden rounded-3xl border border-border bg-charcoal-800 shadow-soft">
+        <div className="grid lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]">
+          <div className="min-w-0 p-5 sm:p-8 xl:p-9">
+            <div onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-9 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"}`}>
+              <div className="pointer-events-none mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan"><Upload size={22}/></div>
+              <h2 className="pointer-events-none mt-3 text-lg font-semibold text-accent-ivory">Drop images here</h2>
               <p className="pointer-events-none mt-1 text-xs leading-5 text-muted-foreground">or browse · JPEG, PNG, WebP, AVIF, GIF, BMP</p>
-              <span aria-hidden="true" className="pointer-events-none mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16}/> Browse files</span>
+              <span aria-hidden="true" className="pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16}/> Browse files</span>
               <p className="pointer-events-none mt-2 text-[11px] text-muted-foreground">Up to {MAX_BATCH_FILES} images · 20 MB each · static images only</p>
               {jobs.length >= MAX_BATCH_FILES && <p className="pointer-events-none mt-1 text-[11px] font-medium text-accent-orange">Batch full · remove an image to add another</p>}
               <input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy} onChange={onChoose} aria-label="Browse images to resize" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 focus-visible:rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan" />
             </div>
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0"/>{notice}</p>}
 
-            <div className="mt-5 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5">
+            <div className="mt-6 space-y-5 rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:p-6">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2>Set size and output</h2></div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs font-medium text-muted-foreground">Resize by
@@ -211,9 +211,9 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
             </div>
           </div>
 
-          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-4 sm:p-7 lg:border-l lg:border-t-0">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-accent-ivory">Image queue</h2><p className="mt-1 text-xs text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Your previews and results appear here"}</p></div><div className="flex items-center gap-2">{finished.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14}/> Download all</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div></div>
-            {!jobs.length ? <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-border bg-charcoal-800/40 px-5 text-center"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><FileImage size={22}/></div><p className="mt-4 text-sm font-medium text-accent-ivory">Add an image to begin</p><p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The output preview and exact dimensions will show up here.</p></div> : <ul className="mt-4 space-y-3">{jobs.map((job) => <li key={job.id} className="min-w-0 rounded-2xl border border-border bg-charcoal-800 p-3 sm:p-4">
+          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0">
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-accent-ivory">Image queue</h2><p className="mt-1 text-xs text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Your previews and results appear here"}</p></div><div className="flex items-center gap-2">{finished.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14}/> Download all</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div></div>
+            {!jobs.length ? <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-border bg-charcoal-800/40 px-5 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><FileImage size={22}/></div><p className="mt-4 text-sm font-medium text-accent-ivory">Add an image to begin</p><p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The output preview and exact dimensions will show up here.</p></div> : <ul className="mt-4 space-y-3">{jobs.map((job) => <li key={job.id} className="min-w-0 rounded-2xl border border-border bg-charcoal-800 p-3 sm:p-4">
               <div className="flex min-w-0 items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold text-accent-ivory" title={job.file.name}>{job.file.name}</p><p className="mt-1 text-[11px] text-muted-foreground">Original · {formatBytes(job.file.size)}{job.originalWidth ? ` · ${job.originalWidth} × ${job.originalHeight}` : ""}</p></div><button type="button" disabled={busy} aria-label={`Remove ${job.file.name}`} onClick={() => remove(job)} className="rounded-md p-1.5 text-muted-foreground hover:bg-charcoal-900 hover:text-accent-ivory disabled:opacity-40"><X size={15}/></button></div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="min-w-0"><p className="mb-1 text-[10px] font-medium text-muted-foreground">Original</p><div className="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg">{job.previewFailed ? <FileImage size={18} className="text-muted-foreground"/> : <img src={job.previewUrl} alt={`Original ${job.file.name}`} onLoad={(event) => { const image = event.currentTarget; setJobs((current) => current.map((item) => item.id === job.id ? { ...item, originalWidth: image.naturalWidth, originalHeight: image.naturalHeight } : item)); }} onError={() => setJobs((current) => current.map((item) => item.id === job.id ? { ...item, previewFailed: true } : item))} className="max-h-full max-w-full object-contain"/>}</div></div>
