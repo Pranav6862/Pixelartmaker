@@ -11,6 +11,19 @@ const htmlRoutes = [
 
 const metadataRoutes = ["/ads.txt", "/icon.svg", "/manifest.webmanifest", "/open-graph.png", "/robots.txt", "/sitemap.xml"];
 
+test("image tools header exposes the image and PDF workspaces", async ({ page }) => {
+  await page.goto("/image-compressor");
+  const mainNav = page.getByRole("navigation", { name: "Main navigation" });
+  const toolsMenu = mainNav.locator("summary").filter({ hasText: "Image tools" });
+  await expect(toolsMenu).toHaveClass(/text-accent-cyan/);
+  await toolsMenu.click();
+  await expect(mainNav.getByRole("link", { name: "Image Compressor" })).toBeVisible();
+  await expect(mainNav.getByRole("link", { name: "Image Resizer" })).toBeVisible();
+  await mainNav.getByRole("link", { name: "PDF tools" }).click();
+  await expect(page).toHaveURL(/\/pdf-compressor$/);
+  await expect(page.getByRole("tab", { name: "PDF" })).toHaveAttribute("aria-selected", "true");
+});
+
 test("every implemented HTML and metadata route loads directly", async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem("pixelforge-consent", "denied"); } catch { /* storage may be disabled */ } });
   for (const route of htmlRoutes) {

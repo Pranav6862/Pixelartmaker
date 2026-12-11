@@ -193,6 +193,35 @@ function resizedDimensions(width: number, height: number, settings: ResizeSettin
   return { width: requestedWidth, height: requestedHeight };
 }
 
+export async function previewReduceImage(file: File, settings: ReductionSettings, maxEdge = 384): Promise<ReductionResult & { estimateScale: number }> {
+  if (!INPUT_MIMES.has(inputMime(file))) throw new Error("Unsupported file type. Choose JPEG, PNG, WebP, AVIF, GIF, or BMP.");
+  if (file.size > MAX_FILE_BYTES) throw new Error("This file is over the 20 MB limit.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    if (bitmap.width * bitmap.height > 100_000_000) throw new Error("This image has too many pixels for safe browser processing.");
+    const ratio = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * ratio));
+    const height = Math.max(1, Math.round(bitmap.height * ratio));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas is not available in this browser.");
+    context.drawImage(bitmap, 0, 0, width, height);
+    const proxyBlob = await canvasBlob(canvas, "image/png", 1);
+    const proxyFile = new File([proxyBlob], file.name.replace(/\.[^.]+$/, "") + "-preview.png", { type: "image/png" });
+    const scaledTargetKB = Math.max(5, Math.round(settings.targetKB * (width * height) / (bitmap.width * bitmap.height)));
+    const preview = await reduceImage(proxyFile, { ...settings, targetKB: scaledTargetKB });
+    let target = resizedDimensions(bitmap.width, bitmap.height, settings.resize);
+    const outputScale = Math.min(1, MAX_OUTPUT_SIDE / Math.max(target.width, target.height));
+    target = { width: Math.max(1, Math.round(target.width * outputScale)), height: Math.max(1, Math.round(target.height * outputScale)) };
+    const estimateScale = (target.width * target.height) / (preview.width * preview.height);
+    return { ...preview, estimateScale };
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function reduceImage(file: File, settings: ReductionSettings): Promise<ReductionResult> {
   if (!INPUT_MIMES.has(inputMime(file))) throw new Error("Unsupported file type. Choose JPEG, PNG, WebP, AVIF, GIF, or BMP.");
   if (file.size > MAX_FILE_BYTES) throw new Error("This file is over the 20 MB limit. Resize it first or choose a smaller file.");
