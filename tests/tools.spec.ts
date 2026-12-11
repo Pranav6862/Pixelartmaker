@@ -107,7 +107,10 @@ test("favicon ZIP contains PNGs and an ICO with a valid directory", async ({ pag
   const view = new DataView(ico.buffer, ico.byteOffset, ico.byteLength);
   expect(view.getUint16(0, true)).toBe(0);
   expect(view.getUint16(2, true)).toBe(1);
-  expect(view.getUint16(4, true)).toBe(3);
+  expect(view.getUint16(4, true)).toBe(4);
+  expect(ico[6 + 3 * 16]).toBe(0);
+  expect(ico[6 + 3 * 16 + 1]).toBe(0);
+  expect(await archive.file("favicon-256x256.png")!.async("uint8array")).toBeTruthy();
   expect(await archive.file("favicon-512x512.png")!.async("uint8array")).toBeTruthy();
   const manifest = JSON.parse(await archive.file("site.webmanifest")!.async("text"));
   expect(manifest.icons).toHaveLength(2);

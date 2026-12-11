@@ -6,7 +6,7 @@ import { Download, FileImage, Trash2, Upload } from "lucide-react";
 import JSZip from "jszip";
 import { buildPngIco } from "@/lib/favicon";
 
-const sizes = [16, 32, 48, 180, 192, 512];
+const sizes = [16, 32, 48, 180, 192, 256, 512];
 type IconFiles = { zip: string; preview: string };
 
 export default function FaviconMaker() {
@@ -55,7 +55,7 @@ export default function FaviconMaker() {
         if (!mountedRef.current) return;
         pngs.set(size, bytes); zip.file(`favicon-${size}x${size}.png`, bytes);
       }
-      zip.file("favicon.ico", buildPngIco([16, 32, 48], pngs)); zip.file("site.webmanifest", JSON.stringify({ name: "My Website", short_name: "My Site", icons: [{ src: "favicon-192x192.png", sizes: "192x192", type: "image/png" }, { src: "favicon-512x512.png", sizes: "512x512", type: "image/png" }], theme_color: "#ffffff", background_color: "#ffffff", display: "standalone" }, null, 2));
+      zip.file("favicon.ico", buildPngIco([16, 32, 48, 256], pngs)); zip.file("site.webmanifest", JSON.stringify({ name: "My Website", short_name: "My Site", icons: [{ src: "favicon-192x192.png", sizes: "192x192", type: "image/png" }, { src: "favicon-512x512.png", sizes: "512x512", type: "image/png" }], theme_color: "#ffffff", background_color: "#ffffff", display: "standalone" }, null, 2));
       const blob = await zip.generateAsync({ type: "blob" });
       if (!mountedRef.current || blob.size === 0) return;
       const zipUrl = URL.createObjectURL(blob); const previewUrl = URL.createObjectURL(new Blob([pngs.get(48)!.buffer as ArrayBuffer], { type: "image/png" })); urlsRef.current.zip = zipUrl; urlsRef.current.preview = previewUrl; setFiles({ zip: zipUrl, preview: previewUrl }); countUsage("favicon_generation");
@@ -81,6 +81,6 @@ export default function FaviconMaker() {
         {files && <div className="mt-5 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row"><img src={files.preview} alt="Generated favicon preview at 48 pixels" className="h-12 w-12 rounded-lg border border-border bg-white p-1"/><button type="button" onClick={download} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition hover:brightness-110 sm:w-auto"><Download size={16}/>Download icon ZIP</button></div>}
       </div>
     </div>
-    <p className="mx-auto mt-6 max-w-5xl text-center text-xs leading-5 text-muted-foreground">Includes 16, 32, 48, 180, 192 and 512 px PNGs, a multi-size favicon.ico, and site.webmanifest. Square art is recommended; non-square images are fit and padded, not cropped.</p>{error && <p role="alert" className="mt-3 text-center text-sm text-red-400">{error}</p>}<p className="mt-3 text-center text-[11px] text-muted-foreground">Processed locally in your browser. Your image is never uploaded.</p>
+    <p className="mx-auto mt-6 max-w-5xl text-center text-xs leading-5 text-muted-foreground">Includes 16, 32, 48, 180, 192, 256 and 512 px PNGs, a multi-size favicon.ico with a high-resolution 256 px entry, and site.webmanifest. Square art is recommended; non-square images are fit and padded, not cropped.</p>{error && <p role="alert" className="mt-3 text-center text-sm text-red-400">{error}</p>}<p className="mt-3 text-center text-[11px] text-muted-foreground">Processed locally in your browser. Your image is never uploaded.</p>
   </section>;
 }
