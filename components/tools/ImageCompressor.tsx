@@ -31,6 +31,8 @@ type Job = {
   outputMime?: OutputMime;
   targetMet?: boolean | null;
   resizedForTarget?: boolean;
+  qualityAdjusted?: boolean;
+  alreadyOptimized?: boolean;
   previewFailed?: boolean;
   originalWidth?: number;
   originalHeight?: number;
@@ -134,7 +136,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
           const result = await previewReduceImage(job.file, settings);
           if (cancelled) return;
           input += job.file.size;
-          output += result.blob.size * result.estimateScale;
+          output += Math.min(job.file.size, result.blob.size * result.estimateScale);
           const url = URL.createObjectURL(result.blob);
           setPreviewResults((current) => {
             const previous = current[job.id];
@@ -156,7 +158,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
     if (busy) return;
     jobs.forEach(revokeResult);
     setJobs((current) => current.map((job) => job.status === "done"
-      ? { ...job, status: "ready", outputUrl: undefined, outputBytes: undefined, outputWidth: undefined, outputHeight: undefined, outputMime: undefined, targetMet: undefined, resizedForTarget: undefined, error: undefined }
+      ? { ...job, status: "ready", outputUrl: undefined, outputBytes: undefined, outputWidth: undefined, outputHeight: undefined, outputMime: undefined, targetMet: undefined, resizedForTarget: undefined, qualityAdjusted: undefined, alreadyOptimized: undefined, error: undefined }
       : job));
   }
 
@@ -262,7 +264,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
         setJobs((current) => current.map((item) => {
           if (item.id !== job.id) return item;
           revokeResult(item);
-          return { ...item, status: "done", outputUrl, outputBytes: result.blob.size, outputWidth: result.width, outputHeight: result.height, outputMime: format, targetMet: result.targetMet, resizedForTarget: result.resizedForTarget };
+          return { ...item, status: "done", outputUrl, outputBytes: result.blob.size, outputWidth: result.width, outputHeight: result.height, outputMime: format, targetMet: result.targetMet, resizedForTarget: result.resizedForTarget, qualityAdjusted: result.qualityAdjusted, alreadyOptimized: result.alreadyOptimized };
         }));
       } catch (error) {
         if (!mountedRef.current) return;
@@ -421,7 +423,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                     </div>
                     {job.status === "done" && job.outputUrl && <>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                        <div className="text-xs"><span className={`font-semibold ${delta?.increased ? "text-accent-orange" : "text-accent-emerald"}`}>{delta?.increased ? `${delta.percent}% larger` : `${delta?.percent ?? 0}% smaller`}</span><span className="ml-1 text-muted-foreground">· saved {formatBytes(delta?.saved ?? 0)}</span></div>
+                        <div className="text-xs"><span className={`font-semibold ${job.alreadyOptimized || delta?.increased ? "text-accent-orange" : "text-accent-emerald"}`}>{job.alreadyOptimized ? "Already smaller than a re-encode" : delta?.increased ? `${delta.percent}% larger` : `${delta?.percent ?? 0}% smaller`}</span><span className="ml-1 text-muted-foreground">· {job.alreadyOptimized ? "kept original to avoid a larger file" : job.qualityAdjusted ? "quality lowered to keep output smaller" : `saved ${formatBytes(delta?.saved ?? 0)}`}</span></div>
                         <a href={job.outputUrl} download={outputName(job.file.name, job.outputMime!, variant)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 transition hover:brightness-110 sm:min-h-10"><ArrowDownToLine size={13} /> Download</a>
                       </div>
                       {job.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Couldn’t meet {targetKB} KB without shrinking beyond 256 px on the long edge. This is the smallest tested result.</p>}
@@ -431,7 +433,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                 })}
               </ul>
             )}
-            {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="mt-4 rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground backdrop-blur"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1"><strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> estimated from {formatBytes(sizeEstimate.input)}. {delta.increased ? <span>Try WebP or lower quality to shrink it.</span> : <span>Save about {formatBytes(delta.saved)} ({delta.percent}%).</span>}</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
+            {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="mt-4 rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground backdrop-blur"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1"><strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> estimated from {formatBytes(sizeEstimate.input)}. {delta.increased ? <span>Try WebP or lower quality to shrink it.</span> : delta.saved === 0 ? <span>No size reduction expected; try WebP or lower quality.</span> : <span>Save about {formatBytes(delta.saved)} ({delta.percent}%).</span>}</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
             {completed.length > 1 && <p className="mt-3 text-[11px] leading-4 text-muted-foreground">Download all saves each result separately. Your browser may ask you to allow multiple downloads.</p>}
           </aside>
         </div>
