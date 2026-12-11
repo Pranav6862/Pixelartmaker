@@ -22,6 +22,8 @@ export type ReductionResult = {
   height: number;
   targetMet: boolean | null;
   resizedForTarget: boolean;
+  qualityAdjusted?: boolean;
+  alreadyOptimized?: boolean;
 };
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -305,9 +307,26 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
     }
 
     drawAt(width, height);
-    const quality = settings.format === "image/png" || settings.format === "image/bmp" ? 1 : settings.quality / 100;
-    const blob = await canvasBlob(canvas, settings.format, quality);
-    return { blob, width, height, targetMet: null, resizedForTarget: false };
+    const isLossy = settings.format !== "image/png" && settings.format !== "image/bmp";
+    let quality = isLossy ? settings.quality / 100 : 1;
+    let blob = await canvasBlob(canvas, settings.format, quality);
+    let qualityAdjusted = false;
+    const sameFormat = inputMime(file) === settings.format;
+
+    // Avoid a quality-mode re-encode making an already-compressed source larger.
+    // Lower quality only as far as the visible control allows, then keep the
+    // original bytes if this exact-format image still cannot be made smaller.
+    if (settings.mode === "quality" && isLossy && !settings.resize.enabled && sameFormat && blob.size >= file.size) {
+      while (blob.size >= file.size && quality > 0.3) {
+        quality = Math.max(0.3, quality - 0.08);
+        blob = await canvasBlob(canvas, settings.format, quality);
+        qualityAdjusted = true;
+      }
+      if (blob.size >= file.size) {
+        return { blob: new Blob([file], { type: settings.format }), width, height, targetMet: null, resizedForTarget: false, qualityAdjusted: true, alreadyOptimized: true };
+      }
+    }
+    return { blob, width, height, targetMet: null, resizedForTarget: false, qualityAdjusted };
   } finally {
     bitmap.close();
   }
