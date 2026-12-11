@@ -25,7 +25,7 @@ type ResizeJob = {
 };
 
 const SUPPORTED_INPUTS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"]);
-const defaultResize: ResizeSettings = { enabled: true, mode: "dimensions", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
+const defaultResize: ResizeSettings = { enabled: true, mode: "percent", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -35,6 +35,11 @@ function formatBytes(bytes: number): string {
 
 function nameFor(file: string, mime: OutputMime): string {
   return `${file.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|]/g, "-") || "image"}-resized.${outputExtension(mime)}`;
+}
+
+function sizeChange(original: number, output: number) {
+  const delta = original > 0 ? (1 - output / original) * 100 : 0;
+  return { percent: Math.round(Math.abs(delta)), larger: delta < 0 };
 }
 
 export default function ImageResizer({ compact = false }: { compact?: boolean } = {}) {
@@ -166,39 +171,40 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow">Free image tool · private by design</p>
-        <h1>Resize images to the dimensions you need</h1>
-        <p className="lead mx-auto">Set exact pixel bounds or scale an image by percentage. Keep proportions, preview the result, and save a copy—your original stays untouched.</p>
+        <p className="eyebrow">Free image tool · Private by design</p>
+        <h1>Resize images online</h1>
+        <p className="lead mx-auto">Set your image dimensions or resize by percentage.</p>
       </header>
 
-      <section aria-label="Image resizer" className="mt-10 overflow-hidden rounded-3xl border border-border bg-charcoal-800 shadow-soft">
-        <div className="grid lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]">
-          <div className="min-w-0 p-5 sm:p-8 xl:p-9">
-            <div onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-9 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"}`}>
+      <section aria-label="Image resizer" className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">
+        <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
+          <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
+            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
+            {jobs.length > 0 ? <label className="relative mb-3 flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-charcoal-900/40 px-4 text-sm text-accent-ivory hover:border-accent-cyan/60"><span>+ Add more images</span><span className="text-xs text-muted-foreground">{jobs.length} / {MAX_BATCH_FILES} queued</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy || jobs.length >= MAX_BATCH_FILES} onChange={onChoose} aria-label="Add more images to resize" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"/></label> : <div onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-9 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"}`}>
               <div className="pointer-events-none mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan"><Upload size={22}/></div>
-              <h2 className="pointer-events-none mt-3 text-lg font-semibold text-accent-ivory">Drop images here</h2>
-              <p className="pointer-events-none mt-1 text-xs leading-5 text-muted-foreground">or browse · JPEG, PNG, WebP, AVIF, GIF, BMP</p>
-              <span aria-hidden="true" className="pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16}/> Browse files</span>
-              <p className="pointer-events-none mt-2 text-[11px] text-muted-foreground">Up to {MAX_BATCH_FILES} images · 20 MB each · static images only</p>
+              <h2 className="pointer-events-none mt-4 text-balance text-lg font-semibold text-accent-ivory">{jobs.length ? "Drop more images here" : "Drop images here"}</h2>
+              <p className="pointer-events-none mt-1 text-pretty text-xs leading-5 text-muted-foreground">or browse from your device · JPEG, PNG, WebP, AVIF, GIF, BMP</p>
+              <span aria-hidden="true" className="pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16}/> Select images</span>
+              <p className="pointer-events-none mt-2 text-[11px] text-muted-foreground">Up to {MAX_BATCH_FILES} images · 20 MB each</p>
               {jobs.length >= MAX_BATCH_FILES && <p className="pointer-events-none mt-1 text-[11px] font-medium text-accent-orange">Batch full · remove an image to add another</p>}
               <input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy} onChange={onChoose} aria-label="Browse images to resize" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 focus-visible:rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan" />
-            </div>
+            </div>}
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0"/>{notice}</p>}
 
-            <div className="mt-6 space-y-5 rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2>Set size and output</h2></div>
+            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto">
+              <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2>Configure resize</h2></div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs font-medium text-muted-foreground">Resize by
                   <select value={resize.mode} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, mode: event.target.value as ResizeSettings["mode"] })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory"><option value="dimensions">Dimensions</option><option value="percent">Percentage</option></select>
                 </label>
                 {resize.mode === "percent" ? <label className="text-xs font-medium text-muted-foreground">Scale (%)
-                  <input type="number" min="1" max="500" value={resize.percent} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, percent: Number(event.target.value) || 1 })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" />
+                  <input type="number" min="1" max="500" value={resize.percent} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, percent: Math.max(1, Math.min(500, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" />
                 </label> : <fieldset className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1"><legend className="sr-only">Resize dimensions</legend>
-                  <label className="text-xs font-medium text-muted-foreground">{resize.widthOnly ? "Target width" : "Max width"}<input type="number" min="1" max="4096" value={resize.width} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, width: Number(event.target.value) || 1 })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>
-                  {!resize.widthOnly && <label className="text-xs font-medium text-muted-foreground">Max height<input type="number" min="1" max="4096" value={resize.height} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, height: Number(event.target.value) || 1 })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>}
+                  <label className="text-xs font-medium text-muted-foreground">{resize.maintainAspectRatio ? resize.widthOnly ? "Target width" : "Max width" : "Output width"}<input type="number" min="1" max="4096" value={resize.width} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, width: Math.max(1, Math.min(4096, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>
+                  {!resize.widthOnly && <label className="text-xs font-medium text-muted-foreground">{resize.maintainAspectRatio ? "Max height" : "Output height"}<input type="number" min="1" max="4096" value={resize.height} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, height: Math.max(1, Math.min(4096, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>}
                 </fieldset>}
               </div>
-              {resize.mode === "dimensions" && <div className="space-y-2"><label className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={resize.maintainAspectRatio} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, maintainAspectRatio: event.target.checked, widthOnly: event.target.checked ? current.widthOnly : false })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Lock aspect ratio and fit within the bounds. Smaller images won’t be enlarged.</span></label>{resize.maintainAspectRatio && <label className="ml-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={Boolean(resize.widthOnly)} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, widthOnly: event.target.checked })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Auto-calculate height from width <span className="block text-[11px]">Each image keeps its proportions; height is calculated separately per image.</span></span></label>}</div>}
+              {resize.mode === "dimensions" && <div className="space-y-2"><label className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={resize.maintainAspectRatio} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, maintainAspectRatio: event.target.checked, widthOnly: event.target.checked ? current.widthOnly : false })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Lock aspect ratio and fit within the bounds. Smaller images won’t be enlarged.</span></label>{resize.maintainAspectRatio && <label className="ml-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={Boolean(resize.widthOnly)} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, widthOnly: event.target.checked })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Auto-calculate height from width <span className="block text-[11px]">Each image keeps its proportions; height is calculated separately per image.</span></span></label>}{!resize.maintainAspectRatio && <p className="text-[11px] leading-4 text-muted-foreground">Exact width and height will be used; proportions may change.</p>}</div>}
               <div>
                 <label htmlFor="resizer-format" className="text-sm font-semibold text-accent-ivory">Output format</label>
                 <select id="resizer-format" value={format ?? ""} disabled={!formats.length || busy} onChange={(event) => { clearResults(); setFormat(event.target.value as OutputMime); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory"><option value="">Checking browser support…</option>{formats.map((mime) => <option key={mime} value={mime}>{outputLabel(mime)}{mime === "image/png" ? " · keeps transparency" : mime === "image/jpeg" ? " · widely compatible" : mime === "image/bmp" ? " · lossless, no alpha" : mime === "image/gif" ? " · still image, palette based" : " · transparent where supported"}</option>)}</select>
@@ -206,13 +212,25 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
               </div>
               {format !== "image/png" && format !== "image/bmp" && <label className="block text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF palette detail" : "Output quality"} <span className="float-right font-semibold text-accent-ivory">{quality}%</span><input type="range" min="30" max="96" value={quality} disabled={busy} onChange={(event) => { clearResults(); setQuality(Number(event.target.value)); }} aria-label="Output quality" className="mt-2 h-2 w-full cursor-pointer accent-accent-cyan"/><span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span></label>}
               {(format === "image/png" || format === "image/bmp") && <p className="text-[11px] leading-4 text-muted-foreground">{format === "image/png" ? "PNG uses lossless pixel encoding. The resized dimensions change, but the output may not be smaller." : "BMP stores uncompressed, lossless pixels and can produce much larger files."}</p>}
-              <button type="button" disabled={!format || busy || pendingCount === 0} onClick={resizeBatch} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">{busy ? <><LoaderCircle size={17} className="animate-spin"/> Resizing…</> : <><ArrowDownToLine size={17}/> {pendingCount ? `Resize ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : "Add images to resize"}</>}</button>
               <p className="text-center text-[11px] leading-4 text-muted-foreground">Processed in your browser. Original files are never overwritten.</p>
-            </div>
+            </div>}
           </div>
 
-          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold text-accent-ivory">Image queue</h2><p className="mt-1 text-xs text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Your previews and results appear here"}</p></div><div className="flex items-center gap-2">{finished.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14}/> Download all</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div></div>
+          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 className="text-xl font-semibold text-accent-ivory">{finished.length > 0 ? "Review resized images" : "Image queue"}</h2><p className="mt-1.5 text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {(pendingCount > 0 || busy) && <button type="button" disabled={!format || busy || pendingCount === 0} onClick={resizeBatch} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">{busy ? <><LoaderCircle size={16} className="animate-spin"/> Resizing…</> : `Resize ${pendingCount} ${pendingCount === 1 ? "image" : "images"}`}</button>}
+                {finished.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14}/> Download all</button>}
+                {jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}
+              </div>
+            </div>
+            {finished.length > 0 && (() => {
+              const completedInput = finished.reduce((sum, job) => sum + job.file.size, 0);
+              const completedOutput = finished.reduce((sum, job) => sum + (job.outputBytes ?? 0), 0);
+              const delta = sizeChange(completedInput, completedOutput);
+              return <div className={`mt-4 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${delta.larger ? "border-accent-orange/20 bg-accent-orange/5" : "border-accent-emerald/20 bg-accent-emerald/5"}`}><span className="text-muted-foreground">Completed {formatBytes(completedInput)} → {formatBytes(completedOutput)}</span><strong className={delta.larger ? "text-accent-orange" : "text-accent-emerald"}>{delta.larger ? `${delta.percent}% larger` : `${delta.percent}% smaller`}</strong></div>;
+            })()}
             {!jobs.length ? <div className="mt-5 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-border bg-charcoal-800/40 px-5 text-center"><div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><FileImage size={22}/></div><p className="mt-4 text-sm font-medium text-accent-ivory">Add an image to begin</p><p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The output preview and exact dimensions will show up here.</p></div> : <ul className="mt-4 space-y-3">{jobs.map((job) => <li key={job.id} className="min-w-0 rounded-2xl border border-border bg-charcoal-800 p-3 sm:p-4">
               <div className="flex min-w-0 items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold text-accent-ivory" title={job.file.name}>{job.file.name}</p><p className="mt-1 text-[11px] text-muted-foreground">Original · {formatBytes(job.file.size)}{job.originalWidth ? ` · ${job.originalWidth} × ${job.originalHeight}` : ""}</p></div><button type="button" disabled={busy} aria-label={`Remove ${job.file.name}`} onClick={() => remove(job)} className="rounded-md p-1.5 text-muted-foreground hover:bg-charcoal-900 hover:text-accent-ivory disabled:opacity-40"><X size={15}/></button></div>
               <div className="mt-3 grid grid-cols-2 gap-2">

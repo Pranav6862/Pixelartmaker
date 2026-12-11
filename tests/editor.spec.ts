@@ -20,6 +20,7 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard");
+  await expect(page.getByText("Start with PNG, JPEG, WebP, GIF, BMP or AVIF · up to 20 MB. Your image stays in this browser.")).toBeVisible();
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
 
   await expect(page.getByRole("button", { name: "sample.png" })).toBeVisible();

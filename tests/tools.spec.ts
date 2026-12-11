@@ -23,7 +23,12 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
   const balancedPreset = page.getByRole("button", { name: /Balanced 75%/ });
   await balancedPreset.click();
   await expect(balancedPreset).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("slider", { name: "Compression quality" })).toHaveValue("75");
+  const reductionSlider = page.getByRole("slider", { name: "File size reduction" });
+  await expect(reductionSlider).toHaveValue("75");
+  await expect(reductionSlider).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("button", { name: /Smaller reduction 90%/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Balanced 75%/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Larger reduction 55%/ })).toBeVisible();
   await page.locator("#compress-format").selectOption("image/png");
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });
@@ -39,6 +44,19 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
   expect(bytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
   expect(bytes.readUInt32BE(16)).toBe(128);
   expect(bytes.readUInt32BE(20)).toBe(96);
+});
+
+test("image compressor exposes a target size and activates target mode when edited", async ({ page }) => {
+  await page.goto("/image-compressor");
+  const input = page.getByLabel("Browse images to compress");
+  const sampleBytes = await readFile(sampleImage);
+  await input.setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: sampleBytes });
+  const target = page.getByRole("spinbutton", { name: "Target output size in kilobytes" });
+  await expect(target).toBeVisible();
+  await expect(target).toHaveValue("200");
+  await target.fill("100");
+  await expect(page.getByRole("checkbox", { name: /Apply target to each image/ })).toBeChecked();
+  await expect(page.getByRole("button", { name: "100 KB" })).toBeVisible();
 });
 
 test("image converter emits a real BMP file", async ({ page }, testInfo) => {
@@ -62,13 +80,45 @@ test("image converter emits a real BMP file", async ({ page }, testInfo) => {
   expect(output.readInt32LE(22)).toBe(96);
 });
 
+test("image converter creates a traced SVG rather than renaming raster data", async ({ page }, testInfo) => {
+  await page.goto("/image-compressor");
+  await page.getByRole("tab", { name: "Convert" }).click();
+  await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
+  await expect(page.getByText("Source detected from your file")).toBeVisible();
+  await expect(page.getByText("Browse common conversion goals")).toBeVisible();
+  await expect(page.locator("details")).toHaveJSProperty("open", false);
+  await page.getByRole("button", { name: "SVG", exact: true }).click();
+  await page.getByRole("button", { name: "Convert 1 image" }).click();
+  const resultLink = page.getByRole("link", { name: "Download" });
+  await expect(resultLink).toBeVisible({ timeout: 15_000 });
+  const downloadPromise = page.waitForEvent("download");
+  await resultLink.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.svg$/);
+  const svgPath = testInfo.outputPath("traced.svg");
+  await download.saveAs(svgPath);
+  const svg = await readFile(svgPath, "utf8");
+  expect(svg).toMatch(/<svg[\\s>]/i);
+  expect(svg).toMatch(/<path/i);
+  expect(svg).not.toContain("data:image/png;base64");
+});
+
 test("image resizer and cropper export valid PNG dimensions", async ({ page }, testInfo) => {
   await page.goto("/image-resizer");
   await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
-  await page.getByLabel("Max width").fill("64");
+  await expect(page.getByLabel("Add more images to resize")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Resize 1 image" })).toBeVisible();
+  const resizeBy = page.getByLabel("Resize by");
+  await expect(resizeBy).toHaveValue("percent");
+  await resizeBy.selectOption("dimensions");
+  const maxWidth = page.getByLabel("Max width");
+  await maxWidth.fill("6000");
+  await expect(maxWidth).toHaveValue("4096");
+  await maxWidth.fill("64");
   await page.getByLabel("Max height").fill("48");
   await page.locator("#resizer-format").selectOption("image/png");
   await page.getByRole("button", { name: "Resize 1 image" }).click();
+  await expect(page.getByText("64 × 48", { exact: true })).toBeVisible();
   const resized = page.getByRole("link", { name: "Download" });
   await expect(resized).toBeVisible({ timeout: 15_000 });
   const resizeDownloadPromise = page.waitForEvent("download");
@@ -81,9 +131,28 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   expect(resizedBytes.readUInt32BE(16)).toBe(64);
   expect(resizedBytes.readUInt32BE(20)).toBe(48);
 
+  await page.getByRole("button", { name: "Clear files" }).click();
+  await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
+  await page.getByRole("checkbox", { name: /Lock aspect ratio/ }).uncheck();
+  await page.getByLabel("Output width").fill("100");
+  await page.getByLabel("Output height").fill("50");
+  await page.getByRole("button", { name: "Resize 1 image" }).click();
+  await expect(page.getByText("100 × 50", { exact: true })).toBeVisible();
+
   await page.goto("/image-compressor");
   await page.getByRole("tab", { name: "Crop & flip" }).click();
   await page.locator("#crop-panel input[type=file]").setInputFiles(sampleImage);
+  await expect(page.getByText("1. Choose an image")).toBeVisible();
+  await expect(page.getByText("2. Adjust the crop")).toBeVisible();
+  await expect(page.getByText("3. Preview and download")).toBeVisible();
+  const livePreview = page.getByAltText("Image selected for cropping");
+  await expect(livePreview).toBeVisible();
+  await page.getByRole("button", { name: "Rotate right" }).click();
+  await expect(livePreview).toHaveAttribute("style", /rotate\(90deg\)/);
+  await page.getByRole("button", { name: "Flip horizontal" }).click();
+  await expect(livePreview).toHaveAttribute("style", /scale\(-1, 1\)/);
+  await page.getByRole("button", { name: "Flip horizontal" }).click();
+  await page.getByRole("button", { name: "Rotate left" }).click();
   await page.getByLabel("Crop width (px)").fill("64");
   await page.getByRole("button", { name: "Apply crop" }).click();
   const cropped = page.getByRole("button", { name: /Download cropped PNG/ });

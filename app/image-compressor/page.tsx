@@ -27,7 +27,7 @@ export default function ImageCompressorPage() {
             <h2>Format and transparency notes</h2>
             <p>Available output formats depend on the browser’s actual image encoders. PNG, WebP, and AVIF can retain transparency when the browser supports them. JPEG cannot store transparent pixels, so transparent areas are rendered white. Canvas exports do not copy embedded EXIF metadata. Animated GIFs are detected and rejected rather than silently reduced to a still frame; static GIFs and other inputs must also decode successfully in the browser to be processed.</p>
 
-            <h2>How to compress an image</h2>
+            <h2>Image compression guide</h2>
             <ol>
               <li>Add one or more supported images. They are read and processed in your browser.</li>
               <li>Choose an output format. WebP is a useful starting point for smaller web images; choose JPEG for broad compatibility or PNG when you need lossless pixels and transparency.</li>
@@ -45,10 +45,14 @@ export default function ImageCompressorPage() {
               <li><strong>BMP:</strong> lossless but uncompressed, so it is usually not the best choice when reducing file size.</li>
             </ul>
 
-            <h2>Image compressor questions</h2>
+            <h2>Common questions</h2>
             <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
               <summary className="cursor-pointer font-semibold text-accent-ivory">Will compression reduce image quality?</summary>
               <p>Lossy formats such as JPEG, WebP and AVIF trade some image information for smaller files. Lower quality values generally create smaller outputs, so review the result before downloading. PNG and BMP do not use this quality control.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">How do I meet a form or website size limit?</summary>
+              <p>Set a target in KB in the compressor. For JPEG, WebP, AVIF and GIF, it lowers quality first and may resize while preserving proportions. The result reports the actual size if the limit cannot be reached.</p>
             </details>
             <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
               <summary className="cursor-pointer font-semibold text-accent-ivory">Why is the estimated size different from the original?</summary>

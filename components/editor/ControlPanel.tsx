@@ -94,7 +94,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
               setLocalSettings(reset);
               onChange(reset);
             }}
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"
             title="Reset all settings"
           >
             <RotateCcw size={13} /> Reset
@@ -118,7 +118,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
                   aria-pressed={selected}
                   onClick={() => applyGoal(preset)}
                   title={`${preset.label}: applies a starting pixel size, color limit, palette and dithering mode`}
-                  className={`min-h-[64px] rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${selected ? "border-accent-cyan/70 bg-accent-cyan/10" : "border-white/10 bg-charcoal-900 hover:border-white/25"}`}
+                  className={`min-h-[64px] rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${selected ? "border-accent-cyan/70 bg-accent-cyan/10" : "border-white/10 bg-charcoal-900 hover:border-white/25"}`}
                 >
                   <span className="block text-xs font-semibold leading-tight text-accent-ivory">{preset.label}</span>
                   <span className="mt-1 block text-[10px] leading-snug text-muted-foreground">{preset.hint}</span>
@@ -168,7 +168,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
                   aria-checked={selected}
                   onClick={() => handleLocalChange("dithering", mode.id)}
                   title={mode.hint}
-                  className={`min-h-[52px] rounded-lg border px-2 py-2 text-center transition ${selected ? "border-accent-emerald/70 bg-accent-emerald/10 text-accent-ivory" : "border-white/5 bg-charcoal-800 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
+                  className={`min-h-[52px] rounded-lg border px-2 py-2 text-center transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${selected ? "border-accent-emerald/70 bg-accent-emerald/10 text-accent-ivory" : "border-white/5 bg-charcoal-800 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
                 >
                   <span className="block text-xs font-semibold">{mode.label}</span>
                   <span className="mt-0.5 block text-[9px] leading-tight text-muted-foreground">{mode.hint}</span>
@@ -216,7 +216,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
                   type="button"
                   aria-pressed={selected}
                   onClick={() => handleLocalChange("palette", palette)}
-                  className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition active:scale-[0.98] ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
+                  className={`min-h-[58px] rounded-lg border px-2.5 py-2 text-left transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${selected ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/5 bg-charcoal-900 text-muted-foreground hover:border-white/20 hover:text-accent-ivory"}`}
                 >
                   <span
                     className="mb-1.5 block h-2 rounded-xs"
