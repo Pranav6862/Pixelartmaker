@@ -325,7 +325,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
             {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex lg:flex-1 lg:flex-col lg:overflow-hidden">
-              <div className="flex shrink-0 flex-col gap-4">
+              <div className="flex min-h-0 flex-col gap-4 lg:flex-1 lg:overflow-y-auto lg:pr-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2 className="text-balance">Configure output</h2></div>
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
@@ -347,9 +347,6 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                 {format === "image/png" && <p className="text-xs leading-5 text-muted-foreground">PNG is lossless, so quality adjustment doesn’t apply. Try WebP for a smaller file.</p>}
                 {format === "image/bmp" && <p className="text-xs leading-5 text-muted-foreground">BMP is lossless and uncompressed. Choose WebP or JPEG for smaller files.</p>}
                 {format === "image/gif" && <p className="text-xs leading-5 text-muted-foreground">GIF is saved as one still image with a limited color palette.</p>}
-              </div>}
-              </div>
-              <div className="min-h-0 space-y-3 lg:flex-1 lg:overflow-y-auto lg:pr-1">
                 <details className="rounded-xl border border-border bg-charcoal-800/55 p-4">
                   <summary className="cursor-pointer text-sm font-medium text-accent-ivory">Set a maximum file size <span className="font-normal text-muted-foreground">· optional</span></summary>
                   <div className="mt-3 space-y-2">
@@ -358,6 +355,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                     {!canTarget && <p className="text-[11px] text-muted-foreground">Maximum-size mode is available for JPEG, WebP, AVIF and GIF.</p>}
                   </div>
                 </details>
+              </div>}
 
               {variant === "compress" && <details className="rounded-xl border border-border bg-charcoal-800/55 p-4">
                 <summary className="cursor-pointer text-sm font-medium text-accent-ivory">Resize image <span className="font-normal text-muted-foreground">· optional</span></summary>
