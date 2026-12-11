@@ -435,14 +435,14 @@ export default function PixelForgeEditor() {
         </div>
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
-          <div className="grid grid-cols-2 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
-            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition active:scale-[0.98]">
+          {project.image && <div className="grid grid-cols-2 gap-2 border-b border-white/5 bg-charcoal-800 p-2 lg:hidden">
+            <button type="button" onClick={() => setMobilePanel((value) => value === "settings" ? null : "settings")} aria-expanded={mobilePanel === "settings"} className="glass-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-accent-ivory transition active:scale-[0.98]">
               <SlidersHorizontal size={14} /> Settings <ChevronDown size={12} className={mobilePanel === "settings" ? "rotate-180 transition" : "transition"} />
             </button>
-            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="glass-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium text-accent-ivory transition active:scale-[0.98]">
+            <button type="button" onClick={() => setMobilePanel((value) => value === "exports" ? null : "exports")} aria-expanded={mobilePanel === "exports"} className="glass-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-accent-ivory transition active:scale-[0.98]">
               <Download size={14} /> Exports <ChevronDown size={12} className={mobilePanel === "exports" ? "rotate-180 transition" : "transition"} />
             </button>
-          </div>
+          </div>}
 
           {mobilePanel && (
             <div className="max-h-[56vh] overflow-y-auto border-b border-white/5 p-4 lg:hidden">
@@ -457,12 +457,12 @@ export default function PixelForgeEditor() {
             </div>
           )}
 
-          <div className="grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] lg:grid-cols-[340px_minmax(0,1fr)_310px]">
-            <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-4 lg:block">
+          <div className={`grid flex-1 grid-cols-1 lg:min-h-[calc(100dvh-164px)] ${project.image ? "lg:grid-cols-[340px_minmax(0,1fr)_310px]" : "lg:grid-cols-1"}`}>
+            {project.image && <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-4 lg:block">
               <div className="space-y-3">
                 <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
               </div>
-            </aside>
+            </aside>}
 
             <EditorCanvas
               image={project.image}
@@ -482,12 +482,12 @@ export default function PixelForgeEditor() {
               canRedo={canRedo}
             />
 
-            <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-4 lg:block">
+            {project.image && <aside className="hidden min-h-0 overflow-y-auto border-l border-white/5 p-4 lg:block">
               <div className="space-y-3">
                 {sourceControls}
                 <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} onOpen3d={() => { setView3d(true); setMobilePanel(null); }} />
               </div>
-            </aside>
+            </aside>}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/5 px-4 py-3 text-[11px] text-muted-foreground sm:px-6">
