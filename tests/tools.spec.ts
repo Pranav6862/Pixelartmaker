@@ -97,6 +97,14 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   await page.goto("/image-compressor");
   await page.getByRole("tab", { name: "Crop & flip" }).click();
   await page.locator("#crop-panel input[type=file]").setInputFiles(sampleImage);
+  const livePreview = page.getByAltText("Image selected for cropping");
+  await expect(livePreview).toBeVisible();
+  await page.getByRole("button", { name: "Rotate right" }).click();
+  await expect(livePreview).toHaveAttribute("style", /rotate\(90deg\)/);
+  await page.getByRole("button", { name: "Flip horizontal" }).click();
+  await expect(livePreview).toHaveAttribute("style", /scale\(-1, 1\)/);
+  await page.getByRole("button", { name: "Flip horizontal" }).click();
+  await page.getByRole("button", { name: "Rotate left" }).click();
   await page.getByLabel("Crop width (px)").fill("64");
   await page.getByRole("button", { name: "Apply crop" }).click();
   const cropped = page.getByRole("button", { name: /Download cropped PNG/ });
