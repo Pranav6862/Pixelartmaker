@@ -413,11 +413,11 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                         <p className="mt-1 text-[10px] text-muted-foreground">{job.originalWidth ? `${job.originalWidth} × ${job.originalHeight}` : "Dimensions load with preview"}</p>
                       </div>
                       <div className="min-w-0">
-                        <div className="mb-1 flex justify-between gap-1 text-[10px] font-medium text-accent-emerald"><span>{job.outputMime ? outputLabel(job.outputMime) : "Result"}</span><span>{job.outputBytes ? formatBytes(job.outputBytes) : "—"}</span></div>
+                        <div className="mb-1 flex justify-between gap-1 text-[10px] font-medium text-accent-emerald"><span>{job.outputMime ? outputLabel(job.outputMime) : previewResults[job.id] ? "Estimated preview" : "Result"}</span><span>{job.outputBytes ? formatBytes(job.outputBytes) : previewResults[job.id] ? `~${formatBytes(previewResults[job.id].bytes)}` : "—"}</span></div>
                         <div className="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
                           {job.status === "done" && job.outputUrl ? <img src={job.outputUrl} alt={`Reduced ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : job.status === "working" ? <p className="flex flex-col items-center gap-2 px-2 text-center text-[10px] text-accent-cyan"><LoaderCircle size={17} className="animate-spin"/>Processing…</p> : job.status === "error" ? <p role="alert" className="flex items-start gap-1.5 px-2 text-left text-[10px] leading-4 text-accent-orange"><AlertCircle size={13} className="mt-0.5 shrink-0"/>{job.error}</p> : previewResults[job.id] ? <img src={previewResults[job.id].url} alt={`Estimated result preview for ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : <p className="px-2 text-center text-[10px] leading-4 text-muted-foreground">Preparing lightweight preview…</p>}
                         </div>
-                        <p className="mt-1 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : "Not processed"}</p>
+                        <p className="mt-1 min-h-4 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : previewResults[job.id] ? "Preview only · final encode on Compress" : "Preparing preview…"}</p>
                       </div>
                     </div>
                     {job.status === "done" && job.outputUrl && <>
