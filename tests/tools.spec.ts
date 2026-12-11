@@ -83,6 +83,8 @@ test("image converter emits a real BMP file", async ({ page }, testInfo) => {
 test("image resizer and cropper export valid PNG dimensions", async ({ page }, testInfo) => {
   await page.goto("/image-resizer");
   await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
+  await expect(page.getByLabel("Add more images to resize")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Resize 1 image" })).toBeVisible();
   await page.getByLabel("Max width").fill("64");
   await page.getByLabel("Max height").fill("48");
   await page.locator("#resizer-format").selectOption("image/png");
