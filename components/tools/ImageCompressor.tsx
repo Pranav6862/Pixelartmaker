@@ -98,9 +98,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState("");
   const [activeCount, setActiveCount] = useState(0);
-  const [sizeEstimate, setSizeEstimate] = useState<{ input: number; output: number } | null>(null);
+  const [sizeEstimate, setSizeEstimate] = useState<{ input: number; output: number; targetMisses: number } | null>(null);
   const [estimating, setEstimating] = useState(false);
-  const [previewResults, setPreviewResults] = useState<Record<string, { url: string; bytes: number; width: number; height: number }>>({});
+  const [previewResults, setPreviewResults] = useState<Record<string, { url: string; bytes: number; width: number; height: number; targetMet: boolean | null }>>({});
   const jobsRef = useRef<Job[]>([]);
   const mountedRef = useRef(false);
   const busy = jobs.some((job) => job.status === "working");
@@ -149,6 +149,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
     const timer = window.setTimeout(async () => {
       let input = 0;
       let output = 0;
+      let targetMisses = 0;
       try {
         const settings: ReductionSettings = { format, quality, mode, targetKB, resize };
         for (const job of eligible) {
@@ -156,14 +157,15 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
           if (cancelled) return;
           input += job.file.size;
           output += Math.min(job.file.size, result.blob.size * result.estimateScale);
+          if (mode === "target" && result.targetMet === false) targetMisses += 1;
           const url = URL.createObjectURL(result.blob);
           setPreviewResults((current) => {
             const previous = current[job.id];
             if (previous) URL.revokeObjectURL(previous.url);
-            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height } };
+            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height, targetMet: result.targetMet } };
           });
         }
-        if (!cancelled) setSizeEstimate({ input, output });
+        if (!cancelled) setSizeEstimate({ input, output, targetMisses });
       } catch {
         if (!cancelled) setSizeEstimate(null);
       } finally {
@@ -415,9 +417,12 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
               const outputBytes = completed.length > 0 ? totalOutput : sizeEstimate?.output;
               const delta = outputBytes !== undefined ? sizeChange(inputBytes, outputBytes) : null;
               const larger = delta?.increased ?? false;
-              return <div aria-live="polite" className={`mt-4 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${larger ? "border-accent-orange/20 bg-accent-orange/5" : "border-accent-emerald/20 bg-accent-emerald/5"}`}>
+              const targetMisses = completed.length > 0 ? completed.filter((job) => job.targetMet === false).length : sizeEstimate?.targetMisses ?? 0;
+              const targetMissed = mode === "target" && targetMisses > 0;
+              return <div aria-live="polite" className={`mt-4 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${larger || targetMissed ? "border-accent-orange/20 bg-accent-orange/5" : "border-accent-emerald/20 bg-accent-emerald/5"}`}>
                 <span className="text-muted-foreground">{outputBytes === undefined ? <span className="flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> Estimating result…</span> : `${completed.length > 0 ? "Completed" : "Estimated"} ${formatBytes(inputBytes)} → ${formatBytes(outputBytes)}`}</span>
-                {delta && <strong className={larger ? "text-accent-orange" : "text-accent-emerald"}>{delta.increased ? `${delta.percent}% larger` : delta.saved === 0 ? "No size change" : `${delta.percent}% smaller${completed.length > 0 ? "" : " estimated"}`}</strong>}
+                {delta && <strong className={larger || targetMissed ? "text-accent-orange" : "text-accent-emerald"}>{targetMissed ? `${targetKB} KB target not met` : delta.increased ? `${delta.percent}% larger` : delta.saved === 0 ? "No size change" : `${delta.percent}% smaller${completed.length > 0 ? "" : " estimated"}`}</strong>}
+                {targetMissed && <p className="basis-full text-xs leading-5 text-accent-orange">{targetMisses} image{targetMisses === 1 ? "" : "s"} still need a higher target, even at 16 px on the long edge. The estimate shows the smallest result found.</p>}
               </div>;
             })()}
 
@@ -447,12 +452,13 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                         <p className="mt-1 min-h-4 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : previewResults[job.id] ? "Preview only · final encode on Compress" : "Preparing preview…"}</p>
                       </div>
                     </div>
-                    {job.status === "done" && job.outputUrl && <>
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                      {job.status !== "done" && mode === "target" && previewResults[job.id]?.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Can’t reach {targetKB} KB, even at 16 px on the long edge. This estimate shows the smallest result found.</p>}
+                      {job.status === "done" && job.outputUrl && <>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="text-xs"><span className={`font-semibold ${job.alreadyOptimized || delta?.increased ? "text-accent-orange" : "text-accent-emerald"}`}>{job.alreadyOptimized ? "Already smaller than a re-encode" : delta?.increased ? `${delta.percent}% larger` : `${delta?.percent ?? 0}% smaller`}</span><span className="ml-1 text-muted-foreground">· {job.alreadyOptimized ? "kept original to avoid a larger file" : job.qualityAdjusted ? "quality lowered to keep output smaller" : `saved ${formatBytes(delta?.saved ?? 0)}`}</span></div>
                         <a href={job.outputUrl} download={outputName(job.file.name, job.outputMime!, variant)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 transition hover:brightness-110 sm:min-h-10"><ArrowDownToLine size={13} /> Download</a>
                       </div>
-                      {job.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Couldn’t meet {targetKB} KB without shrinking beyond 256 px on the long edge. This is the smallest tested result.</p>}
+                      {job.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Couldn’t meet {targetKB} KB without shrinking below 16 px on the long edge. This is the smallest tested result.</p>}
                       {job.resizedForTarget && <p className="mt-1 text-[11px] text-muted-foreground">Dimensions were reduced to meet the target; aspect ratio preserved.</p>}
                     </>}
                   </li>;

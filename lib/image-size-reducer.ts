@@ -29,7 +29,7 @@ export type ReductionResult = {
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_BATCH_FILES = 10;
 export const MAX_OUTPUT_SIDE = 4096;
-const MIN_TARGET_SIDE = 256;
+const MIN_TARGET_SIDE = 16;
 const INPUT_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp", "image/heic", "image/heif"]);
 const EXTENSION_MIMES: Record<string, string> = {
   jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
@@ -228,8 +228,18 @@ export async function previewReduceImage(file: File, settings: ReductionSettings
     let target = resizedDimensions(bitmap.width, bitmap.height, settings.resize);
     const outputScale = Math.min(1, MAX_OUTPUT_SIDE / Math.max(target.width, target.height));
     target = { width: Math.max(1, Math.round(target.width * outputScale)), height: Math.max(1, Math.round(target.height * outputScale)) };
-    const estimateScale = (target.width * target.height) / (preview.width * preview.height);
-    return { ...preview, estimateScale };
+    const areaScale = (target.width * target.height) / (preview.width * preview.height);
+    const estimatedOutputBytes = settings.mode === "target" && preview.targetMet
+      ? Math.max(5, settings.targetKB) * 1024
+      : preview.blob.size * areaScale;
+    const estimateScale = estimatedOutputBytes / preview.blob.size;
+    const dimensionScale = Math.sqrt(areaScale);
+    return {
+      ...preview,
+      width: Math.min(target.width, Math.max(1, Math.round(preview.width * dimensionScale))),
+      height: Math.min(target.height, Math.max(1, Math.round(preview.height * dimensionScale))),
+      estimateScale,
+    };
   } finally {
     bitmap.close();
   }
@@ -272,14 +282,17 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
     };
 
     if (settings.mode === "target" && settings.format !== "image/png" && settings.format !== "image/bmp") {
-      const targetBytes = Math.min(Math.max(5, settings.targetKB) * 1024, Math.floor(file.size * 0.98));
+      const targetBytes = Math.max(5, settings.targetKB) * 1024;
       const minQuality = 0.28;
       let scale = 1;
       let best: Blob | null = null;
       let bestWidth = width;
       let bestHeight = height;
+      let fitScale = 0;
+      let tooLargeScale = 1;
+      let hasTooLargeBound = false;
       const minimumScale = Math.min(1, MIN_TARGET_SIDE / Math.max(width, height));
-      for (let pass = 0; pass < 20; pass += 1) {
+      for (let pass = 0; pass < 24; pass += 1) {
         const candidateWidth = Math.max(1, Math.round(width * scale));
         const candidateHeight = Math.max(1, Math.round(height * scale));
         drawAt(candidateWidth, candidateHeight);
@@ -290,30 +303,42 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
           bestHeight = candidateHeight;
           let low = minQuality;
           let high = 0.96;
-          for (let search = 0; search < 9; search += 1) {
+          for (let search = 0; search < 8; search += 1) {
             const quality = (low + high) / 2;
             const encoded = await canvasBlob(canvas, settings.format, quality);
             if (encoded.size <= targetBytes) {
               best = encoded;
-              bestWidth = candidateWidth;
-              bestHeight = candidateHeight;
               low = quality;
             } else high = quality;
           }
-          targetMet = true;
+          fitScale = scale;
           resizedForTarget = candidateWidth !== width || candidateHeight !== height;
-          break;
+          if (!hasTooLargeBound || tooLargeScale - fitScale <= 0.01) break;
+          scale = (fitScale + tooLargeScale) / 2;
+          continue;
         }
-        best = minimumBlob;
-        bestWidth = candidateWidth;
-        bestHeight = candidateHeight;
+
+        tooLargeScale = scale;
+        hasTooLargeBound = true;
         if (Math.max(candidateWidth, candidateHeight) <= MIN_TARGET_SIDE) {
-          targetMet = false;
+          if (!best) {
+            best = minimumBlob;
+            bestWidth = candidateWidth;
+            bestHeight = candidateHeight;
+            targetMet = false;
+          }
           break;
         }
-        scale = Math.max(minimumScale, scale * 0.84);
+        if (fitScale > 0) {
+          if (tooLargeScale - fitScale <= 0.01) break;
+          scale = (fitScale + tooLargeScale) / 2;
+        } else {
+          const sizeRatio = Math.sqrt(targetBytes / minimumBlob.size) * 0.9;
+          scale = Math.max(minimumScale, scale * Math.min(0.9, Math.max(0.5, sizeRatio)));
+        }
       }
       if (!best) throw new Error("Could not compress this image. Try a different format or a larger target.");
+      if (targetMet !== false) targetMet = best.size <= targetBytes;
       return { blob: best, width: bestWidth, height: bestHeight, targetMet, resizedForTarget };
     }
 
