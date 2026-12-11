@@ -304,10 +304,12 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
-        <p className="eyebrow shrink-0 text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight text-accent-ivory sm:text-[28px]">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
-        <p className="lead mx-0 max-w-2xl text-sm leading-5 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Compress, compare and download your images."}</p>
+      <header className="mx-auto max-w-7xl">
+        <p className="eyebrow text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <h1 className="m-0 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
+          <p className="lead m-0 max-w-xl text-sm leading-5 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Choose your quality or target size, compare the result, then download."}</p>
+        </div>
       </header>
 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-white/10 bg-charcoal-800 shadow-soft">
@@ -332,7 +334,6 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
             {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-white/10 bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto pf-thin-scrollbar">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2 className="text-balance">Configure output</h2></div>
               {variant === "convert" && <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-muted-foreground">Quick output</p><span className="text-[10px] text-muted-foreground">Source detected from your file</span></div>
                 <div className="grid grid-cols-4 gap-2">{[{ label: "JPG", mime: "image/jpeg" }, { label: "PNG", mime: "image/png" }, { label: "WebP", mime: "image/webp" }, { label: "SVG", mime: "image/svg+xml" }].map((item) => <button key={item.mime} type="button" disabled={busy || !availableFormats.includes(item.mime as OutputMime)} aria-pressed={format === item.mime} onClick={() => updateFormat(item.mime as OutputMime)} className={`min-h-10 rounded-lg border px-2 text-xs font-semibold transition active:scale-[0.98] ${format === item.mime ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-800/50 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>{item.label}</button>)}</div>
@@ -396,9 +397,6 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                 </div>
               </details>}
 
-              {variant === "compress" && pendingCount > 0 && <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">3</span><h2 className="text-balance">Compress images</h2></div>}
-
-              <p className="text-center text-[11px] leading-4 text-muted-foreground">Your files stay on your device. Originals are never changed.</p>
             </div>}
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-accent-emerald/5 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-emerald" /><span>Processed in this browser. Exported images omit embedded photo metadata.</span></div>

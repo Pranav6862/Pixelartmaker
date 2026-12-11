@@ -12,14 +12,18 @@ test.beforeEach(async ({ page }) => {
 test("image compressor processes a batch and downloads valid PNG outputs", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
   await expect(page.getByRole("tabpanel", { name: "Compress" }).getByText("Select images", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
+  await expect(page.getByLabel("Output format")).toHaveCount(0);
   const input = page.getByLabel("Browse images to compress");
   const sampleBytes = await readFile(sampleImage);
   await input.setInputFiles([
     { name: "sample.png", mimeType: "image/png", buffer: sampleBytes },
     { name: "sample-copy.png", mimeType: "image/png", buffer: sampleBytes },
   ]);
-  await expect(page.getByRole("heading", { name: "Configure output" })).toBeVisible();
+  await expect(page.getByLabel("Output format")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Compress images" })).toHaveCount(0);
+  await expect(page.getByText("Your files stay on your device. Originals are never changed.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Reduce image file size" })).toBeVisible();
   const balancedPreset = page.getByRole("button", { name: /Balanced file size and detail, 75% quality/ });
   await balancedPreset.click();
   await expect(balancedPreset).toHaveAttribute("aria-pressed", "true");
