@@ -60,9 +60,9 @@ async function traceImageToSvg(file: File): Promise<{ blob: Blob; width: number;
 }
 const TARGET_PRESETS = [100, 200, 500];
 const QUALITY_PRESETS = [
-  { label: "Less", value: 90, description: "Smaller file size reduction" },
+  { label: "Smaller reduction", value: 90, description: "Smaller file size reduction" },
   { label: "Balanced", value: 75, description: "Balanced file size and detail" },
-  { label: "More", value: 55, description: "Larger file size reduction" },
+  { label: "Larger reduction", value: 55, description: "Larger file size reduction" },
 ] as const;
 const emptyResize: ResizeSettings = { enabled: false, mode: "dimensions", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
 
@@ -356,7 +356,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                   <div className="flex items-center justify-between gap-2"><label htmlFor="compress-quality" className="text-xs font-medium text-muted-foreground">File size reduction</label><output htmlFor="compress-quality" className="font-semibold tabular-nums text-xs text-accent-ivory">{quality}%</output></div>
                   <input id="compress-quality" dir="rtl" aria-valuetext={`${quality}% quality; higher values mean smaller reduction`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-1 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/>
                   <span className="flex justify-between text-[10px] text-muted-foreground"><span>Smaller reduction</span><span>Larger reduction</span></span>
-                  {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-label={`${preset.description}, ${preset.value}% quality`} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`min-h-11 rounded-lg border px-2 text-[10px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:opacity-50 ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}><span className="block truncate">{preset.label}</span><span className="mt-0.5 block tabular-nums opacity-75">{preset.value}%</span></button>)}</div>}
+                  {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-label={`${preset.description}, ${preset.value}% quality`} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`flex min-h-[3.5rem] flex-col items-center justify-center rounded-lg border px-1.5 py-1.5 text-[9px] font-medium leading-3 text-center transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan active:scale-[0.98] disabled:opacity-50 sm:px-2 sm:text-[10px] ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}><span className="flex min-h-6 items-center justify-center text-balance">{preset.label}</span><span className="mt-0.5 block tabular-nums opacity-75">{preset.value}%</span></button>)}</div>}
                   <p className="text-pretty text-[10px] leading-4 text-muted-foreground">Choose a preset, then fine-tune with the slider.</p>
                 </div>}
                 {format === "image/png" && <p className="text-xs leading-5 text-muted-foreground">PNG is lossless, so quality adjustment doesn’t apply. Try WebP for a smaller file.</p>}
