@@ -301,9 +301,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow">Free image tool · private by design</p>
+        <p className="eyebrow">Free image tool · Private by design</p>
         <h1 className="text-balance">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
-        <p className="lead mx-auto text-pretty">{variant === "convert" ? "Choose a new format and convert images in your browser. Adjust quality for lossy formats; your files stay on your device." : "Choose the format and size you need. Compare the original and result, then download—your images stay on your device."}</p>
+        <p className="lead mx-auto text-pretty">{variant === "convert" ? "Choose a new format and convert images in your browser. Adjust quality for lossy formats; your files stay on your device." : "Compress, compare and download your images."}</p>
       </header>
 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">
