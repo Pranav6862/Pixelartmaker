@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "@/styles/globals.css";
 // Self-hosted fonts: no runtime requests to font CDNs.
 import "@fontsource-variable/inter";
@@ -6,12 +7,13 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource/silkscreen/400.css";
 import "@fontsource/silkscreen/700.css";
 import AdScripts from "@/components/ads/AdScripts";
+import ConsentBanner from "@/components/ads/ConsentBanner";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://pixelartmaker.pages.dev" : undefined);
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  metadataBase: siteUrl ? new URL(siteUrl) : process.env.NODE_ENV === "development" ? new URL("http://localhost:3000") : undefined,
   title: {
     default: "Pixel Art Maker — Image to Pixel Art Converter & 3D Pixel Art",
     template: "%s | Pixel Art Maker",
@@ -34,19 +36,19 @@ export const metadata: Metadata = {
     title: "Image to Pixel Art Converter & 3D Pixel Art | Pixel Art Maker",
     description:
       "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
-    images: [{ url: "/opengraph-image.png", width: 1440, height: 920, alt: "Pixel Art Maker editor preview" }],
+    images: [{ url: "/open-graph.png", width: 1440, height: 920, alt: "Pixel Art Maker editor preview" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Image to Pixel Art Converter & 3D Pixel Art | Pixel Art Maker",
     description:
       "Convert photos into pixel art in your browser, remove backgrounds, build rotatable 3D, and export PNG, SVG or code. Free, no sign-up.",
-    images: ["/opengraph-image.png"],
+    images: ["/open-graph.png"],
   },
   icons: {
     icon: [
-      // Versioned URL forces browsers to fetch the updated tab icon instead of reusing a cached favicon.
-      { url: `${basePath}/favicon-v2.png`, type: "image/png", sizes: "48x48" },
+      // Versioned URL forces browsers to fetch the refreshed tab icon instead of reusing a cached favicon.
+      { url: `${basePath}/favicon-v3.png`, type: "image/png", sizes: "48x48" },
       { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
       { url: `${basePath}/icons/pwa-192.png`, type: "image/png", sizes: "192x192" },
     ],
@@ -55,7 +57,9 @@ export const metadata: Metadata = {
   manifest: `${basePath}/manifest.webmanifest`,
   verification: {
     google: "BKksVBBYr7ZMlvDWkKBeFJ3Z04OtOhlb6hEq7tHnY14",
-    other: { "google-adsense-account": "ca-pub-3581278590246994" },
+    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+      ? { other: { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT } }
+      : {}),
   },
   // Preview builds are intentionally noindex until a real public domain is configured.
   robots: siteUrl ? { index: true, follow: true } : { index: false, follow: false },
@@ -74,7 +78,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <script
+        <Script
+          id="theme-preference"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('pixelforge-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t}}catch(e){}})();`,
           }}
@@ -82,6 +88,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="font-sans">
         {children}
+        <ConsentBanner />
         <AdScripts />
       </body>
     </html>

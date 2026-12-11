@@ -8,7 +8,7 @@ export type AdPlacement =
   | "home.mid"          // home page, between How-it-works and FAQ
   | "land.mid"          // tool landing pages, mid-article break
   | "guide.mid"         // guide articles, mid-article reading break
-  | "studio.sidebar-left"; // editor, left sidebar below ControlPanel (desktop)
+  | "studio.after-workspace"; // editor, dedicated banner below the full workspace
 
 export interface AdPlacementConfig {
   slotEnv: AdSlotEnv;
@@ -25,13 +25,24 @@ export interface AdPlacementConfig {
 
 export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
 
+export const ADS_EXCLUDED_ROUTES = new Set([
+  "/image-compressor",
+  "/image-resizer",
+  "/pdf-compressor",
+  "/tools/image-compressor",
+  "/dashboard",
+]);
+
+export function adsAllowedOnRoute(pathname: string | null): boolean {
+  return pathname !== null && !ADS_EXCLUDED_ROUTES.has(pathname);
+}
+
 export const AD_PLACEMENTS: Record<AdPlacement, AdPlacementConfig> = {
   "home.mid": { slotEnv: "LANDING", variant: "banner", reserve: 120, enabled: true },
   "land.mid": { slotEnv: "GUIDE", variant: "banner", reserve: 120, enabled: true },
   "guide.mid": { slotEnv: "GUIDE", variant: "banner", reserve: 120, enabled: true },
-  // Disabled until the slot is relocated below the workspace: a slot beside the
-  // control column risks accidental clicks and competes with the editing flow.
-  "studio.sidebar-left": { slotEnv: "STUDIO", variant: "sidebar", reserve: 250, enabled: false },
+  // Reserved below the entire editor so it cannot overlap or push into controls.
+  "studio.after-workspace": { slotEnv: "STUDIO", variant: "banner", reserve: 120, enabled: true },
 };
 
 export function adSlotId(slotEnv: AdSlotEnv): string | undefined {
@@ -41,7 +52,11 @@ export function adSlotId(slotEnv: AdSlotEnv): string | undefined {
 }
 
 export function adsConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT && ADS_ENABLED);
+  return Boolean(
+    ADS_ENABLED &&
+      process.env.NEXT_PUBLIC_ADSENSE_CLIENT &&
+      process.env.NEXT_PUBLIC_ADSENSE_CONSENT_READY === "true",
+  );
 }
 
 export function analyticsConfigured(): boolean {

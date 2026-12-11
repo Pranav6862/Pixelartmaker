@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#38c7d5"/><path fill="#0b0f0e" d="M14 14h12v12H14zm12 12h12v12H26zm12 12h12v12H38zm0-24h12v12H38zM14 38h12v12H14zm24 0h12v12H38zM26 14h12v12H26z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#38c7d5"/>
+  <g shape-rendering="crispEdges">
+    <g fill="#fff1c1">
+      <rect x="36" y="12" width="8" height="8"/>
+      <rect x="28" y="20" width="24" height="8"/>
+      <rect x="20" y="48" width="8" height="4"/><rect x="36" y="48" width="8" height="4"/>
+    </g>
+    <g fill="#0b0f0e">
+      <rect x="20" y="20" width="16" height="8"/>
+      <rect x="12" y="28" width="8" height="8"/><rect x="36" y="28" width="16" height="8"/><rect x="52" y="36" width="8" height="8"/>
+      <rect x="12" y="36" width="48" height="8"/>
+      <rect x="12" y="52" width="8" height="4"/><rect x="28" y="52" width="8" height="4"/><rect x="44" y="52" width="8" height="4"/>
+    </g>
+    <path fill="#126a5b" d="M12 44h48v16H12z"/>
+  </g>
+</svg>

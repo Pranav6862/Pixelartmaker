@@ -1,16 +1,10 @@
 "use client";
 
-declare global {
-  interface Window {
-    googlefc?: { callbackQueue?: Array<() => void>; showRevocationMessage?: () => void };
-  }
-}
+import { openConsentSettings } from "./consent";
 
 export default function ConsentPreferences() {
   function showConsentSettings() {
-    const googlefc = window.googlefc || (window.googlefc = {});
-    googlefc.callbackQueue = googlefc.callbackQueue || [];
-    googlefc.callbackQueue.push(() => window.googlefc?.showRevocationMessage?.());
+    openConsentSettings();
   }
 
   return (

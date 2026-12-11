@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { PixelRender } from "@/lib/pixel-art";
+import { countUsage } from "@/lib/usage-counter";
 
 interface ThreePreviewStats {
   triangles: number;
@@ -479,6 +480,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           anchor.download = `pixelforge-model.${format}`;
           document.body.appendChild(anchor);
           anchor.click();
+          countUsage("pixel_art_3d");
           anchor.remove();
           window.setTimeout(() => URL.revokeObjectURL(url), 1500);
         } catch {

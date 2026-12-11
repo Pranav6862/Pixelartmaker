@@ -1,16 +1,24 @@
-import Script from "next/script";
-import { analyticsConfigured, insightsConfigured } from "./ads-config";
+"use client";
 
-// Google handles region-specific ad consent through its certified CMP when
-// configured and published in the AdSense account. No homemade sitewide prompt.
+import Script from "next/script";
+import { usePathname } from "next/navigation";
+import { adsAllowedOnRoute, analyticsConfigured, adsConfigured, insightsConfigured } from "./ads-config";
+import { useConsent } from "./consent";
+
+// Keep third-party ad/analytics scripts off active file-workspace routes.
 export default function AdScripts() {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-3581278590246994";
+  const pathname = usePathname();
+  const consent = useConsent();
+  const allowedOnRoute = adsAllowedOnRoute(pathname);
+  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const ga4 = process.env.NEXT_PUBLIC_GA4_ID;
   const beacon = process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
+  const mayLoadConsentScripts = consent === "granted" && allowedOnRoute;
+
 
   return (
     <>
-      {insightsConfigured() && (
+      {insightsConfigured() && allowedOnRoute && (
         <Script
           id="web-analytics-beacon"
           defer
@@ -19,7 +27,7 @@ export default function AdScripts() {
           data-cf-beacon={JSON.stringify({ token: beacon })}
         />
       )}
-      {client && (
+      {adsConfigured() && mayLoadConsentScripts && client && (
         <Script
           id="google-adsense-script"
           async
@@ -28,7 +36,7 @@ export default function AdScripts() {
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`}
         />
       )}
-      {analyticsConfigured() && ga4 && (
+      {analyticsConfigured() && mayLoadConsentScripts && ga4 && (
         <Script id="ga4-script" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4)}`} />
       )}
     </>

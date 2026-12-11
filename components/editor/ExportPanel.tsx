@@ -50,18 +50,33 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
   const [language, setLanguage] = useState<CodeLanguage>("css");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [pngScale, setPngScale] = useState(1);
   const baseName = safeBaseName(fileName);
   const ready = Boolean(image && rendered);
 
   const code = useMemo(() => tab === "code" && rendered ? makeCode(language, rendered, settings) : "", [tab, language, rendered, settings]);
   const displayedCode = ready ? code : "// Upload an image to generate export code.";
+  const outputWidth = rendered ? rendered.width * pngScale : 0;
+  const outputHeight = rendered ? rendered.height * pngScale : 0;
+  const allowedScales = rendered ? [1, 2, 4].filter((scale) => Math.max(rendered.width, rendered.height) * scale <= 8192) : [1];
+  const makePngCanvas = (source: HTMLCanvasElement, scale: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = source.width * scale;
+    canvas.height = source.height * scale;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not prepare the selected export size.");
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  };
 
   const handleDownloadPng = async (suffix = "") => {
     if (!rendered) return;
     try {
       // Use Blob streaming directly from canvas to avoid base64 memory overhead
-      const blob = await canvasToBlob(rendered.preview);
-      downloadBlob(blob, `${baseName}${suffix}.png`);
+      const exportCanvas = makePngCanvas(rendered.preview, pngScale);
+      const blob = await canvasToBlob(exportCanvas);
+      downloadBlob(blob, `${baseName}${suffix}${pngScale > 1 ? `-${pngScale}x` : ""}.png`);
       trackEvent("export_completed", { format: suffix ? "transparent-png" : "png" });
       setNotice(suffix ? "Transparent PNG downloaded. Existing transparency is preserved." : "PNG downloaded.");
     } catch (caught) {
@@ -114,7 +129,7 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
     if (!rendered) return;
     const extension = CODE_OPTIONS.find((option) => option.id === language)?.extension ?? "txt";
     const mime = language === "svg" ? "image/svg+xml" : "text/plain;charset=utf-8";
-    
+
     // Stream code as Blob to avoid base64 memory overhead for large SVG/HTML
     downloadBlob(new Blob([code], { type: mime }), `${baseName}-pixel-art.${extension}`);
     setNotice("Code file downloaded.");
@@ -172,6 +187,18 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
                 Upload an image to enable exports.
               </p>
             )}
+
+            <div className="rounded-lg border border-white/10 bg-charcoal-900 p-3">
+              <p className="text-xs font-semibold text-accent-ivory">PNG export size</p>
+              <div className="mt-2 grid grid-cols-3 gap-1.5" role="group" aria-label="PNG export scale">
+                {allowedScales.map((scale) => (
+                  <button key={scale} type="button" disabled={!ready} aria-pressed={pngScale === scale} onClick={() => setPngScale(scale)} className={`min-h-9 rounded-md border px-2 text-xs font-semibold ${pngScale === scale ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:text-accent-ivory"}`}>
+                    {scale}×{scale === 1 && " Native"}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[10px] text-muted-foreground">{ready ? `${outputWidth} × ${outputHeight} px · crisp nearest-neighbour scaling` : "Upload an image to choose an export size."}</p>
+            </div>
 
             <button
               type="button"

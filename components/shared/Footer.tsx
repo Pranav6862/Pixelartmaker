@@ -10,6 +10,9 @@ export default function Footer() {
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           <Link href="/dashboard" className="transition hover:text-accent-cyan">Editor</Link>
+          <Link href="/image-compressor" className="transition hover:text-accent-cyan">Image Compressor</Link>
+          <Link href="/pdf-compressor" className="transition hover:text-accent-cyan">PDF Compressor</Link>
+          <Link href="/image-resizer" className="transition hover:text-accent-cyan">Image Resizer</Link>
           <Link href="/guides" className="transition hover:text-accent-cyan">Guides</Link>
           <Link href="/about" className="transition hover:text-accent-cyan">About</Link>
           <Link href="/contact" className="transition hover:text-accent-cyan">Contact</Link>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { AD_PLACEMENTS, ADS_ENABLED, adSlotId, adsConfigured, type AdPlacement } from "./ads-config";
+import { usePathname } from "next/navigation";
+import { AD_PLACEMENTS, adSlotId, adsAllowedOnRoute, adsConfigured, type AdPlacement } from "./ads-config";
+import { useConsent } from "./consent";
 
 // One labelled, space-reserved advertisement slot.
 // Renders nothing unless ads are enabled and configured.
@@ -14,9 +16,11 @@ declare global {
 
 export default function AdSlot({ placement }: { placement: AdPlacement }) {
   const config = AD_PLACEMENTS[placement];
+  const pathname = usePathname();
+  const consent = useConsent();
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const slot = config ? adSlotId(config.slotEnv) : undefined;
-  const ready = Boolean(config?.enabled && ADS_ENABLED && client && slot);
+  const ready = Boolean(config?.enabled && adsAllowedOnRoute(pathname) && adsConfigured() && consent === "granted" && client && slot);
 
   useEffect(() => {
     if (!ready) return;
@@ -51,5 +55,5 @@ export default function AdSlot({ placement }: { placement: AdPlacement }) {
 
 // Kept for pages that want to know whether ads may appear at all.
 export function adsActive() {
-  return adsConfigured() && ADS_ENABLED;
+  return adsConfigured();
 }

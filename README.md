@@ -129,3 +129,9 @@ Bundled third-party images are listed in [`CREDITS.md`](./CREDITS.md). Everythin
 ## License
 
 No open-source license is granted for the code yet — all rights reserved until one is chosen. Nothing in this repository permits copying or redistributing the site code.
+
+<!-- TOOL_USAGE_STATS:START -->
+## Tool Usage Statistics
+
+The aggregate counter is being prepared; no Cloudflare D1 totals are available yet, so no figures are published here. Once the counter is deployed and its GitHub Actions variables are configured, the daily workflow will publish the live totals in this section. Only successful completed tool batches are counted; uploaded content and visitor identifiers are never sent.
+<!-- TOOL_USAGE_STATS:END -->

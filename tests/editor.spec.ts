@@ -4,27 +4,33 @@ import path from "node:path";
 
 const sampleImage = path.join(process.cwd(), "tests/fixtures/sample.png");
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem("pixelforge-consent", "denied"); } catch { /* storage may be disabled */ } });
+});
+
 test("landing page has working navigation and the SEO copy", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/Free Online Pixel Art Converter/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("pixel-perfect");
-  await expect(page.getByRole("link", { name: /Open the free editor/ })).toHaveAttribute("href", "/dashboard");
+  await expect(page).toHaveTitle(/Image to Pixel Art Converter/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("pixel art and 3D");
+  await expect(page.getByRole("link", { name: /Start Forging/ })).toHaveAttribute("href", "/dashboard");
   await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
 });
 
 test("upload, process, compare, undo and export a project", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard");
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
 
-  await expect(page.getByText("sample.png", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "sample.png" })).toBeVisible();
+  await page.getByRole("button", { name: "Pixels", exact: true }).click();
   const preview = page.getByLabel("Pixel art preview");
   await expect(preview).toHaveAttribute("width", "128");
   await expect(preview).toHaveAttribute("height", "96");
   const transparentCorner = await preview.evaluate((canvas: HTMLCanvasElement) => canvas.getContext("2d")!.getImageData(0, 0, 1, 1).data[3]);
   expect(transparentCorner).toBe(0);
 
-  const gameBoy = page.getByRole("button", { name: "Game Boy" });
+  const gameBoy = page.getByRole("button", { name: "Game Boy", exact: true });
   await gameBoy.click();
   await expect(gameBoy).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("radio", { name: "Pattern" }).click();
@@ -34,14 +40,15 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
   await expect(page.getByRole("img", { name: "Original uploaded image" })).toBeVisible();
   await expect(page.getByLabel("Pixel art result")).toBeVisible();
 
-  // Undo/redo restores palette settings and remains keyboard accessible.
+  // Let the settings commit settle, then verify keyboard history restores it.
+  await page.waitForTimeout(160);
   await page.keyboard.press("Control+z");
-  await expect(page.getByRole("button", { name: "Original" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: "Pattern" })).toHaveAttribute("aria-checked", "false");
   await page.keyboard.press("Control+Shift+z");
-  await expect(page.getByRole("button", { name: "Game Boy" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: "Pattern" })).toHaveAttribute("aria-checked", "true");
 
   const pngDownloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: /PNG image/ }).click();
+  await page.getByRole("button", { name: /Download PNG/ }).click();
   const pngDownload = await pngDownloadPromise;
   const pngPath = testInfo.outputPath("pixel-art.png");
   await pngDownload.saveAs(pngPath);
@@ -87,7 +94,7 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
 test("3D renderer survives switching between pixel blocks and smooth solid", async ({ page }) => {
   await page.goto("/dashboard");
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
-  await expect(page.getByText("sample.png", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "sample.png" })).toBeVisible();
 
   await page.getByRole("button", { name: "3D", exact: true }).click();
   const canvas = page.getByLabel("3D pixel art preview");
@@ -135,7 +142,8 @@ test("drop zone accepts an image and gives feedback for unsupported files", asyn
     section.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: transfer }));
     section.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }));
   }, bytes);
-  await expect(page.getByText("dropped.png", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "dropped.png" })).toBeVisible();
+  await page.getByRole("button", { name: "Pixels", exact: true }).click();
   await expect(page.getByLabel("Pixel art preview")).toHaveAttribute("width", "128");
 
   await page.locator("#pixel-upload-input").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("not an image") });

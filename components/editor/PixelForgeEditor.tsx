@@ -7,19 +7,22 @@ import {
   ChevronDown,
   Download,
   FilePlus2,
+  FolderOpen,
   GitCompareArrows,
   Link2,
   SlidersHorizontal,
+  Save,
   Upload,
 } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import AdSlot from "@/components/ads/AdSlot";
 import { trackEvent } from "@/lib/analytics";
+import { countUsage } from "@/lib/usage-counter";
 import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
-import { DEFAULT_SETTINGS, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import { DEFAULT_SETTINGS, PALETTE_NAMES, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
 
 interface EditorProject {
   image: HTMLImageElement | null;
@@ -45,6 +48,17 @@ function formatBytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
+function downloadJson(data: unknown, fileName: string) {
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 // Each replaced image in history retains its decoded bitmap and its data URL,
 // so keep undo snapshots for the most recent images only. Settings-only
@@ -69,6 +83,7 @@ export default function PixelForgeEditor() {
   const undoStack = useRef<EditorProject[]>([]);
   const redoStack = useRef<EditorProject[]>([]);
   const lastEditAt = useRef(0);
+  const projectInputRef = useRef<HTMLInputElement>(null);
   const settingsCommitTimer = useRef<number | null>(null);
   const lastSettingsCommitAt = useRef(0);
   const [rendered, setRendered] = useState<PixelRender | null>(null);
@@ -77,7 +92,8 @@ export default function PixelForgeEditor() {
   const [notice, setNotice] = useState("");
   const [shared, setShared] = useState(false);
   const [removeBg, setRemoveBg] = useState(false);
-  const [view3d, setView3d] = useState(true);
+  // Start with the lightweight 2D editor; build the 3D scene only after users opt in.
+  const [view3d, setView3d] = useState(false);
   const [form, setForm] = useState<"pixel" | "smooth">("smooth");
   const [keyed, setKeyed] = useState<HTMLCanvasElement | null>(null);
 
@@ -178,6 +194,7 @@ export default function PixelForgeEditor() {
     if (result && firstConversion.current) {
       firstConversion.current = false;
       trackEvent("conversion_completed");
+      countUsage("pixel_art");
     }
   }, []);
 
@@ -229,6 +246,75 @@ export default function PixelForgeEditor() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [redo, undo]);
+
+  const handleSaveProject = () => {
+    if (!project.imageData) return;
+    const base = project.fileName.replace(/\.[^.]+$/, "").replace(/[^a-z0-9-_]+/gi, "-") || "pixel-art";
+    downloadJson({
+      format: "pixelforge-project",
+      version: 1,
+      fileName: project.fileName,
+      settings: project.settings,
+      imageData: project.imageData,
+    }, `${base}.pixelforge.json`);
+    setNotice("Project saved as a local .pixelforge.json file.");
+  };
+
+  const handleOpenProject = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 30 * 1024 * 1024) {
+      setNotice("That project file is larger than 30 MB.");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await file.text()) as {
+        format?: unknown;
+        version?: unknown;
+        fileName?: unknown;
+        settings?: Partial<PixelSettings>;
+        imageData?: unknown;
+      };
+      if (parsed.format !== "pixelforge-project" || parsed.version !== 1 || typeof parsed.imageData !== "string" || !/^data:image\/[a-z0-9.+-]+;base64,/i.test(parsed.imageData)) {
+        throw new Error("This is not a supported Pixel Art Maker project file.");
+      }
+      const imageData = parsed.imageData;
+      const image = new Image();
+      image.onerror = () => setNotice("The project image could not be decoded.");
+      image.onload = () => {
+        if (image.naturalWidth * image.naturalHeight > 40_000_000) {
+          setNotice("This project image exceeds the 40-megapixel safety limit.");
+          return;
+        }
+        const settings = parsed.settings ?? {};
+        const numericSetting = (value: unknown, fallback: number, min: number, max: number) => {
+          const number = Number(value);
+          return Number.isFinite(number) ? Math.max(min, Math.min(max, Math.round(number))) : fallback;
+        };
+        const restoredSettings: PixelSettings = {
+          pixelSize: numericSetting(settings.pixelSize, DEFAULT_SETTINGS.pixelSize, 2, 48),
+          colorCount: numericSetting(settings.colorCount, DEFAULT_SETTINGS.colorCount, 2, 32),
+          palette: PALETTE_NAMES.includes(settings.palette as PixelSettings["palette"]) ? settings.palette as PixelSettings["palette"] : DEFAULT_SETTINGS.palette,
+          dithering: ["off", "floyd-steinberg", "bayer"].includes(String(settings.dithering)) ? settings.dithering as PixelSettings["dithering"] : DEFAULT_SETTINGS.dithering,
+        };
+        setRendered(null);
+        setComparison(false);
+        setView3d(false);
+        setRemoveBg(false);
+        setKeyed(null);
+        commit({
+          image,
+          imageData,
+          fileName: typeof parsed.fileName === "string" ? parsed.fileName.slice(0, 255) : "restored-project-image",
+          fileSize: Math.floor(imageData.length * 0.75),
+          settings: restoredSettings,
+        }, true);
+        setNotice("Pixel Art Maker project opened.");
+      };
+      image.src = imageData;
+    } catch (caught) {
+      setNotice(caught instanceof Error ? caught.message : "Could not open this project file.");
+    }
+  };
 
   const shareEditor = async () => {
     const url = `${window.location.origin}/dashboard`;
@@ -337,6 +423,15 @@ export default function PixelForgeEditor() {
               </button>
             </div>
           ) : null}
+          <div className="order-4 flex shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/80 p-1 lg:order-3 lg:justify-self-end">
+            <button type="button" onClick={() => projectInputRef.current?.click()} aria-label="Open a saved Pixel Art Maker project" title="Open project" className="glass-btn inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:text-accent-ivory sm:w-auto sm:px-3">
+              <FolderOpen size={16} /><span className="hidden sm:inline sm:ml-1.5">Open project</span>
+            </button>
+            <button type="button" onClick={handleSaveProject} disabled={!project.image} aria-label="Save project" title="Save project" className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 disabled:cursor-not-allowed disabled:opacity-40">
+              <Save size={16} /><span className="hidden sm:inline">Save project</span>
+            </button>
+            <input ref={projectInputRef} type="file" accept=".pixelforge.json,application/json" className="sr-only" aria-label="Choose saved Pixel Art Maker project" onChange={(event) => { void handleOpenProject(event.target.files?.[0]); event.target.value = ""; }} />
+          </div>
         </div>
 
         <div className="mx-auto flex w-full max-w-[1800px] flex-1 flex-col">
@@ -355,7 +450,6 @@ export default function PixelForgeEditor() {
                 <div className="space-y-3">
                   {sourceControls}
                   <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
-                  <AdSlot placement="studio.sidebar-left" />
                 </div>
               ) : (
                 <ExportPanel image={project.image} fileName={project.fileName} rendered={rendered} settings={project.settings} onOpen3d={() => { setView3d(true); setMobilePanel(null); }} />
@@ -367,7 +461,6 @@ export default function PixelForgeEditor() {
             <aside className="hidden min-h-0 overflow-y-auto border-r border-white/5 p-4 lg:block">
               <div className="space-y-3">
                 <ControlPanel settings={project.settings} onChange={handleSettingsChange} imageLongSide={imageLongSide} />
-                <AdSlot placement="studio.sidebar-left" />
               </div>
             </aside>
 
@@ -401,6 +494,8 @@ export default function PixelForgeEditor() {
             <span>Runs locally in your browser. Images are not uploaded.</span>
           </div>
         </div>
+
+        <AdSlot placement="studio.after-workspace" />
 
         {notice && (
           <div role="status" className="pf-toast-in fixed bottom-5 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-center gap-2 rounded-xl border border-white/10 bg-charcoal-800 px-4 py-3 text-sm text-accent-ivory shadow-soft">

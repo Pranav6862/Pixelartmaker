@@ -114,7 +114,7 @@ export default function EditorCanvas({
     setProcessing(true);
     setError(null);
     onProcessed(null);
-    
+
     // Rendering happens in the next frame; cancelling it on change drops stale work when settings move fast.
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;

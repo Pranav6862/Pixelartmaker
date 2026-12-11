@@ -60,6 +60,13 @@ const BAYER_4X4 = [
   [15, 7, 13, 5],
 ];
 
+const FLOYD_STEINBERG_NEIGHBORS = [
+  [1, 0, 7 / 16],
+  [-1, 1, 3 / 16],
+  [0, 1, 5 / 16],
+  [1, 1, 1 / 16],
+] as const;
+
 export function hexToRgb(hex: string): [number, number, number] {
   const normalized = hex.replace("#", "");
   return [
@@ -356,7 +363,7 @@ export function quantizeGrid(
         data[offset] = chosen[0];
         data[offset + 1] = chosen[1];
         data[offset + 2] = chosen[2];
-        for (const [dx, dy, factor] of [[1, 0, 7 / 16], [-1, 1, 3 / 16], [0, 1, 5 / 16], [1, 1, 1 / 16]] as const) {
+        for (const [dx, dy, factor] of FLOYD_STEINBERG_NEIGHBORS) {
           diffuse(x + dx, y + dy, 0, errorR, factor);
           diffuse(x + dx, y + dy, 1, errorG, factor);
           diffuse(x + dx, y + dy, 2, errorB, factor);

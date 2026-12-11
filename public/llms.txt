@@ -4,16 +4,16 @@
 
 ## Tools
 
-- [3D pixel art maker](/3d-pixel-art): turn a converted image into a rotatable 3D pixel form and export GLB, OBJ, STL or PNG.
-- [Editor and image-to-pixel-art converter](/dashboard): convert images with pixel size, palette and dithering controls, compare results, remove backgrounds (beta), and export.
+- [3D pixel art maker](./3d-pixel-art): turn a converted image into a rotatable 3D pixel form and export GLB, OBJ, STL or PNG.
+- [Editor and image-to-pixel-art converter](./dashboard): convert images with pixel size, palette and dithering controls, compare results, remove backgrounds (beta), and export.
 
 ## Guides
 
-- [Draw, animate, or convert? Choosing a pixel art approach](/guides/draw-animate-or-convert)
-- [How to turn a photo into pixel art](/guides/photo-to-pixel-art)
-- [Choosing a color palette for pixel art](/guides/pixel-art-color-palettes)
-- [Floyd–Steinberg dithering, explained](/guides/floyd-steinberg-dithering)
-- [Pixel art export sizes and formats](/guides/pixel-art-export-sizes)
+- [Draw, animate, or convert? Choosing a pixel art approach](./guides/draw-animate-or-convert)
+- [How to turn a photo into pixel art](./guides/photo-to-pixel-art)
+- [Choosing a color palette for pixel art](./guides/pixel-art-color-palettes)
+- [Floyd–Steinberg dithering, explained](./guides/floyd-steinberg-dithering)
+- [Pixel art export sizes and formats](./guides/pixel-art-export-sizes)
 
 ## Facts
 
@@ -21,3 +21,12 @@
 - Exports: PNG, transparent PNG, SVG, palette sheet, code snippets (CSS, HTML Canvas, JavaScript, SVG, Python, p5.js), and 3D files (GLB, OBJ, STL, PNG).
 - The service is free; exported artwork may be used commercially. Users are responsible for rights to the images they convert.
 - Palettes include Game Boy, SNES-inspired, Cyberpunk, Warm, Pastel and Neon Sunset.
+
+## Image and PDF utilities
+
+- [Image tools workspace](./image-compressor): compress, resize, convert, crop and flip images, or generate a favicon icon pack. Files are processed in the browser. Some formats depend on browser decoder/encoder support.
+- [Image compressor](./image-compressor): compress batches of static images with output size estimates based on the selected settings. Animated GIF inputs are rejected rather than silently flattened.
+- [Image resizer](./image-resizer): resize static images by dimensions or percentage and download the result.
+- [PDF tools](./image-compressor): select the PDF tab for image-to-PDF, PDF compression/optimization, merging, page extraction and PDF-to-image rendering. Processing is local in the browser.
+- Crop and favicon tools are available in the shared [image workspace](./image-compressor); they do not have separate standalone routes. PDF tools share the [image and PDF workspace](./image-compressor), with a focused [PDF compressor route](./pdf-compressor) that opens directly on that task.
+- [PDF compressor](./pdf-compressor): a focused entry to the PDF workspace’s local, lossless structural optimizer. It does not resample page images, and keeps the original bytes if optimization would increase the file size. PDF tools still run in the shared workspace; this route opens that workspace directly on PDF compression. Crop and favicon tools remain available from the image tools tab.

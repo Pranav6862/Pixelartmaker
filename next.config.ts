@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const sandboxId = process.env.E2B_SANDBOX_ID;
+const canonicalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://pixelartmaker.pages.dev" : "");
 const nextConfig: NextConfig = {
+  // Use the verified public Pages URL for production metadata when the host has not overridden it.
+  env: { NEXT_PUBLIC_SITE_URL: canonicalSiteUrl },
   // Next 16 protects dev resources from cross-origin requests; allow the local and workspace preview hosts.
   allowedDevOrigins: [
     "localhost",

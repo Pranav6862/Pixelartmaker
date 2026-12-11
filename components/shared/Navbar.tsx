@@ -34,6 +34,8 @@ export default function Navbar() {
             <a href={sectionTarget("#features")} className="transition hover:text-accent-ivory">Features</a>
             <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
             <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
+            <Link href="/image-compressor" className="transition hover:text-accent-ivory">Image Compressor</Link>
+            <Link href="/image-resizer" className="transition hover:text-accent-ivory">Image Resizer</Link>
             <Link href="/about" className="transition hover:text-accent-ivory">About</Link>
           </div>
         )}
