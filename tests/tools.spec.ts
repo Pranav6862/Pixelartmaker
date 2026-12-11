@@ -88,10 +88,14 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   const resizeBy = page.getByLabel("Resize by");
   await expect(resizeBy).toHaveValue("percent");
   await resizeBy.selectOption("dimensions");
-  await page.getByLabel("Max width").fill("64");
+  const maxWidth = page.getByLabel("Max width");
+  await maxWidth.fill("6000");
+  await expect(maxWidth).toHaveValue("4096");
+  await maxWidth.fill("64");
   await page.getByLabel("Max height").fill("48");
   await page.locator("#resizer-format").selectOption("image/png");
   await page.getByRole("button", { name: "Resize 1 image" }).click();
+  await expect(page.getByText("64 × 48", { exact: true })).toBeVisible();
   const resized = page.getByRole("link", { name: "Download" });
   await expect(resized).toBeVisible({ timeout: 15_000 });
   const resizeDownloadPromise = page.waitForEvent("download");
@@ -103,6 +107,14 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   expect(resizedBytes.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
   expect(resizedBytes.readUInt32BE(16)).toBe(64);
   expect(resizedBytes.readUInt32BE(20)).toBe(48);
+
+  await page.getByRole("button", { name: "Clear files" }).click();
+  await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
+  await page.getByRole("checkbox", { name: /Lock aspect ratio/ }).uncheck();
+  await page.getByLabel("Output width").fill("100");
+  await page.getByLabel("Output height").fill("50");
+  await page.getByRole("button", { name: "Resize 1 image" }).click();
+  await expect(page.getByText("100 × 50", { exact: true })).toBeVisible();
 
   await page.goto("/image-compressor");
   await page.getByRole("tab", { name: "Crop & flip" }).click();
