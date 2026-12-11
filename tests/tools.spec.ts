@@ -20,6 +20,10 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
     { name: "sample-copy.png", mimeType: "image/png", buffer: sampleBytes },
   ]);
   await expect(page.getByRole("heading", { name: "Configure output" })).toBeVisible();
+  const balancedPreset = page.getByRole("button", { name: /Balanced 75%/ });
+  await balancedPreset.click();
+  await expect(balancedPreset).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("slider", { name: "Compression quality" })).toHaveValue("75");
   await page.locator("#compress-format").selectOption("image/png");
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });

@@ -37,6 +37,11 @@ type Job = {
 type CompressionMode = "quality" | "target";
 const SUPPORTED_INPUTS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"]);
 const TARGET_PRESETS = [100, 200, 500];
+const QUALITY_PRESETS = [
+  { label: "Higher quality", value: 90 },
+  { label: "Balanced", value: 75 },
+  { label: "Smaller file", value: 55 },
+] as const;
 const emptyResize: ResizeSettings = { enabled: false, mode: "dimensions", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
 
 function formatBytes(bytes: number): string {
@@ -320,7 +325,13 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
               </div>
 
               {variant === "convert" ? <label className="block text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF palette detail" : "Output quality"} <span className="float-right font-semibold text-accent-ivory">{quality}%</span><input aria-label="Converted image quality" type="range" min="30" max="96" value={quality} disabled={busy || !format || format === "image/png" || format === "image/bmp"} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-2 h-2 w-full cursor-pointer accent-accent-cyan disabled:opacity-40"/><span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span>{(format === "image/png" || format === "image/bmp") && <span className="mt-1 block text-[11px]">{format === "image/png" ? "PNG conversion is lossless; quality control does not apply." : "BMP is lossless; quality control does not apply."}</span>}</label> : <div>
-                {mode === "quality" && format !== "image/png" && format !== "image/bmp" && <label className="block text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF color detail" : "Compression quality"} <span className="float-right font-semibold text-accent-ivory">{quality}%</span><input aria-label="Compression quality" aria-valuetext={`${quality}%`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-2 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/><span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>Sharper image</span></span><span className="mt-1 block text-[10px]">The size estimate updates as you move the slider. Compress to create the file.</span></label>}
+                {mode === "quality" && format !== "image/png" && format !== "image/bmp" && <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2"><label htmlFor="compress-quality" className="text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF color detail" : "Compression quality"}</label><output htmlFor="compress-quality" className="font-semibold tabular-nums text-xs text-accent-ivory">{quality}%</output></div>
+                  <input id="compress-quality" aria-valuetext={`${quality}%`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-1 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/>
+                  <span className="flex justify-between text-[10px] text-muted-foreground"><span>Smaller file</span><span>Sharper image</span></span>
+                  {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`min-h-11 rounded-lg border px-2 text-[10px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:opacity-50 ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}>{preset.label}<span className="mt-0.5 block tabular-nums opacity-75">{preset.value}%</span></button>)}</div>}
+                  <p className="text-pretty text-[10px] leading-4 text-muted-foreground">Presets are starting points; adjust the slider for finer control. The estimate updates as you change quality.</p>
+                </div>}
                 {format === "image/png" && <p className="text-xs leading-5 text-muted-foreground">PNG is lossless, so quality adjustment doesn’t apply. Try WebP for a smaller file.</p>}
                 {format === "image/bmp" && <p className="text-xs leading-5 text-muted-foreground">BMP is lossless and uncompressed. Choose WebP or JPEG for smaller files.</p>}
                 {format === "image/gif" && <p className="text-xs leading-5 text-muted-foreground">GIF is saved as one still image with a limited color palette.</p>}
