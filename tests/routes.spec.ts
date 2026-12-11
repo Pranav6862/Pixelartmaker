@@ -14,6 +14,12 @@ const metadataRoutes = ["/ads.txt", "/icon.svg", "/manifest.webmanifest", "/open
 test("image tools header exposes the image and PDF workspaces", async ({ page }) => {
   await page.goto("/image-compressor");
   const mainNav = page.getByRole("navigation", { name: "Main navigation" });
+  const headerBounds = await page.locator("header").first().boundingBox();
+  const categoryTabs = page.getByRole("tablist", { name: "Converter categories" });
+  const tabBounds = await categoryTabs.boundingBox();
+  expect(headerBounds).not.toBeNull();
+  expect(tabBounds).not.toBeNull();
+  expect(tabBounds!.y).toBeGreaterThanOrEqual(headerBounds!.y + headerBounds!.height);
   const toolsMenu = mainNav.locator("summary").filter({ hasText: "Image tools" });
   await expect(toolsMenu).toHaveClass(/text-accent-cyan/);
   await toolsMenu.click();

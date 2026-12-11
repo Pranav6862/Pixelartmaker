@@ -28,7 +28,7 @@ export default function ImageToolSwitcher({ initialMode = "compress", initialCat
   const buttonClass = (active: boolean) => `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors duration-150 sm:px-5 ${active ? "bg-accent-cyan text-charcoal-900" : "text-muted-foreground hover:bg-charcoal-900 hover:text-accent-ivory"}`;
   return (
     <>
-      <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+      <div className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-24">
         <div role="tablist" aria-label="Converter categories" className="mx-auto grid max-w-sm grid-cols-2 rounded-2xl border border-border bg-charcoal-800 p-1 shadow-sm">
           <button ref={(node) => { tabs.current.images = node; }} type="button" role="tab" id="category-images-tab" aria-selected={category === "images"} aria-controls="category-images-panel" tabIndex={category === "images" ? 0 : -1} onClick={() => select("images")} onKeyDown={onKeyDown} className={buttonClass(category === "images")}><FileImage size={16}/><span>Images</span></button>
           <button ref={(node) => { tabs.current.pdf = node; }} type="button" role="tab" id="category-pdf-tab" aria-selected={category === "pdf"} aria-controls="category-pdf-panel" tabIndex={category === "pdf" ? 0 : -1} onClick={() => select("pdf")} onKeyDown={onKeyDown} className={buttonClass(category === "pdf")}><FileText size={16}/><span>PDF</span></button>
