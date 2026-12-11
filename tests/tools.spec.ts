@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test("image compressor processes a batch and downloads valid PNG outputs", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
+  await expect(page.getByRole("tabpanel", { name: "Compress" }).getByText("Select images", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
   const input = page.getByLabel("Browse images to compress");
   const sampleBytes = await readFile(sampleImage);
