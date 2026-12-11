@@ -139,7 +139,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
           setPreviewResults((current) => {
             const previous = current[job.id];
             if (previous) URL.revokeObjectURL(previous.url);
-            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.estimateWidth, height: result.estimateHeight } };
+            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height } };
           });
         }
         if (!cancelled) setSizeEstimate({ input, output });
@@ -305,7 +305,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
-          <div className={`min-w-0 p-5 sm:p-6 xl:p-5 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
+          <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
             {jobs.length > 0 ? <label className="relative mb-3 flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-charcoal-900/40 px-4 text-sm text-accent-ivory hover:border-accent-cyan/60"><span>+ Add more images</span><span className="text-xs text-muted-foreground">{jobs.length} / {MAX_BATCH_FILES} queued</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy || jobs.length >= MAX_BATCH_FILES} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" onChange={onChoose} aria-label="Add more images" /></label> : <div
               onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
@@ -324,8 +324,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
-            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex lg:flex-1 lg:flex-col lg:overflow-hidden">
-              <div className="flex min-h-0 flex-col gap-4 lg:flex-1 lg:overflow-y-auto lg:pr-1">
+            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2 className="text-balance">Configure output</h2></div>
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
@@ -376,21 +375,19 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                   <p className="text-[11px] leading-4 text-muted-foreground">Browser export removes embedded EXIF metadata. Maximum output edge is 4,096 px.</p>
                 </div>
               </details>}
-              </div>
-              <div className="space-y-3 border-t border-border pt-3 lg:shrink-0">
+
               {variant === "compress" && pendingCount > 0 && <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">3</span><h2 className="text-balance">Compress images</h2></div>}
-              {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground "><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1">About <strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> total · {delta.increased ? <span>~{formatBytes(sizeEstimate.output - sizeEstimate.input)} larger. Tip: try WebP or lower quality.</span> : <span>save ~{formatBytes(delta.saved)} ({delta.percent}%).</span>}</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
-              <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
+              {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground lg:sticky lg:bottom-[4.5rem] lg:z-10 lg:backdrop-blur"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1">About <strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> total, {delta.increased ? `approximately ${formatBytes(sizeEstimate.output - sizeEstimate.input)} larger — try WebP or lower quality` : `saving about ${formatBytes(delta.saved)} (${delta.percent}%)`} from {formatBytes(sizeEstimate.input)}. This is encoded locally using your selected settings.</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
+              <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 lg:sticky lg:bottom-0 lg:z-10 lg:shadow-[0_0_0_12px_#111817]">
                 {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <><ArrowDownToLine size={17} /> {pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
               </button>
               <p className="text-center text-[11px] leading-4 text-muted-foreground">No account. No upload. Your original files are never overwritten.</p>
-              </div>
             </div>}
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-accent-emerald/5 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-emerald" /><span>Files are decoded and encoded in this browser. Canvas output does not retain embedded photo metadata.</span></div>
           </div>
 
-          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-6 xl:p-5 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
+          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="text-balance text-xl font-semibold text-accent-ivory">{completed.length > 0 ? "4 Review and download" : "Image queue"}</h2><p className="mt-1.5 text-pretty text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
               <div className="flex items-center gap-2">{<button type="button" disabled={!completed.length} onClick={downloadAll} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10"><ArrowDownToLine size={14} /> Download All (.ZIP)</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40 sm:min-h-8"><Trash2 size={14}/> Clear files</button>}</div>
@@ -416,11 +413,11 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                         <p className="mt-1 text-[10px] text-muted-foreground">{job.originalWidth ? `${job.originalWidth} × ${job.originalHeight}` : "Dimensions load with preview"}</p>
                       </div>
                       <div className="min-w-0">
-                        <div className="mb-1 flex justify-between gap-1 text-[10px] font-medium text-accent-emerald"><span>{job.outputMime ? outputLabel(job.outputMime) : previewResults[job.id] ? "Estimated preview" : "Result"}</span><span>{job.outputBytes ? formatBytes(job.outputBytes) : previewResults[job.id] ? `~${formatBytes(previewResults[job.id].bytes)}` : "—"}</span></div>
+                        <div className="mb-1 flex justify-between gap-1 text-[10px] font-medium text-accent-emerald"><span>{job.outputMime ? outputLabel(job.outputMime) : "Result"}</span><span>{job.outputBytes ? formatBytes(job.outputBytes) : "—"}</span></div>
                         <div className="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
                           {job.status === "done" && job.outputUrl ? <img src={job.outputUrl} alt={`Reduced ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : job.status === "working" ? <p className="flex flex-col items-center gap-2 px-2 text-center text-[10px] text-accent-cyan"><LoaderCircle size={17} className="animate-spin"/>Processing…</p> : job.status === "error" ? <p role="alert" className="flex items-start gap-1.5 px-2 text-left text-[10px] leading-4 text-accent-orange"><AlertCircle size={13} className="mt-0.5 shrink-0"/>{job.error}</p> : previewResults[job.id] ? <img src={previewResults[job.id].url} alt={`Estimated result preview for ${job.file.name}`} className="max-h-full max-w-full object-contain" /> : <p className="px-2 text-center text-[10px] leading-4 text-muted-foreground">Preparing lightweight preview…</p>}
                         </div>
-                        <p className="mt-1 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : previewResults[job.id] ? `${previewResults[job.id].width} × ${previewResults[job.id].height} · preview only` : "Preparing preview…"}</p>
+                        <p className="mt-1 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : "Not processed"}</p>
                       </div>
                     </div>
                     {job.status === "done" && job.outputUrl && <>

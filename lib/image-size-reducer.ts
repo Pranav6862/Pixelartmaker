@@ -193,7 +193,7 @@ function resizedDimensions(width: number, height: number, settings: ResizeSettin
   return { width: requestedWidth, height: requestedHeight };
 }
 
-export async function previewReduceImage(file: File, settings: ReductionSettings, maxEdge = 384): Promise<ReductionResult & { estimateScale: number; estimateWidth: number; estimateHeight: number }> {
+export async function previewReduceImage(file: File, settings: ReductionSettings, maxEdge = 384): Promise<ReductionResult & { estimateScale: number }> {
   if (!INPUT_MIMES.has(inputMime(file))) throw new Error("Unsupported file type. Choose JPEG, PNG, WebP, AVIF, GIF, or BMP.");
   if (file.size > MAX_FILE_BYTES) throw new Error("This file is over the 20 MB limit.");
   const bitmap = await createImageBitmap(file);
@@ -215,10 +215,8 @@ export async function previewReduceImage(file: File, settings: ReductionSettings
     let target = resizedDimensions(bitmap.width, bitmap.height, settings.resize);
     const outputScale = Math.min(1, MAX_OUTPUT_SIDE / Math.max(target.width, target.height));
     target = { width: Math.max(1, Math.round(target.width * outputScale)), height: Math.max(1, Math.round(target.height * outputScale)) };
-    // Project the proxy encode ratio onto the original file size. Multiplying
-    // by pixel area alone badly overstates results for already-compressed JPEGs.
-    const estimateScale = file.size / Math.max(1, proxyBlob.size);
-    return { ...preview, estimateScale, estimateWidth: target.width, estimateHeight: target.height };
+    const estimateScale = (target.width * target.height) / (preview.width * preview.height);
+    return { ...preview, estimateScale };
   } finally {
     bitmap.close();
   }
