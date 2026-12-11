@@ -60,9 +60,9 @@ async function traceImageToSvg(file: File): Promise<{ blob: Blob; width: number;
 }
 const TARGET_PRESETS = [100, 200, 500];
 const QUALITY_PRESETS = [
-  { label: "Smaller reduction", value: 90 },
-  { label: "Balanced", value: 75 },
-  { label: "Larger reduction", value: 55 },
+  { label: "Less", value: 90, description: "Smaller file size reduction" },
+  { label: "Balanced", value: 75, description: "Balanced file size and detail" },
+  { label: "More", value: 55, description: "Larger file size reduction" },
 ] as const;
 const emptyResize: ResizeSettings = { enabled: false, mode: "dimensions", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
 
@@ -356,21 +356,21 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                   <div className="flex items-center justify-between gap-2"><label htmlFor="compress-quality" className="text-xs font-medium text-muted-foreground">File size reduction</label><output htmlFor="compress-quality" className="font-semibold tabular-nums text-xs text-accent-ivory">{quality}%</output></div>
                   <input id="compress-quality" dir="rtl" aria-valuetext={`${quality}% quality; higher values mean smaller reduction`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-1 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/>
                   <span className="flex justify-between text-[10px] text-muted-foreground"><span>Smaller reduction</span><span>Larger reduction</span></span>
-                  {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`min-h-11 rounded-lg border px-2 text-[10px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:opacity-50 ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}>{preset.label}<span className="mt-0.5 block tabular-nums opacity-75">{preset.value}%</span></button>)}</div>}
+                  {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-label={`${preset.description}, ${preset.value}% quality`} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`min-h-11 rounded-lg border px-2 text-[10px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:opacity-50 ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}><span className="block truncate">{preset.label}</span><span className="mt-0.5 block tabular-nums opacity-75">{preset.value}%</span></button>)}</div>}
                   <p className="text-pretty text-[10px] leading-4 text-muted-foreground">Choose a preset, then fine-tune with the slider.</p>
                 </div>}
                 {format === "image/png" && <p className="text-xs leading-5 text-muted-foreground">PNG is lossless, so quality adjustment doesn’t apply. Try WebP for a smaller file.</p>}
                 {format === "image/bmp" && <p className="text-xs leading-5 text-muted-foreground">BMP is lossless and uncompressed. Choose WebP or JPEG for smaller files.</p>}
                 {format === "image/gif" && <p className="text-xs leading-5 text-muted-foreground">GIF is saved as one still image with a limited color palette.</p>}
-                <div className="space-y-3 rounded-xl border border-border bg-charcoal-800/55 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <label htmlFor="target-output-kb" className="text-sm font-semibold text-accent-ivory">Target output size</label>
-                    <div className="flex w-36 shrink-0 items-center gap-2">
-                      <input id="target-output-kb" aria-label="Target output size in kilobytes" type="number" min="5" max="20000" value={targetKB} disabled={!canTarget || busy} onFocus={() => { if (mode !== "target" && canTarget) updateMode("target"); }} onChange={(event) => updateTarget(Number(event.target.value))} className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory disabled:opacity-45" />
-                      <span className="text-xs text-muted-foreground">KB</span>
+                <div className="space-y-3 rounded-xl border border-border bg-charcoal-800/55 p-3 sm:p-4">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <label htmlFor="target-output-kb" className="text-xs font-semibold text-accent-ivory sm:text-sm">Target output size</label>
+                    <div className="flex w-full max-w-56 items-center gap-2 sm:w-36">
+                      <input id="target-output-kb" aria-label="Target output size in kilobytes" type="number" min="5" max="20000" value={targetKB} disabled={!canTarget || busy} onFocus={() => { if (mode !== "target" && canTarget) updateMode("target"); }} onChange={(event) => updateTarget(Number(event.target.value))} className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-charcoal-900 px-3 text-[13px] text-accent-ivory disabled:opacity-45" />
+                      <span className="text-[11px] text-muted-foreground">KB</span>
                     </div>
                   </div>
-                  <label className="flex items-start gap-2 text-xs leading-4 text-muted-foreground"><input type="checkbox" checked={mode === "target"} disabled={!canTarget || busy} onChange={(event) => updateMode(event.target.checked ? "target" : "quality")} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Apply target to each image <span className="block text-[11px]">We lower quality, then resize if needed.</span></span></label>
+                  <label className="flex items-start gap-2 text-[11px] leading-4 text-muted-foreground"><input type="checkbox" checked={mode === "target"} disabled={!canTarget || busy} onChange={(event) => updateMode(event.target.checked ? "target" : "quality")} className="mt-0.5 h-4 w-4 shrink-0 accent-accent-cyan"/><span>Apply target to each image <span className="block text-[10px] leading-4">Lower quality first; resize only if needed.</span></span></label>
                   {mode === "target" && canTarget && <div className="flex flex-wrap gap-2">{TARGET_PRESETS.map((preset) => <button key={preset} type="button" disabled={busy} onClick={() => updateTarget(preset)} aria-pressed={targetKB === preset} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium transition ${targetKB === preset ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border text-muted-foreground hover:text-accent-ivory"}`}>{preset} KB</button>)}</div>}
                   {!canTarget && <p className="text-[11px] text-muted-foreground">Target sizing works with JPEG, WebP, AVIF, or GIF.</p>}
                 </div>
