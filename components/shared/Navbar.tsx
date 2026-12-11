@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid } from "lucide-react";
+import { ChevronDown, LayoutGrid } from "lucide-react";
 import NavbarCta from "@/components/shared/NavbarCta";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
@@ -13,6 +13,7 @@ export default function Navbar() {
   const routePath = basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
   const isHome = routePath === "/" || routePath === "";
   const isEditor = routePath.startsWith("/dashboard");
+  const isToolsRoute = routePath.startsWith("/image-") || routePath.startsWith("/pdf-");
   // In-page section links must skip the router: a soft navigation to the same
   // route re-renders the home tree and blanks every reveal element, which reads
   // as a freeze. A plain anchor is a same-document scroll on the home page and
@@ -35,10 +36,11 @@ export default function Navbar() {
             <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
             <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
             <details className="group relative">
-              <summary className="cursor-pointer list-none transition hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan">Image tools</summary>
+              <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${isToolsRoute ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>Image tools <ChevronDown size={14} aria-hidden="true" /></summary>
               <div className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
                 <Link href="/image-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Compressor</Link>
                 <Link href="/image-resizer" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Resizer</Link>
+                <Link href="/pdf-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">PDF tools</Link>
               </div>
             </details>
             <Link href="/about" className="transition hover:text-accent-ivory">About</Link>
