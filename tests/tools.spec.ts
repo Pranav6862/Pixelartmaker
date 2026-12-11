@@ -20,15 +20,15 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
     { name: "sample-copy.png", mimeType: "image/png", buffer: sampleBytes },
   ]);
   await expect(page.getByRole("heading", { name: "Configure output" })).toBeVisible();
-  const balancedPreset = page.getByRole("button", { name: /Balanced 75%/ });
+  const balancedPreset = page.getByRole("button", { name: /Balanced file size and detail, 75% quality/ });
   await balancedPreset.click();
   await expect(balancedPreset).toHaveAttribute("aria-pressed", "true");
   const reductionSlider = page.getByRole("slider", { name: "File size reduction" });
   await expect(reductionSlider).toHaveValue("75");
   await expect(reductionSlider).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("button", { name: /Smaller reduction 90%/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Balanced 75%/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Larger reduction 55%/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Smaller file size reduction, 90% quality/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Balanced file size and detail, 75% quality/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Larger file size reduction, 55% quality/ })).toBeVisible();
   await page.locator("#compress-format").selectOption("image/png");
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });
