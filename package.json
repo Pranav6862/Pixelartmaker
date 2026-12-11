@@ -26,6 +26,8 @@
     "@mssio/qpdf-wasm": "^0.1.0",
     "animejs": "^4.5.0",
     "gifenc": "^1.0.3",
+    "heic2any": "^0.0.4",
+    "imagetracerjs": "^1.2.6",
     "jszip": "^3.10.2",
     "lucide-react": "^0.468.0",
     "next": "16.4.6",

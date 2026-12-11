@@ -38,7 +38,26 @@ type Job = {
 };
 
 type CompressionMode = "quality" | "target";
-const SUPPORTED_INPUTS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"]);
+const SUPPORTED_INPUTS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp", "image/heic", "image/heif"]);
+
+async function traceImageToSvg(file: File): Promise<{ blob: Blob; width: number; height: number }> {
+  const source = inputMime(file) === "image/heic" || inputMime(file) === "image/heif"
+    ? await (async () => { const convert = (await import("heic2any")).default; const output = await convert({ blob: file, toType: "image/png" }); return Array.isArray(output) ? output[0] : output; })()
+    : file;
+  const bitmap = await createImageBitmap(source);
+  try {
+    if (bitmap.width * bitmap.height > 20_000_000) throw new Error("This image is too large to trace as SVG. Use an image under 20 megapixels.");
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("Canvas is not available in this browser.");
+    context.drawImage(bitmap, 0, 0);
+    const tracer = (await import("imagetracerjs")).default;
+    const svg = tracer.imagedataToSVG(context.getImageData(0, 0, bitmap.width, bitmap.height), { numberofcolors: 16, pathomit: 8, blurradius: 0, ltres: 1, qtres: 1, scale: 1 });
+    return { blob: new Blob([svg], { type: "image/svg+xml" }), width: bitmap.width, height: bitmap.height };
+  } finally { bitmap.close(); }
+}
 const TARGET_PRESETS = [100, 200, 500];
 const QUALITY_PRESETS = [
   { label: "Smaller reduction", value: 90 },
@@ -92,13 +111,14 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
     let cancelled = false;
     supportedOutputMimes().then((formats) => {
       if (cancelled) return;
-      setAvailableFormats(formats);
+      const choices = variant === "convert" ? [...formats, "image/svg+xml" as OutputMime] : formats;
+      setAvailableFormats(choices);
       setFormat(formats.includes("image/webp") ? "image/webp" : formats[0] ?? null);
     }).catch(() => {
       if (!cancelled) setNotice("Could not check this browser’s image encoders. Try a current version of Chrome, Safari, Firefox, or Edge.");
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -257,7 +277,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
       setActiveCount(index);
       setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: "working", error: undefined } : item));
       try {
-        const result = await reduceImage(job.file, settings);
+        const result = format === "image/svg+xml"
+          ? { ...(await traceImageToSvg(job.file)), targetMet: null, resizedForTarget: false }
+          : await reduceImage(job.file, settings);
         const outputUrl = URL.createObjectURL(result.blob);
         if (!mountedRef.current) { URL.revokeObjectURL(outputUrl); return; }
         succeeded = true;
@@ -285,14 +307,14 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
       <header className="mx-auto max-w-3xl text-center">
         <p className="eyebrow">Free image tool · Private by design</p>
         <h1 className="text-balance">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
-        <p className="lead mx-auto text-pretty">{variant === "convert" ? "Choose a new format and convert images in your browser. Adjust quality for lossy formats; your files stay on your device." : "Compress, compare and download your images."}</p>
+        <p className="lead mx-auto text-pretty">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Compress, compare and download your images."}</p>
       </header>
 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
           <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
-            {jobs.length > 0 ? <label className="relative mb-3 flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-charcoal-900/40 px-4 text-sm text-accent-ivory hover:border-accent-cyan/60"><span>+ Add more images</span><span className="text-xs text-muted-foreground">{jobs.length} / {MAX_BATCH_FILES} queued</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy || jobs.length >= MAX_BATCH_FILES} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" onChange={onChoose} aria-label="Add more images" /></label> : <div
+            {jobs.length > 0 ? <label className="relative mb-3 flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-charcoal-900/40 px-4 text-sm text-accent-ivory hover:border-accent-cyan/60"><span>+ Add more images</span><span className="text-xs text-muted-foreground">{jobs.length} / {MAX_BATCH_FILES} queued</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.heic,.heif,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif" multiple disabled={busy || jobs.length >= MAX_BATCH_FILES} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" onChange={onChoose} aria-label="Add more images" /></label> : <div
               onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
@@ -304,20 +326,21 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
               <span aria-hidden="true" className="pointer-events-none mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900"><FileImage size={16} /> Select images</span>
               <p className="pointer-events-none mt-2 text-[11px] text-muted-foreground">Up to {MAX_BATCH_FILES} images · 20 MB each</p>
               {jobs.length >= MAX_BATCH_FILES && <p className="pointer-events-none mt-1 text-[11px] font-medium text-accent-orange">Batch full · remove an image to add another</p>}
-              <input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy} className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 focus-visible:rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed" onChange={onChoose} aria-label={variant === "convert" ? "Browse images to convert" : "Browse images to compress"} />
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.heic,.heif,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif" multiple disabled={busy} className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 focus-visible:rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed" onChange={onChoose} aria-label={variant === "convert" ? "Browse images to convert" : "Browse images to compress"} />
             </div>}
 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
             {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2 className="text-balance">Configure output</h2></div>
+              {variant === "convert" && <div className="space-y-2"><p className="text-xs font-medium text-muted-foreground">Popular conversions · choose an output</p><div className="grid grid-cols-2 gap-2">{[{ label: "HEIC to JPG", mime: "image/jpeg" }, { label: "HEIC to PNG", mime: "image/png" }, { label: "Convert iPhone photos", mime: "image/jpeg" }, { label: "Make iPhone photos compatible", mime: "image/jpeg" }, { label: "WebP to JPG", mime: "image/jpeg" }, { label: "WebP to PNG", mime: "image/png" }, { label: "PNG to JPG", mime: "image/jpeg" }, { label: "JPG to PNG", mime: "image/png" }, { label: "PNG to WebP", mime: "image/webp" }, { label: "JPG to WebP", mime: "image/webp" }, { label: "AVIF to JPG", mime: "image/jpeg" }, { label: "Convert downloaded web images", mime: "image/jpeg" }, { label: "Get a PNG version", mime: "image/png" }, { label: "Reduce image size for websites", mime: "image/webp" }, { label: "Optimize photos for websites", mime: "image/webp" }, { label: "Make AVIF images compatible", mime: "image/jpeg" }, { label: "Image to SVG · raster to vector", mime: "image/svg+xml" }].map((item) => <button key={item.label} type="button" disabled={busy || !availableFormats.includes(item.mime as OutputMime)} onClick={() => updateFormat(item.mime as OutputMime)} className={`min-h-10 rounded-lg border px-2 text-left text-[11px] transition ${format === item.mime ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}>{item.label}</button>)}</div><p className="text-[10px] leading-4 text-muted-foreground">SVG traces the image into colored vector shapes; photographs may look stylized. Conversion happens in this browser.</p></div>}
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
                 <select id={formatSelectId} value={format ?? ""} disabled={!availableFormats.length || busy} onChange={(event) => updateFormat(event.target.value as OutputMime)} className="mt-2.5 h-12 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
                   {!format && <option value="">Checking browser support…</option>}
                   {availableFormats.map((mime) => <option key={mime} value={mime}>{outputLabel(mime)}{mime === "image/jpeg" ? " · best compatibility" : mime === "image/png" ? " · transparency" : mime === "image/webp" ? " · recommended" : mime === "image/avif" ? " · smaller files" : mime === "image/bmp" ? " · lossless" : " · still image"}</option>)}
                 </select>
-                {format === "image/jpeg" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">JPEG does not support transparency; transparent areas become white.</p> : format === "image/png" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">PNG preserves transparency and uses lossless pixel encoding. It may not shrink much.</p> : format === "image/bmp" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">BMP is lossless and widely supported, but usually larger. It does not support transparency; transparent areas become white.</p> : format === "image/gif" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">GIF output is a single, palette-based still image; transparency is flattened onto white.</p> : <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">Transparency is kept. Metadata such as EXIF is not copied to the output.</p>}
+                {format === "image/svg+xml" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">SVG is created by tracing colors and edges into vector shapes, not by embedding the original bitmap. Photos may look simplified.</p> : format === "image/jpeg" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">JPEG does not support transparency; transparent areas become white.</p> : format === "image/png" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">PNG preserves transparency and uses lossless pixel encoding. It may not shrink much.</p> : format === "image/bmp" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">BMP is lossless and widely supported, but usually larger. It does not support transparency; transparent areas become white.</p> : format === "image/gif" ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">GIF output is a single, palette-based still image; transparency is flattened onto white.</p> : <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">Transparency is kept. Metadata such as EXIF is not copied to the output.</p>}
               </div>
 
               {variant === "convert" ? <label className="block text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF palette detail" : "Output quality"} <span className="float-right font-semibold text-accent-ivory">{quality}%</span><input aria-label="Converted image quality" type="range" min="30" max="96" value={quality} disabled={busy || !format || format === "image/png" || format === "image/bmp"} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-2 h-2 w-full cursor-pointer accent-accent-cyan disabled:opacity-40"/><span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>Higher quality</span></span>{(format === "image/png" || format === "image/bmp") && <span className="mt-1 block text-[11px]">{format === "image/png" ? "PNG conversion is lossless; quality control does not apply." : "BMP is lossless; quality control does not apply."}</span>}</label> : <div>

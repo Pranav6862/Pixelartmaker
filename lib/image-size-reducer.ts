@@ -1,4 +1,4 @@
-export type OutputMime = "image/jpeg" | "image/png" | "image/webp" | "image/avif" | "image/bmp" | "image/gif";
+export type OutputMime = "image/jpeg" | "image/png" | "image/webp" | "image/avif" | "image/bmp" | "image/gif" | "image/svg+xml";
 export type ResizeSettings = {
   enabled: boolean;
   mode: "dimensions" | "percent";
@@ -30,10 +30,10 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_BATCH_FILES = 10;
 export const MAX_OUTPUT_SIDE = 4096;
 const MIN_TARGET_SIDE = 256;
-const INPUT_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"]);
+const INPUT_MIMES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp", "image/heic", "image/heif"]);
 const EXTENSION_MIMES: Record<string, string> = {
   jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
-  avif: "image/avif", gif: "image/gif", bmp: "image/bmp",
+  avif: "image/avif", gif: "image/gif", bmp: "image/bmp", heic: "image/heic", heif: "image/heif",
 };
 
 export function inputMime(file: File): string {
@@ -44,11 +44,11 @@ export function inputMime(file: File): string {
 }
 
 export function outputExtension(mime: OutputMime): string {
-  return mime === "image/jpeg" ? "jpg" : mime === "image/bmp" ? "bmp" : mime.split("/")[1];
+  return mime === "image/jpeg" ? "jpg" : mime === "image/bmp" ? "bmp" : mime === "image/svg+xml" ? "svg" : mime.split("/")[1];
 }
 
 export function outputLabel(mime: OutputMime): string {
-  return mime === "image/jpeg" ? "JPEG" : mime === "image/png" ? "PNG" : mime === "image/webp" ? "WebP" : mime === "image/avif" ? "AVIF" : mime === "image/bmp" ? "BMP" : "GIF";
+  return mime === "image/jpeg" ? "JPEG" : mime === "image/png" ? "PNG" : mime === "image/webp" ? "WebP" : mime === "image/avif" ? "AVIF" : mime === "image/bmp" ? "BMP" : mime === "image/svg+xml" ? "SVG (vector trace)" : "GIF";
 }
 
 export async function supportedOutputMimes(): Promise<OutputMime[]> {
@@ -195,10 +195,21 @@ function resizedDimensions(width: number, height: number, settings: ResizeSettin
   return { width: requestedWidth, height: requestedHeight };
 }
 
+async function browserDecodableBlob(file: File): Promise<Blob> {
+  if (inputMime(file) !== "image/heic" && inputMime(file) !== "image/heif") return file;
+  try {
+    const heic2any = (await import("heic2any")).default;
+    const decoded = await heic2any({ blob: file, toType: "image/png" });
+    return Array.isArray(decoded) ? decoded[0] : decoded;
+  } catch {
+    throw new Error("Could not decode this HEIC/HEIF photo. Try another browser or save it as JPEG first.");
+  }
+}
+
 export async function previewReduceImage(file: File, settings: ReductionSettings, maxEdge = 384): Promise<ReductionResult & { estimateScale: number }> {
   if (!INPUT_MIMES.has(inputMime(file))) throw new Error("Unsupported file type. Choose JPEG, PNG, WebP, AVIF, GIF, or BMP.");
   if (file.size > MAX_FILE_BYTES) throw new Error("This file is over the 20 MB limit.");
-  const bitmap = await createImageBitmap(file);
+  const bitmap = await createImageBitmap(await browserDecodableBlob(file));
   try {
     if (bitmap.width * bitmap.height > 100_000_000) throw new Error("This image has too many pixels for safe browser processing.");
     const ratio = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
@@ -234,7 +245,7 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
 
   let bitmap: ImageBitmap;
   try {
-    bitmap = await createImageBitmap(file);
+    bitmap = await createImageBitmap(await browserDecodableBlob(file));
   } catch {
     throw new Error("This browser could not decode the file. It may be damaged or this image format may not be supported here.");
   }

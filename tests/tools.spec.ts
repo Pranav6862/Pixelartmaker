@@ -80,6 +80,26 @@ test("image converter emits a real BMP file", async ({ page }, testInfo) => {
   expect(output.readInt32LE(22)).toBe(96);
 });
 
+test("image converter creates a traced SVG rather than renaming raster data", async ({ page }, testInfo) => {
+  await page.goto("/image-compressor");
+  await page.getByRole("tab", { name: "Convert" }).click();
+  await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
+  await page.locator("#convert-format").selectOption("image/svg+xml");
+  await page.getByRole("button", { name: "Convert 1 image" }).click();
+  const resultLink = page.getByRole("link", { name: "Download" });
+  await expect(resultLink).toBeVisible({ timeout: 15_000 });
+  const downloadPromise = page.waitForEvent("download");
+  await resultLink.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/\.svg$/);
+  const svgPath = testInfo.outputPath("traced.svg");
+  await download.saveAs(svgPath);
+  const svg = await readFile(svgPath, "utf8");
+  expect(svg).toMatch(/<svg[\\s>]/i);
+  expect(svg).toMatch(/<path/i);
+  expect(svg).not.toContain("data:image/png;base64");
+});
+
 test("image resizer and cropper export valid PNG dimensions", async ({ page }, testInfo) => {
   await page.goto("/image-resizer");
   await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
