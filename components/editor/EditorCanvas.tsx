@@ -253,11 +253,11 @@ export default function EditorCanvas({
               {dragging ? <ImagePlus size={28} /> : <Upload size={27} />}
             </span>
             <h2 className="mb-2 text-xl font-semibold text-accent-ivory sm:text-2xl">Drop an image to start</h2>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Your image stays in this browser. Choose a PNG, JPEG, WebP or GIF up to 20 MB.</p>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Start with PNG, JPEG, WebP, GIF, BMP or AVIF · up to 20 MB. Your image stays in this browser.</p>
             <button
               type="button"
               onClick={(event) => { event.stopPropagation(); document.getElementById("pixel-upload-input")?.click(); }}
-              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110"
+              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"
             >
               <ImagePlus size={16} /> Choose an image
             </button>
