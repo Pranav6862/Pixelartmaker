@@ -81,14 +81,7 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
   const codeDownload = await codeDownloadPromise;
   expect(codeDownload.suggestedFilename()).toMatch(/\.py$/);
 
-  const savePromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: /Save project/ }).click();
-  const projectDownload = await savePromise;
-  expect(projectDownload.suggestedFilename()).toMatch(/\.pixelforge\.json$/);
-  const projectPath = testInfo.outputPath("saved.pixelforge.json");
-  await projectDownload.saveAs(projectPath);
-  await page.locator('input[accept=".pixelforge.json,application/json"]').setInputFiles(projectPath);
-  await expect(page.getByText("Pixel Art Maker project opened.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Open project|Save project/ })).toHaveCount(0);
 });
 
 test("3D renderer survives switching between pixel blocks and smooth solid", async ({ page }) => {
