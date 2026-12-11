@@ -41,6 +41,19 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
   expect(bytes.readUInt32BE(20)).toBe(96);
 });
 
+test("image compressor exposes a target size and activates target mode when edited", async ({ page }) => {
+  await page.goto("/image-compressor");
+  const input = page.getByLabel("Browse images to compress");
+  const sampleBytes = await readFile(sampleImage);
+  await input.setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: sampleBytes });
+  const target = page.getByRole("spinbutton", { name: "Target output size in kilobytes" });
+  await expect(target).toBeVisible();
+  await expect(target).toHaveValue("200");
+  await target.fill("100");
+  await expect(page.getByRole("checkbox", { name: /Apply target to each image/ })).toBeChecked();
+  await expect(page.getByRole("button", { name: "100 KB" })).toBeVisible();
+});
+
 test("image converter emits a real BMP file", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
   await page.getByRole("tab", { name: "Convert" }).click();
