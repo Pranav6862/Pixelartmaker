@@ -25,7 +25,7 @@ type ResizeJob = {
 };
 
 const SUPPORTED_INPUTS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"]);
-const defaultResize: ResizeSettings = { enabled: true, mode: "dimensions", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
+const defaultResize: ResizeSettings = { enabled: true, mode: "percent", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

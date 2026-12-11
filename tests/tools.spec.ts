@@ -85,6 +85,9 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
   await expect(page.getByLabel("Add more images to resize")).toBeVisible();
   await expect(page.getByRole("button", { name: "Resize 1 image" })).toBeVisible();
+  const resizeBy = page.getByLabel("Resize by");
+  await expect(resizeBy).toHaveValue("percent");
+  await resizeBy.selectOption("dimensions");
   await page.getByLabel("Max width").fill("64");
   await page.getByLabel("Max height").fill("48");
   await page.locator("#resizer-format").selectOption("image/png");
