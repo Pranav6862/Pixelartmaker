@@ -12,8 +12,8 @@
   --color-accent-ivory: rgb(var(--pf-text-rgb));
   --color-muted: rgb(var(--pf-muted-bg-rgb));
   --color-muted-foreground: rgb(var(--pf-muted-rgb));
-  --color-border: rgb(var(--pf-border-rgb));
-  --color-input: rgb(var(--pf-border-rgb));
+  --color-border: var(--pf-border);
+  --color-input: var(--pf-border);
   --color-ring: rgb(var(--pf-cyan-rgb));
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -86,6 +86,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: -3px 0 0 currentColor, 3px 0 0 currentColor, 0 -3px 0 currentColor, 0 3px 0 currentColor;
   }
   .glass-panel { @apply bg-charcoal-800/90 backdrop-blur-md border border-white/10; }
+  .pf-thin-scrollbar { scrollbar-width: thin; scrollbar-color: var(--pf-border) transparent; }
+  .pf-thin-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+  .pf-thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .pf-thin-scrollbar::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--pf-border); }
   /* Keeps quantized pixel art crisp when the canvas is scaled by CSS or zoom. */
   .pixelated-canvas {
     image-rendering: crisp-edges;
