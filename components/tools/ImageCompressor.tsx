@@ -277,7 +277,6 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
   const totalInput = jobs.reduce((sum, job) => sum + job.file.size, 0);
   const totalOutput = completed.reduce((sum, job) => sum + (job.outputBytes ?? 0), 0);
-  const overallChange = sizeChange(completed.reduce((sum, job) => sum + job.file.size, 0), totalOutput);
   const canTarget = format === "image/jpeg" || format === "image/webp" || format === "image/avif" || format === "image/gif";
   const pendingCount = jobs.filter((job) => (job.status === "ready" || job.status === "error") && SUPPORTED_INPUTS.has(inputMime(job.file)) && job.file.size <= MAX_FILE_BYTES).length;
 
@@ -381,8 +380,17 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                 {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <>{pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
               </button> }{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div>
             </div>
-            {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="mt-4 rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground backdrop-blur"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1"><strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> estimated from {formatBytes(sizeEstimate.input)}. {delta.increased ? <span>Try WebP or lower quality to shrink it.</span> : delta.saved === 0 ? <span>No size reduction expected; try WebP or lower quality.</span> : <span>Save about {formatBytes(delta.saved)} ({delta.percent}%).</span>}</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
-            {completed.length > 0 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-emerald/20 bg-accent-emerald/5 p-4 text-sm"><span className="text-muted-foreground">Completed {formatBytes(completed.reduce((sum, job) => sum + job.file.size, 0))} → {formatBytes(totalOutput)}</span><strong className={overallChange.increased ? "text-accent-orange" : "text-accent-emerald"}>{overallChange.increased ? `${overallChange.percent}% larger` : `${overallChange.percent}% smaller`}</strong></div>}
+            {(completed.length > 0 || variant === "compress" && (sizeEstimate !== null || estimating)) && (() => {
+              const completedInput = completed.reduce((sum, job) => sum + job.file.size, 0);
+              const inputBytes = completed.length > 0 ? completedInput : sizeEstimate?.input ?? totalInput;
+              const outputBytes = completed.length > 0 ? totalOutput : sizeEstimate?.output;
+              const delta = outputBytes !== undefined ? sizeChange(inputBytes, outputBytes) : null;
+              const larger = delta?.increased ?? false;
+              return <div aria-live="polite" className={`mt-4 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${larger ? "border-accent-orange/20 bg-accent-orange/5" : "border-accent-emerald/20 bg-accent-emerald/5"}`}>
+                <span className="text-muted-foreground">{outputBytes === undefined ? <span className="flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> Estimating result…</span> : `${completed.length > 0 ? "Completed" : "Estimated"} ${formatBytes(inputBytes)} → ${formatBytes(outputBytes)}`}</span>
+                {delta && <strong className={larger ? "text-accent-orange" : "text-accent-emerald"}>{delta.increased ? `${delta.percent}% larger` : delta.saved === 0 ? "No size change" : `${delta.percent}% smaller${completed.length > 0 ? "" : " estimated"}`}</strong>}
+              </div>;
+            })()}
 
             {!jobs.length ? <div className="mt-6 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-border bg-charcoal-800/40 px-5 text-center"><div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><FileImage size={22} /></div><p className="mt-4 text-sm font-medium text-accent-ivory">Ready when you are</p><p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">Your selected images appear here. Each file gets its own preview, status, and download.</p></div> : (
               <ul className="mt-5 space-y-4">
