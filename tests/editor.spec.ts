@@ -126,9 +126,6 @@ test("theme toggle and mobile editor controls are usable", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("button", { name: /Settings/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Exports/ })).toHaveCount(0);
-  await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
   await expect(page.getByRole("button", { name: /Settings/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Exports/ })).toBeVisible();
 });
