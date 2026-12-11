@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, ChevronRight, FileImage, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -115,22 +115,23 @@ export default function Hero() {
         <div className="pf-enter max-w-2xl">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-800/80 px-3.5 py-2 text-xs font-medium text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            A small browser-based toolkit
+            Premium pixel art engine
             <span aria-hidden="true">·</span>
             No signup required
             <ChevronRight size={13} className="text-muted-foreground/70" aria-hidden="true" />
           </div>
 
           <h1 className="font-display text-5xl font-semibold leading-[1.03] tracking-[-0.04em] text-accent-ivory sm:text-6xl lg:text-[4.6rem]">
-            Pixel art, plus{" "}
+            Turn your images into{" "}
             <span className="bg-gradient-to-r from-[#2ee6d6] via-[#7ce86b] to-[#f2b33d] bg-clip-text text-transparent">
-              useful image tools.
+              pixel art and 3D.
             </span>
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Make pixel art from an image, then compress, resize, convert or crop pictures and make
-            favicon icons—all in your browser. Your files stay on your device.
+            Drop in a photo, tune the pixel grid, palette and dithering, then export PNG, SVG or
+            code — or turn the result into a rotatable 3D pixel model. Everything runs in your
+            browser.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -138,13 +139,13 @@ export default function Hero() {
               href="/dashboard"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-6 text-sm font-semibold text-charcoal-900 shadow-[0_0_32px_rgba(46,230,214,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:brightness-110"
             >
-              <Sparkles size={16} /> Make pixel art <ArrowRight size={16} />
+              <Sparkles size={16} /> Start Forging <ArrowRight size={16} />
             </Link>
             <Link
-              href="/image-compressor"
+              href="#examples"
               className="glass-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-accent-ivory"
             >
-              <FileImage size={15} /> Explore image tools
+              <Star size={15} /> View Examples
             </Link>
           </div>
 

@@ -11,8 +11,8 @@ test.beforeEach(async ({ page }) => {
 test("landing page has working navigation and the SEO copy", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Image to Pixel Art Converter/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pixel art");
-  await expect(page.getByRole("link", { name: "Try free" })).toHaveAttribute("href", "/dashboard");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("pixel art and 3D");
+  await expect(page.getByRole("link", { name: /Start Forging/ })).toHaveAttribute("href", "/dashboard");
   await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
 });
 

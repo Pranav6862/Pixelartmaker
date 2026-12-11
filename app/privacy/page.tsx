@@ -34,6 +34,9 @@ export default function PrivacyPage() {
           <p>The current code provides a first-party allow/decline preference only; it does not include or claim a Google-certified CMP or IAB TCF integration. Advertising remains disabled unless the operator has explicitly marked the required consent configuration as ready. This control alone is not a determination of legal compliance. Review or change the stored preference using the control below. See <a href="https://support.google.com/adsense/answer/16918505">Google Privacy &amp; messaging information</a>.</p>
           <div className="not-prose my-5"><ConsentPreferences /></div>
 
+          <h2>Aggregate tool-use counter</h2>
+          <p>When the optional aggregate counter is configured, a successful tool operation sends only a fixed tool identifier to a Cloudflare Worker, which increments an aggregate total in D1. It does not send image or PDF contents, file names, generated outputs, or visitor identifiers. The public totals are refreshed in this repository README once daily by GitHub Actions. The counter is disabled when its endpoint is not configured.</p>
+
           <h2>Cookies and local storage</h2>
           <p>Pixel Art Maker uses browser local storage for the theme preference. Google or other providers may set or read cookies, local storage, or similar technologies when their scripts run. Browser controls can help manage or clear stored data, but blocking technologies may affect advertising or site features.</p>
 
