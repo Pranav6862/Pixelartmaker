@@ -11,16 +11,20 @@ test.beforeEach(async ({ page }) => {
 
 test("image compressor processes a batch and downloads valid PNG outputs", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
+  await expect(page.getByRole("tabpanel", { name: "Compress" }).getByText("Select images", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
   const input = page.getByLabel("Browse images to compress");
   const sampleBytes = await readFile(sampleImage);
   await input.setInputFiles([
     { name: "sample.png", mimeType: "image/png", buffer: sampleBytes },
     { name: "sample-copy.png", mimeType: "image/png", buffer: sampleBytes },
   ]);
+  await expect(page.getByRole("heading", { name: "Configure output" })).toBeVisible();
   await page.locator("#compress-format").selectOption("image/png");
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });
   await expect(downloads).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "4 Review and download" })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await downloads.first().click();
   const download = await downloadPromise;
@@ -107,7 +111,10 @@ test("favicon ZIP contains PNGs and an ICO with a valid directory", async ({ pag
   const view = new DataView(ico.buffer, ico.byteOffset, ico.byteLength);
   expect(view.getUint16(0, true)).toBe(0);
   expect(view.getUint16(2, true)).toBe(1);
-  expect(view.getUint16(4, true)).toBe(3);
+  expect(view.getUint16(4, true)).toBe(4);
+  expect(ico[6 + 3 * 16]).toBe(0);
+  expect(ico[6 + 3 * 16 + 1]).toBe(0);
+  expect(await archive.file("favicon-256x256.png")!.async("uint8array")).toBeTruthy();
   expect(await archive.file("favicon-512x512.png")!.async("uint8array")).toBeTruthy();
   const manifest = JSON.parse(await archive.file("site.webmanifest")!.async("text"));
   expect(manifest.icons).toHaveLength(2);
