@@ -1,23 +1,23 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Clipboard, Code2, Download, FileImage, FileJson2, Layers3, Share2 } from "lucide-react";
+import { ArrowUpRight, Box, Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
 import {
-  PALETTE_NAMES,
   renderPixelArt,
   type PaletteName,
   type PixelRender,
   type PixelSettings,
 } from "@/lib/pixel-art";
+import { trackEvent } from "@/lib/analytics";
+import { compositePaletteSheet, makeCode, pixelGridToSvg, safeBaseName, type CodeLanguage } from "@/lib/export-formats";
 
 interface ExportPanelProps {
   image: HTMLImageElement | null;
   fileName: string;
   rendered: PixelRender | null;
   settings: PixelSettings;
+  onOpen3d?: () => void;
 }
-
-type CodeLanguage = "css" | "html" | "js" | "svg" | "python" | "p5";
 
 const CODE_OPTIONS: { id: CodeLanguage; label: string; extension: string }[] = [
   { id: "css", label: "CSS image", extension: "css" },
@@ -27,10 +27,6 @@ const CODE_OPTIONS: { id: CodeLanguage; label: string; extension: string }[] = [
   { id: "python", label: "Python · Pillow", extension: "py" },
   { id: "p5", label: "p5.js", extension: "js" },
 ];
-
-function safeBaseName(name: string) {
-  return name.replace(/\.[^.]+$/, "").trim().replace(/[^a-z0-9-_]+/gi, "-").replace(/^-+|-+$/g, "") || "pixelforge-art";
-}
 
 function downloadBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -49,87 +45,39 @@ function canvasToBlob(canvas: HTMLCanvasElement, type = "image/png"): Promise<Bl
   });
 }
 
-function pixelGridToSvg(render: PixelRender): string {
-  const grid = render.pixelGrid;
-  const context = grid.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("Could not read the pixel grid for SVG export.");
-  const { width, height } = grid;
-  const data = context.getImageData(0, 0, width, height).data;
-  const pixelCount = width * height;
-  const header = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${render.width}" height="${render.height}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">`;
-
-  // Keep very detailed art lightweight: a standards-compliant SVG can embed the PNG result.
-  if (pixelCount > 40_000) {
-    return `${header}\n  <image width="${width}" height="${height}" href="${render.preview.toDataURL("image/png")}" preserveAspectRatio="none"/>\n</svg>`;
-  }
-
-  const paths = new Map<string, { color: string; opacity: number; commands: string[] }>();
-  for (let y = 0; y < height; y += 1) {
-    let x = 0;
-    while (x < width) {
-      const offset = (y * width + x) * 4;
-      const alpha = data[offset + 3];
-      if (alpha === 0) { x += 1; continue; }
-      const color = `#${[data[offset], data[offset + 1], data[offset + 2]].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-      const key = `${color}:${alpha}`;
-      let run = 1;
-      while (x + run < width) {
-        const next = (y * width + x + run) * 4;
-        if (data[next + 3] !== alpha || data[next] !== data[offset] || data[next + 1] !== data[offset + 1] || data[next + 2] !== data[offset + 2]) break;
-        run += 1;
-      }
-      const group = paths.get(key) ?? { color, opacity: alpha / 255, commands: [] };
-      group.commands.push(`M${x} ${y}h${run}v1h-${run}z`);
-      paths.set(key, group);
-      x += run;
-    }
-  }
-
-  const body = Array.from(paths.values()).map(({ color, opacity, commands }) => {
-    const alphaAttribute = opacity < 0.999 ? ` fill-opacity="${opacity.toFixed(3)}"` : "";
-    return `  <path fill="${color}"${alphaAttribute} d="${commands.join("")}"/>`;
-  }).join("\n");
-  return `${header}\n${body}\n</svg>`;
-}
-
-function makeCode(language: CodeLanguage, render: PixelRender, settings: PixelSettings): string {
-  const pngData = render.preview.toDataURL("image/png");
-  const svg = pixelGridToSvg(render);
-  const gridWidth = render.pixelGrid.width;
-  const gridHeight = render.pixelGrid.height;
-  const pythonDither = settings.dithering ? "Image.Dither.FLOYDSTEINBERG" : "Image.Dither.NONE";
-
-  switch (language) {
-    case "css":
-      return `.pixel-forge-art {\n  display: block;\n  width: ${render.width}px;\n  height: auto;\n  aspect-ratio: ${render.width} / ${render.height};\n  background: center / contain no-repeat url("${pngData}");\n  image-rendering: pixelated;\n}`;
-    case "html":
-      return `<!doctype html>\n<meta charset="utf-8">\n<title>PixelForge artwork</title>\n<canvas id="pixel-art" aria-label="Pixel art"></canvas>\n<script>\n  const image = new Image();\n  image.onload = () => {\n    const canvas = document.querySelector('#pixel-art');\n    canvas.width = image.naturalWidth;\n    canvas.height = image.naturalHeight;\n    canvas.style.maxWidth = '100%';\n    canvas.getContext('2d').drawImage(image, 0, 0);\n  };\n  image.src = '${pngData}';\n</script>`;
-    case "js":
-      return `// PixelForge output (${render.width} × ${render.height})\nconst image = new Image();\nimage.onload = () => {\n  const canvas = document.querySelector('#pixel-art');\n  if (!canvas) throw new Error('Add a canvas with id="pixel-art" first.');\n  canvas.width = ${render.width};\n  canvas.height = ${render.height};\n  const context = canvas.getContext('2d');\n  context.imageSmoothingEnabled = false;\n  context.drawImage(image, 0, 0);\n};\nimage.src = '${pngData}';`;
-    case "svg":
-      return svg;
-    case "python":
-      return `# PixelForge-style pixelation. Install Pillow with: pip install Pillow\nfrom PIL import Image\n\nPIXEL_SIZE = ${settings.pixelSize}\nCOLOR_LIMIT = ${settings.colorCount}\nDITHER = ${pythonDither}\nsource = Image.open("input.png").convert("RGBA")\nwidth, height = source.size\ngrid_size = (max(1, width // PIXEL_SIZE), max(1, height // PIXEL_SIZE))\nsmall_rgb = source.convert("RGB").resize(grid_size, Image.Resampling.BOX)\npalette_image = small_rgb.quantize(colors=COLOR_LIMIT, method=Image.Quantize.MEDIANCUT, dither=DITHER)\noutput = palette_image.convert("RGB").resize(source.size, Image.Resampling.NEAREST).convert("RGBA")\noutput.putalpha(source.getchannel("A").resize(source.size, Image.Resampling.NEAREST))\noutput.save("pixel-art.png")`;
-    case "p5":
-      return `// Add p5.js to your page before this sketch.\nlet pixelForgeImage;\nfunction preload() {\n  pixelForgeImage = loadImage('${pngData}');\n}\nfunction setup() {\n  pixelDensity(1);\n  createCanvas(${render.width}, ${render.height});\n  noSmooth();\n  image(pixelForgeImage, 0, 0);\n}`;
-  }
-}
-
-export default function ExportPanel({ image, fileName, rendered, settings }: ExportPanelProps) {
+export default function ExportPanel({ image, fileName, rendered, settings, onOpen3d }: ExportPanelProps) {
   const [tab, setTab] = useState<"files" | "code">("files");
   const [language, setLanguage] = useState<CodeLanguage>("css");
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [pngScale, setPngScale] = useState(1);
   const baseName = safeBaseName(fileName);
   const ready = Boolean(image && rendered);
 
   const code = useMemo(() => tab === "code" && rendered ? makeCode(language, rendered, settings) : "", [tab, language, rendered, settings]);
   const displayedCode = ready ? code : "// Upload an image to generate export code.";
+  const outputWidth = rendered ? rendered.width * pngScale : 0;
+  const outputHeight = rendered ? rendered.height * pngScale : 0;
+  const allowedScales = rendered ? [1, 2, 4].filter((scale) => Math.max(rendered.width, rendered.height) * scale <= 8192) : [1];
+  const makePngCanvas = (source: HTMLCanvasElement, scale: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = source.width * scale;
+    canvas.height = source.height * scale;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not prepare the selected export size.");
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  };
 
   const handleDownloadPng = async (suffix = "") => {
     if (!rendered) return;
     try {
-      downloadBlob(await canvasToBlob(rendered.preview), `${baseName}${suffix}.png`);
+      // Use Blob streaming directly from canvas to avoid base64 memory overhead
+      const exportCanvas = makePngCanvas(rendered.preview, pngScale);
+      const blob = await canvasToBlob(exportCanvas);
+      downloadBlob(blob, `${baseName}${suffix}${pngScale > 1 ? `-${pngScale}x` : ""}.png`);
+      trackEvent("export_completed", { format: suffix ? "transparent-png" : "png" });
       setNotice(suffix ? "Transparent PNG downloaded. Existing transparency is preserved." : "PNG downloaded.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "PNG export failed.");
@@ -141,22 +89,10 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     try {
       const palettes: PaletteName[] = ["Original", "Game Boy", "SNES-inspired", "Warm"];
       const frames = palettes.map((palette) => renderPixelArt(image, { ...settings, palette }));
-      const first = frames[0];
-      const scale = Math.min(1, 1024 / Math.max(first.width, first.height));
-      const tileWidth = Math.max(1, Math.round(first.width * scale));
-      const tileHeight = Math.max(1, Math.round(first.height * scale));
-      const sheet = document.createElement("canvas");
-      sheet.width = tileWidth * 2;
-      sheet.height = tileHeight * 2;
-      const context = sheet.getContext("2d");
-      if (!context) throw new Error("Could not create the sprite sheet.");
-      context.imageSmoothingEnabled = false;
-      frames.forEach((frame, index) => {
-        const x = (index % 2) * tileWidth;
-        const y = Math.floor(index / 2) * tileHeight;
-        context.drawImage(frame.preview, x, y, tileWidth, tileHeight);
-      });
+      const sheet = compositePaletteSheet(frames);
+      // Stream directly to Blob
       downloadBlob(await canvasToBlob(sheet), `${baseName}-sprite-sheet.png`);
+      trackEvent("export_completed", { format: "sprite-sheet" });
       setNotice("2 × 2 palette sprite sheet downloaded.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "Sprite sheet export failed.");
@@ -167,7 +103,9 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     if (!rendered) return;
     try {
       const svg = pixelGridToSvg(rendered);
+      // Stream SVG directly as Blob
       downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${baseName}.svg`);
+      trackEvent("export_completed", { format: "svg" });
       setNotice("SVG downloaded. Highly detailed images are embedded as PNG to keep the SVG manageable.");
     } catch (caught) {
       setNotice(caught instanceof Error ? caught.message : "SVG export failed.");
@@ -179,6 +117,7 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
+      trackEvent("export_completed", { format: "code-copy" });
       setNotice("Code copied to clipboard.");
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -190,6 +129,8 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     if (!rendered) return;
     const extension = CODE_OPTIONS.find((option) => option.id === language)?.extension ?? "txt";
     const mime = language === "svg" ? "image/svg+xml" : "text/plain;charset=utf-8";
+
+    // Stream code as Blob to avoid base64 memory overhead for large SVG/HTML
     downloadBlob(new Blob([code], { type: mime }), `${baseName}-pixel-art.${extension}`);
     setNotice("Code file downloaded.");
   };
@@ -198,9 +139,10 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
     if (!rendered) return;
     try {
       const blob = await canvasToBlob(rendered.preview);
+      // Stream directly to File API
       const file = new File([blob], `${baseName}-pixel-art.png`, { type: "image/png" });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ title: "Pixel art made with PixelForge", files: [file] });
+        await navigator.share({ title: "Pixel art made with Pixel Art Maker", files: [file] });
         setNotice("Artwork shared.");
       } else {
         downloadBlob(blob, file.name);
@@ -213,14 +155,13 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
   };
 
   return (
-    <section className="flex h-full flex-col bg-charcoal-800">
+    <section className="flex h-full flex-col rounded-2xl border border-white/10 bg-charcoal-800 shadow-soft">
       <div className="border-b border-white/5 p-5">
         <div className="mb-1 flex items-center gap-2 text-accent-emerald">
           <Download size={17} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.18em]">Export studio</span>
         </div>
         <h2 className="text-lg font-semibold text-accent-ivory">Take it with you</h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Downloads are created locally from your current preview.</p>
       </div>
 
       <div className="grid grid-cols-2 border-b border-white/5">
@@ -240,28 +181,78 @@ export default function ExportPanel({ image, fileName, rendered, settings }: Exp
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
         {tab === "files" ? (
-          <div className="space-y-2.5">
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng()} className="export-row group">
-              <span className="flex items-center gap-3"><FileImage size={17} className="text-accent-cyan" /><span><strong>PNG image</strong><small>Full-size pixel preview</small></span></span>
-              <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
+          <div className="space-y-3">
+            {!ready && (
+              <p className="rounded-lg border border-white/10 bg-charcoal-800 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                Upload an image to enable exports.
+              </p>
+            )}
+
+            <div className="rounded-lg border border-white/10 bg-charcoal-900 p-3">
+              <p className="text-xs font-semibold text-accent-ivory">PNG export size</p>
+              <div className="mt-2 grid grid-cols-3 gap-1.5" role="group" aria-label="PNG export scale">
+                {allowedScales.map((scale) => (
+                  <button key={scale} type="button" disabled={!ready} aria-pressed={pngScale === scale} onClick={() => setPngScale(scale)} className={`min-h-9 rounded-md border px-2 text-xs font-semibold ${pngScale === scale ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:text-accent-ivory"}`}>
+                    {scale}×{scale === 1 && " Native"}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[10px] text-muted-foreground">{ready ? `${outputWidth} × ${outputHeight} px · crisp nearest-neighbour scaling` : "Upload an image to choose an export size."}</p>
+            </div>
+
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => void handleDownloadPng()}
+              className="glass-btn export-primary flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left"
+            >
+              <span className="text-xs font-semibold text-accent-ivory">Download PNG</span>
+              <span className="truncate text-[10px] text-muted-foreground">Full-quality image</span>
+              <Download size={15} className="ml-auto shrink-0 text-accent-ivory" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleDownloadPng("-transparent")} className="export-row group">
-              <span className="flex items-center gap-3"><FileImage size={17} className="text-accent-emerald" /><span><strong>Transparent PNG</strong><small>Preserves source alpha</small></span></span>
-              <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
+
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={() => void handleDownloadPng("-transparent")}
+              className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left"
+            >
+              <span className="text-xs font-semibold text-accent-ivory">Transparent PNG</span>
+              <span className="truncate text-[10px] text-muted-foreground">Preserves transparency</span>
+              <Download size={15} className="ml-auto shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="export-row group">
-              <span className="flex items-center gap-3"><Layers3 size={17} className="text-accent-orange" /><span><strong>Palette sheet</strong><small>2 × 2, four palette variants</small></span></span>
-              <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
+
+            <p className="px-0.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-muted-foreground">More formats</p>
+
+            <button type="button" disabled={!ready} onClick={() => void handleSpriteSheet()} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
+              <Layers3 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Palette sheet</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Four palette variations</span>
+              <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={handleSvg} className="export-row group">
-              <span className="flex items-center gap-3"><Code2 size={17} className="text-accent-cyan" /><span><strong>SVG artwork</strong><small>Vector pixels when compact</small></span></span>
-              <Download size={15} className="opacity-60 transition group-hover:translate-y-0.5 group-hover:opacity-100" />
+            <button type="button" disabled={!ready} onClick={handleSvg} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
+              <Code2 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">SVG artwork</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Scalable SVG export</span>
+              <Download size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="export-row group">
-              <span className="flex items-center gap-3"><Share2 size={17} className="text-accent-emerald" /><span><strong>Share artwork</strong><small>Native share or PNG download</small></span></span>
-              <Share2 size={15} className="opacity-60 transition group-hover:opacity-100" />
+            <button type="button" disabled={!ready} onClick={() => void handleShare()} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
+              <Share2 size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">Share artwork</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">Share using your device</span>
+              <Share2 size={14} className="shrink-0 text-muted-foreground/70" />
             </button>
-            {!ready && <p className="rounded-lg border border-dashed border-white/10 px-3 py-4 text-center text-xs leading-relaxed text-muted-foreground">Upload an image to enable exports.</p>}
+            <button type="button" disabled={!ready || !onOpen3d} onClick={onOpen3d} className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left">
+              <Box size={16} className="shrink-0 text-muted-foreground" />
+              <span className="text-xs font-semibold text-accent-ivory">3D model</span>
+              <span className="ml-auto truncate text-[10px] text-muted-foreground">GLB, OBJ, STL + PNG render</span>
+              <ArrowUpRight size={14} className="shrink-0 text-muted-foreground/70" />
+            </button>
+
+            <p className="flex items-start gap-1.5 border-t border-white/5 px-0.5 pt-3 text-[10px] leading-relaxed text-muted-foreground">
+              <ShieldCheck size={12} className="mt-0.5 shrink-0" />
+              Processed locally in your browser. Files never leave your device.
+            </p>
           </div>
         ) : (
           <div className="space-y-4">

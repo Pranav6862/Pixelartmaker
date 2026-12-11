@@ -1,6 +1,33 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-background: rgb(var(--pf-bg-rgb));
+  --color-foreground: rgb(var(--pf-text-rgb));
+  --color-charcoal-900: rgb(var(--pf-bg-rgb));
+  --color-charcoal-800: rgb(var(--pf-panel-rgb));
+  --color-charcoal-700: rgb(var(--pf-raised-rgb));
+  --color-accent-cyan: rgb(var(--pf-cyan-rgb));
+  --color-accent-emerald: rgb(var(--pf-emerald-rgb));
+  --color-accent-orange: rgb(var(--pf-orange-rgb));
+  --color-accent-ivory: rgb(var(--pf-text-rgb));
+  --color-muted: rgb(var(--pf-muted-bg-rgb));
+  --color-muted-foreground: rgb(var(--pf-muted-rgb));
+  --color-border: rgb(var(--pf-border-rgb));
+  --color-input: rgb(var(--pf-border-rgb));
+  --color-ring: rgb(var(--pf-cyan-rgb));
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-soft: 0 16px 48px rgba(0, 0, 0, 0.18);
+  --background-image-pixel-grid: linear-gradient(to right, var(--pf-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--pf-grid) 1px, transparent 1px);
+  --animate-pixel-fade: pixelFade 0.3s ease-in-out;
+}
+
+@keyframes pixelFade {
+  0% { opacity: 0; transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
 
 :root {
   color-scheme: dark;
@@ -27,7 +54,7 @@ html[data-theme="light"] {
   --pf-text: #18211e; --pf-text-rgb: 24 33 30;
   --pf-muted: #5d6a65; --pf-muted-rgb: 93 106 101;
   --pf-muted-bg: #e6ece8; --pf-muted-bg-rgb: 230 236 232;
-  --pf-cyan: #087f8c; --pf-cyan-rgb: 8 127 140;
+  --pf-cyan: #077282; --pf-cyan-rgb: 8 114 130;
   --pf-emerald: #08734e; --pf-emerald-rgb: 8 115 78;
   --pf-orange: #a94d16; --pf-orange-rgb: 169 77 22;
   --pf-border: rgba(19, 36, 29, 0.13); --pf-border-rgb: 19 36 29;
@@ -59,6 +86,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: -3px 0 0 currentColor, 3px 0 0 currentColor, 0 -3px 0 currentColor, 0 3px 0 currentColor;
   }
   .glass-panel { @apply bg-charcoal-800/90 backdrop-blur-md border border-white/10; }
+  /* Keeps quantized pixel art crisp when the canvas is scaled by CSS or zoom. */
+  .pixelated-canvas {
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+
   .checkerboard {
     background-color: var(--pf-check-a);
     background-image: linear-gradient(45deg, var(--pf-check-b) 25%, transparent 25%), linear-gradient(-45deg, var(--pf-check-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--pf-check-b) 75%), linear-gradient(-45deg, transparent 75%, var(--pf-check-b) 75%);
@@ -66,16 +99,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     background-position: 0 0, 0 9px, 9px -9px, -9px 0;
   }
   .toolbar-icon {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40;
-  }
-  .toolbar-action {
-    @apply min-h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-charcoal-800 px-3 text-xs font-medium text-muted-foreground transition hover:border-white/20 hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40;
   }
   .export-row {
-    @apply flex min-h-[58px] w-full items-center justify-between gap-3 rounded-xl border border-white/5 bg-charcoal-900 px-3 text-left text-accent-ivory transition hover:border-accent-emerald/40 hover:bg-charcoal-700 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply flex w-full items-center gap-2.5 rounded-lg border bg-charcoal-900 px-3 py-2 text-left text-accent-ivory transition disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-45;
   }
-  .export-row strong { @apply block text-xs font-semibold; }
-  .export-row small { @apply mt-1 block text-[10px] font-normal text-muted-foreground; }
+  .export-row:not(:disabled):hover {
+    background-color: var(--pf-raised);
+  }
+  .export-row:not(:disabled):active {
+    transform: scale(0.99);
+  }
 }
 
 .prose-pixel { color: var(--pf-muted); font-size: 0.98rem; line-height: 1.8; }
@@ -90,15 +124,179 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .prose-pixel ol { list-style: decimal; }
 .prose-pixel li { margin: 0.55rem 0; padding-left: 0.25rem; }
 .prose-pixel li svg { display: inline-block; margin-right: 0.4rem; vertical-align: -0.2rem; color: var(--pf-emerald); }
-.prose-pixel a { color: var(--pf-cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pf-cyan) 40%, transparent); text-underline-offset: 3px; }
-.prose-pixel a:hover { text-decoration-color: var(--pf-cyan); }
+/* Inline text links only: buttons and calls to action keep their own colors. */
+.prose-pixel :is(p, li, td, th, blockquote, .legal-note) a { color: var(--pf-cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--pf-cyan) 40%, transparent); text-underline-offset: 3px; }
+.prose-pixel :is(p, li, td, th, blockquote, .legal-note) a:hover { text-decoration-color: var(--pf-cyan); }
 .prose-pixel code { border-radius: 0.3rem; background: rgb(var(--pf-panel-rgb)); padding: 0.12rem 0.35rem; color: var(--pf-cyan); font-family: ui-monospace, monospace; font-size: 0.88em; }
 .prose-pixel .legal-note { margin-top: 2rem; border-left: 2px solid var(--pf-orange); padding: 0.15rem 0 0.15rem 1rem; font-size: 0.83rem; }
+
+/* Soft crossfade when the hero tree swaps palette. */
+@keyframes pf-swap {
+  0% { opacity: 0; transform: scale(0.94); }
+  65% { opacity: 1; transform: scale(1.015); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.pf-swap { animation: pf-swap 0.25s ease-out both; }
+
+/* Clip reveal for showcase visuals (opened by ScrollAnimations). */
+.scroll-clip { transition: clip-path 0.75s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* Entrance fades (same timing as the entrance motion props). */
+@keyframes pf-fade-up {
+  from { opacity: 0; transform: translateY(var(--pf-rise, 14px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.pf-enter { animation: pf-fade-up 0.5s ease-out both; }
+.pf-enter-lg { --pf-rise: 18px; animation: pf-fade-up 0.55s ease-out 0.1s both; }
+/* Motion follows a single spring curve: it starts instantly, settles softly,
+   and every transition is interruptible mid-flight. */
+:root { --ease-spring: cubic-bezier(0.32, 0.72, 0, 1); }
+.pf-panel { --pf-rise: 8px; animation: pf-fade-up 0.26s var(--ease-spring) both; }
+
+/* Glass buttons: frost + lit edge + depth. Hover animates only cheap
+   properties (never the blur radius), and solid fallbacks keep text legible
+   when transparency is reduced or backdrop-filter is unsupported. */
+.glass-btn {
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.2s ease;
+}
+.glass-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+.glass-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+.glass-btn:focus-visible {
+  outline: 2px solid rgba(46, 230, 214, 0.7);
+  outline-offset: 2px;
+}
+.glass-btn[aria-pressed="true"],
+.glass-btn[aria-expanded="true"] {
+  background: rgba(46, 230, 214, 0.14);
+  border-color: rgba(46, 230, 214, 0.5);
+  color: rgb(var(--pf-cyan-rgb));
+}
+.glass-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.glass-btn.export-primary {
+  background: rgba(52, 211, 153, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+.glass-btn.export-primary:hover {
+  background: rgba(52, 211, 153, 0.3);
+  border-color: rgba(52, 211, 153, 0.65);
+}
+.glass-btn:disabled:hover {
+  transform: none;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Static glass chips: the shortcut/hint pills in the editor status bar. */
+.glass-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.625rem;
+  padding: 0.375rem 0.75rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.85);
+}
+.glass-chip kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 255, 255, 0.92);
+}
+.glass-chip .glass-chip-hint {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.55);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-btn {
+    background: rgba(24, 34, 31, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-btn { background: rgba(24, 34, 31, 0.92); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chip { background: rgba(24, 34, 31, 0.92); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-chip { background: rgba(24, 34, 31, 0.92); }
+}
 
 /* Retint dark-mode alpha utilities when a visitor selects light mode. */
 html[data-theme="light"] [class*="border-white/"] { border-color: rgba(20, 38, 30, 0.13) !important; }
 html[data-theme="light"] [class*="bg-white/"] { background-color: rgba(20, 38, 30, 0.045); }
 html[data-theme="light"] .text-white { color: #18211e; }
+
+/* Glass surfaces and switches: dark-mode glass is white-on-dark, so the light
+   theme flips it to dark-on-white instead of white-on-white. */
+html[data-theme="light"] .glass-btn {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(20, 38, 30, 0.14);
+  box-shadow: 0 6px 16px rgba(20, 38, 30, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .glass-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(20, 38, 30, 0.24);
+  box-shadow: 0 12px 32px rgba(20, 38, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+html[data-theme="light"] .glass-btn:disabled:hover {
+  background: rgba(255, 255, 255, 0.78);
+}
+html[data-theme="light"] .glass-btn:focus-visible {
+  outline-color: rgba(8, 115, 78, 0.85);
+}
+html[data-theme="light"] .glass-chip {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(20, 38, 30, 0.14);
+  box-shadow: 0 6px 16px rgba(20, 38, 30, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: rgb(var(--pf-text-rgb));
+}
+html[data-theme="light"] .glass-chip kbd {
+  background: rgba(20, 38, 30, 0.08);
+  border-color: rgba(20, 38, 30, 0.14);
+  color: rgb(var(--pf-text-rgb));
+}
+html[data-theme="light"] .glass-chip .glass-chip-hint { color: rgb(var(--pf-muted-rgb)); }
+html[data-theme="light"] .pf-switch { background: rgba(20, 38, 30, 0.18); }
+html[data-theme="light"] .pf-switch-knob { background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 20, 0.3); }
+html[data-theme="light"] .pf-switch-on { background: var(--pf-cyan); }
 html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -108,4 +306,86 @@ html[data-theme="light"] .hover\:text-white:hover { color: #18211e; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.glass-btn { transition-timing-function: var(--ease-spring); }
+
+@keyframes pf-toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.pf-toast-in {
+  animation: pf-toast-in 0.22s var(--ease-spring);
+}
+
+.pf-switch {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.28s var(--ease-spring);
+}
+.pf-switch-on { background: var(--pf-cyan); }
+.pf-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.28s var(--ease-spring);
+}
+.pf-switch-on .pf-switch-knob { transform: translateX(16px); }
+
+/* Hero cursor light: reveals the scene underneath. Only transform and opacity
+   animate; hidden entirely for reduced motion. */
+
+.hero-cursor-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 520px;
+  height: 520px;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-spring);
+  will-change: transform;
+  background: radial-gradient(closest-side, rgba(46, 230, 214, 0.11), rgba(46, 230, 214, 0.04) 52%, transparent 72%);
+}
+.hero-cursor-light-on { opacity: 1; }
+
+/* Hero atmosphere: large smooth colour washes and a soft vignette give the
+   dark canvas depth. Pure gradients — static layers, no animation cost. */
+.hero-aurora {
+  background:
+    radial-gradient(70% 55% at 18% 18%, rgba(46, 230, 214, 0.1), transparent 62%),
+    radial-gradient(65% 55% at 82% 20%, rgba(96, 118, 232, 0.07), transparent 60%),
+    radial-gradient(80% 60% at 55% 100%, rgba(242, 179, 61, 0.06), transparent 65%);
+  /* Fade out before the section edge so the hero glow never cuts a hard line
+     against the next section (visible on the light theme). */
+  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+}
+html[data-theme="light"] .hero-aurora {
+  background:
+    radial-gradient(70% 55% at 18% 18%, rgba(18, 168, 158, 0.09), transparent 62%),
+    radial-gradient(65% 55% at 82% 20%, rgba(90, 122, 214, 0.07), transparent 60%),
+    radial-gradient(80% 60% at 55% 100%, rgba(226, 148, 58, 0.08), transparent 65%);
+}
+.hero-vignette {
+  background: radial-gradient(120% 100% at 50% 15%, transparent 45%, rgba(3, 6, 10, 0.6) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+}
+html[data-theme="light"] .hero-vignette {
+  background: radial-gradient(120% 100% at 50% 15%, transparent 55%, rgba(64, 52, 32, 0.12) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero-cursor-light { display: none; }
 }

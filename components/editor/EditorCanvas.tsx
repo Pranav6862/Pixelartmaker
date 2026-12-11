@@ -1,17 +1,54 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ImagePlus, LoaderCircle, Minus, Plus, Upload } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ImagePlus, LoaderCircle, Minus, Plus, Redo2, Undo2, Upload } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
+
+// Lazy-load three.js only when the 3D view is opened; keeps the editor bundle light.
+// A failed chunk load shows the same message as a WebGL failure instead of
+// spinning on "Building 3D…" forever.
+const ThreePixelPreview = dynamic(
+  () =>
+    import("@/components/editor/ThreePixelPreview").catch(() => ({
+      default: function ThreePreviewUnavailable() {
+        return (
+          <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 px-6 text-center text-sm text-muted-foreground">
+            3D view is unavailable on this device — the 2D preview above still works.
+          </div>
+        );
+      },
+    })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 text-sm text-muted-foreground">
+        Building 3D…
+      </div>
+    ),
+  },
+);
 
 interface EditorCanvasProps {
   image: HTMLImageElement | null;
+  /** What the pipeline consumes: the original, or the keyed cutout. */
+  source: HTMLImageElement | HTMLCanvasElement | null;
+  /** 3D form: styled pixel blocks, or the image inflated into a smooth solid. */
+  form: "pixel" | "smooth";
   settings: PixelSettings;
   rendered: PixelRender | null;
   comparison: boolean;
-  onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string) => void;
+  onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => void;
   onProcessed: (render: PixelRender | null) => void;
+  onFormChange: (form: "pixel" | "smooth") => void;
+  view3d: boolean;
+  onView3dChange: (view3d: boolean) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -29,15 +66,26 @@ function drawPreviewCanvas(canvas: HTMLCanvasElement | null, render: PixelRender
 
 export default function EditorCanvas({
   image,
+  source,
+  form,
   settings,
   rendered,
   comparison,
   onImageUpload,
   onProcessed,
+  onFormChange,
+  view3d,
+  onView3dChange,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
 }: EditorCanvasProps) {
   const visibleCanvasRef = useRef<HTMLCanvasElement>(null);
   const [dragging, setDragging] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const [readyFor, setReadyFor] = useState<{ render: PixelRender | null; form: string }>({ render: null, form: "" });
+  const sceneReady = readyFor.render === rendered && readyFor.form === form;
   const [zoom, setZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const attachVisibleCanvas = useCallback((canvas: HTMLCanvasElement | null) => {
@@ -45,9 +93,18 @@ export default function EditorCanvas({
     // AnimatePresence can mount its child after the render state updates; draw again on ref attach.
     drawPreviewCanvas(canvas, rendered);
   }, [rendered]);
+  // Read the latest render/form when the scene reports ready, so a slow scene
+  // build can never mark a stale result as ready and leave the loading state up.
+  const sceneInputsRef = useRef({ render: rendered, form });
+  sceneInputsRef.current = { render: rendered, form };
+  // Release the previous render's memory when a new one lands, without racing
+  // the scene's ready signal for the new render.
+  useEffect(() => {
+    setReadyFor((prev) => (prev.render === rendered ? prev : { render: null, form: "" }));
+  }, [rendered]);
 
   useEffect(() => {
-    if (!image) {
+    if (!source) {
       onProcessed(null);
       setProcessing(false);
       return;
@@ -57,10 +114,12 @@ export default function EditorCanvas({
     setProcessing(true);
     setError(null);
     onProcessed(null);
+
+    // Rendering happens in the next frame; cancelling it on change drops stale work when settings move fast.
     const frame = window.requestAnimationFrame(() => {
       if (cancelled) return;
       try {
-        const nextRender = renderPixelArt(image, settings);
+        const nextRender = renderPixelArt(source, settings);
         if (!cancelled) onProcessed(nextRender);
       } catch (caught) {
         if (!cancelled) {
@@ -74,7 +133,7 @@ export default function EditorCanvas({
       cancelled = true;
       window.cancelAnimationFrame(frame);
     };
-  }, [image, settings, onProcessed]);
+  }, [source, settings, onProcessed]);
 
   useEffect(() => {
     drawPreviewCanvas(visibleCanvasRef.current, rendered);
@@ -107,11 +166,32 @@ export default function EditorCanvas({
           setError("This image has too many pixels to process safely. Please use an image under 40 megapixels.");
           return;
         }
-        onImageUpload(nextImage, file.name, dataUrl);
+        onImageUpload(nextImage, file.name, dataUrl, file.size);
       };
       nextImage.src = dataUrl;
     };
     reader.readAsDataURL(file);
+  }, [onImageUpload]);
+
+  const loadSample = useCallback(() => {
+    setError(null);
+    fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/examples/example-ginger-cat.webp`)
+      .then((response) => {
+        if (!response.ok) throw new Error("sample");
+        return response.blob();
+      })
+      .then((blob) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (typeof dataUrl !== "string") return;
+          const sampleImage = new window.Image();
+          sampleImage.onload = () => onImageUpload(sampleImage, "example-ginger-cat.webp", dataUrl, blob.size);
+          sampleImage.src = dataUrl;
+        };
+        reader.readAsDataURL(blob);
+      })
+      .catch(() => setError("Could not load the sample image. Choose one from your device instead."));
   }, [onImageUpload]);
 
   const handleInput = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -145,49 +225,53 @@ export default function EditorCanvas({
         onChange={handleInput}
       />
 
+      {image ? (
+      <div className="flex items-center justify-end gap-2 px-4 pt-3 sm:px-6">
+        <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-900/80 p-1 shadow-soft backdrop-blur">
+          <button type="button" onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl/⌘ Z)" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+            <Undo2 size={14} /> Undo
+          </button>
+          <button type="button" onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl/⌘ Shift Z)" className="glass-btn inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory disabled:cursor-not-allowed disabled:opacity-40">
+            <Redo2 size={14} /> Redo
+          </button>
+        </div>
+      </div>
+      ) : null}
+
       {error && (
         <div role="alert" className="mx-4 mt-4 rounded-lg border border-red-400/30 bg-red-950/30 px-4 py-3 text-sm text-red-200 sm:mx-6">
           {error}
         </div>
       )}
 
-      <AnimatePresence mode="wait">
         {!image ? (
-          <motion.div
-            key="empty"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className={`m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
+          <div
+            className={`pf-panel m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
             onClick={() => document.getElementById("pixel-upload-input")?.click()}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                document.getElementById("pixel-upload-input")?.click();
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Choose an image or drop it here"
           >
             <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal-700 text-accent-cyan shadow-soft">
               {dragging ? <ImagePlus size={28} /> : <Upload size={27} />}
             </span>
             <h2 className="mb-2 text-xl font-semibold text-accent-ivory sm:text-2xl">Drop an image to start</h2>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Your image stays in this browser. Choose a PNG, JPEG, WebP or GIF up to 20 MB.</p>
-            <span className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+            <button
+              type="button"
+              onClick={(event) => { event.stopPropagation(); document.getElementById("pixel-upload-input")?.click(); }}
+              className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110"
+            >
               <ImagePlus size={16} /> Choose an image
-            </span>
-            <p className="mt-4 text-xs text-muted-foreground">or drag and drop it anywhere in this workspace</p>
-          </motion.div>
+            </button>
+            <button
+              type="button"
+              onClick={(event) => { event.stopPropagation(); loadSample(); }}
+              className="mt-2 text-xs font-medium text-accent-cyan underline-offset-2 hover:underline"
+            >
+              Try a sample image
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">or drag and drop it anywhere in this workspace</p>
+          </div>
         ) : (
-          <motion.div
-            key="image"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex min-h-0 flex-1 flex-col"
-          >
+          <div className="pf-panel flex min-h-0 flex-1 flex-col">
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4 sm:p-6">
               {comparison ? (
                 <div className="grid w-full max-w-5xl grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">
@@ -207,9 +291,32 @@ export default function EditorCanvas({
                       {rendered && <span>{rendered.width} × {rendered.height}</span>}
                     </figcaption>
                     <div className="checkerboard flex min-h-40 items-center justify-center overflow-auto rounded-lg p-3">
-                      <canvas ref={attachVisibleCanvas} width={rendered?.width ?? 1} height={rendered?.height ?? 1} className="block max-h-[48vh] max-w-full object-contain transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} aria-label="Pixel art result" />
+                      <canvas ref={attachVisibleCanvas} width={rendered?.width ?? 1} height={rendered?.height ?? 1} className="pixelated-canvas block max-h-[48vh] max-w-full object-contain transition-transform" style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} aria-label="Pixel art result" />
                     </div>
                   </figure>
+                </div>
+              ) : view3d && rendered ? (
+                <div className="flex min-h-0 w-full self-stretch flex-col">
+                  <div className="flex min-h-0 flex-1 flex-col">
+                  <SceneErrorBoundary
+                    fallback={
+                      <div className="flex min-h-64 items-center justify-center rounded-xl border border-white/10 bg-charcoal-800 px-6 text-center text-sm text-muted-foreground">
+                        3D view is unavailable on this device — the 2D preview above still works.
+                      </div>
+                    }
+                  >
+                    <ThreePixelPreview
+                      rendered={rendered}
+                      pixelSize={settings.pixelSize}
+                      texture={form === "smooth" ? rendered.preview : undefined}
+                      showFloor
+                      onReady={() => { setReadyFor(sceneInputsRef.current); trackEvent("opened_3d"); }}
+                    />
+                  </SceneErrorBoundary>
+                  </div>
+                  <p className="mx-auto mt-3 max-w-2xl text-center text-[11px] leading-relaxed text-muted-foreground">
+                    {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid turns your pixel result into a smooth, solid object."} Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
+                  </p>
                 </div>
               ) : (
                 <div className="relative max-h-full max-w-full overflow-auto rounded-xl border border-white/10 bg-charcoal-800 shadow-soft">
@@ -218,7 +325,7 @@ export default function EditorCanvas({
                       ref={attachVisibleCanvas}
                       width={rendered?.width ?? 1}
                       height={rendered?.height ?? 1}
-                      className="block max-h-[68vh] max-w-[min(76vw,1100px)] object-contain transition-transform"
+                      className="pixelated-canvas block max-h-[68vh] max-w-[min(76vw,1100px)] object-contain transition-transform"
                       style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
                       aria-label="Pixel art preview"
                     />
@@ -227,13 +334,32 @@ export default function EditorCanvas({
               )}
             </div>
 
+            {image && rendered && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4 pl-4 pr-44 pt-2 text-[11px] leading-relaxed text-muted-foreground sm:pl-6">
+                <span>{image.naturalWidth} × {image.naturalHeight} source image</span>
+                {(rendered.width !== image.naturalWidth || rendered.height !== image.naturalHeight) && <>
+                  <span aria-hidden="true">→</span>
+                  <span>{rendered.width} × {rendered.height} processed</span>
+                </>}
+                <span aria-hidden="true">→</span>
+                <span>{Math.ceil(rendered.width / rendered.pixelSize)} × {Math.ceil(rendered.height / rendered.pixelSize)} pixel grid ({rendered.pixelSize}px cells)</span>
+                <span aria-hidden="true">·</span>
+                <span>{settings.palette}</span>
+                <span aria-hidden="true">·</span>
+                <span>{settings.colorCount} colors</span>
+                <span aria-hidden="true">·</span>
+                <span>{settings.dithering === "off" ? "No dithering" : settings.dithering === "bayer" ? "Bayer pattern" : "Floyd–Steinberg"}</span>
+              </div>
+            )}
+
+            {(!view3d || comparison) && (
             <div className="pointer-events-none absolute bottom-4 right-4 z-10 flex items-center gap-1 rounded-xl border border-white/10 bg-charcoal-800/95 p-1 shadow-soft backdrop-blur sm:bottom-6 sm:right-6">
               <button
                 type="button"
                 onClick={() => setZoom((value) => Math.max(0.5, Math.round((value - 0.1) * 10) / 10))}
                 disabled={zoom <= 0.5}
                 aria-label="Zoom out"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory active:scale-[0.98] disabled:opacity-40"
               ><Minus size={16} /></button>
               <span className="w-12 text-center font-mono text-[11px] text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
               <button
@@ -241,7 +367,7 @@ export default function EditorCanvas({
                 onClick={() => setZoom((value) => Math.min(2, Math.round((value + 0.1) * 10) / 10))}
                 disabled={zoom >= 2}
                 aria-label="Zoom in"
-                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory disabled:opacity-40"
+                className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory active:scale-[0.98] disabled:opacity-40"
               ><Plus size={16} /></button>
               <span className="mx-1 h-5 w-px bg-white/10" />
               <button
@@ -251,14 +377,14 @@ export default function EditorCanvas({
                 className="pointer-events-auto flex h-9 items-center justify-center rounded-lg px-2 text-[11px] font-medium text-muted-foreground transition hover:bg-charcoal-700 hover:text-accent-ivory"
               >Fit</button>
             </div>
-          </motion.div>
+            )}
+          </div>
         )}
-      </AnimatePresence>
 
-      {processing && image && (
+      {((processing && image) || (view3d && rendered && !comparison && !sceneReady)) && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-charcoal-900/45 backdrop-blur-[2px]" aria-live="polite">
           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-charcoal-800 px-4 py-3 text-sm text-accent-ivory shadow-soft">
-            <LoaderCircle className="animate-spin text-accent-cyan" size={18} /> Rendering pixel art…
+            <LoaderCircle className="animate-spin text-accent-cyan" size={18} /> {processing ? "Building pixels…" : "Building 3D…"}
           </div>
         </div>
       )}

@@ -2,11 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
+import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
   title: "Pixel Art Export Sizes and Formats",
-  description: "Understand PixelForge PNG, transparent PNG, SVG, code and palette-sheet exports, including dimensions and limitations.",
+  description: "Understand the PNG, transparent PNG, SVG, code and palette-sheet exports in Pixel Art Maker, including dimensions and limitations.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/pixel-art-export-sizes" } : undefined,
+};
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "Pixel art export sizes and formats",
+  description: "Understand the PNG, transparent PNG, SVG, code and palette-sheet exports in Pixel Art Maker, including dimensions and limitations.",
+  author: { "@type": "Organization", name: "Pixel Art Maker" },
+  publisher: { "@type": "Organization", name: "Pixel Art Maker" },
 };
 
 export default function ExportSizesGuide() {
@@ -15,12 +26,12 @@ export default function ExportSizesGuide() {
       <Navbar />
       <main className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
         <article className="prose-pixel mx-auto max-w-3xl">
-          <p className="eyebrow">PixelForge guide · 5 minute read</p>
+          <p className="eyebrow">Pixel Art Maker guide · 5 minute read</p>
           <h1>Pixel art export sizes and formats</h1>
-          <p className="lead">The best export depends on where the artwork will be used. PixelForge creates a raster PNG for general use, an SVG representation for scalable layouts, a four-variant palette sheet and code examples for development.</p>
+          <p className="lead">The best export depends on where the artwork will be used. Pixel Art Maker creates a raster PNG for general use, an SVG representation for scalable layouts, a four-variant palette sheet and code examples for development.</p>
 
           <h2>Image dimensions in the editor</h2>
-          <p>The editor keeps the source aspect ratio and processes an output whose longest side is at most 2,048 pixels. Smaller images retain their original dimensions. If an uploaded image is larger, PixelForge scales it down before applying the pixel grid. The visible preview and PNG download use those processed dimensions.</p>
+          <p>The editor keeps the source aspect ratio and processes an output whose longest side is at most 2,048 pixels. Smaller images retain their original dimensions. If an uploaded image is larger, Pixel Art Maker scales it down before applying the pixel grid. The visible preview and PNG download use those processed dimensions.</p>
           <p>Pixel size is measured in pixels on the processed image. For example, a 1,200-pixel-wide image with a 10-pixel setting is sampled into roughly 120 columns before it is enlarged with nearest-neighbour rendering. The final output is enlarged back to the processed image dimensions.</p>
 
           <h2>PNG and transparent PNG</h2>
@@ -28,7 +39,12 @@ export default function ExportSizesGuide() {
           <p>Use PNG for a stable, broadly compatible copy. If a project requires a specific sprite size or color profile, verify the downloaded file in the target application before importing it.</p>
 
           <h2>What is inside the palette sheet?</h2>
-          <p>PixelForge&apos;s palette sheet is a static 2 × 2 PNG. Each cell shows the same source processed with a different palette: Original, Game Boy, SNES-inspired and Warm. The cell images are scaled to fit a maximum sheet edge of 2,048 pixels. This makes the sheet useful for comparing treatments, but it is not a sequence of animation frames and does not include timing metadata.</p>
+          <p>Pixel Art Maker&apos;s palette sheet is a static 2 × 2 PNG. Each cell shows the same source processed with a different palette: Original, Game Boy, SNES-inspired and Warm. The cell images are scaled to fit a maximum sheet edge of 2,048 pixels. This makes the sheet useful for comparing treatments, but it is not a sequence of animation frames and does not include timing metadata.</p>
+
+          <AdSlot placement="guide.mid" />
+
+          <h2>3D exports</h2>
+          <p>The editor&apos;s 3D view can also export the converted artwork as a 3D model: GLB, OBJ and STL files, plus a PNG render. Those formats are covered on the <Link href="/3d-pixel-art">3D pixel art maker</Link> page.</p>
 
           <h2>SVG and code exports</h2>
           <p>For grids up to 40,000 reduced pixels, the SVG export groups same-coloured pixel runs into vector paths. This can scale cleanly and remain compact. More detailed grids are exported as an SVG file containing an embedded PNG so that a very large number of vector shapes does not make the file unwieldy.</p>
@@ -48,10 +64,12 @@ export default function ExportSizesGuide() {
 
           <h2>Before you publish</h2>
           <p>Check that the artwork remains legible at its final display size, inspect transparent edges against a contrasting background and confirm that the source image is yours to use. If the export is for a game atlas, create and validate your final atlas layout in the game engine or image editor that will consume it.</p>
-          <p>See the <Link href="/guides/photo-to-pixel-art">photo-to-pixel-art guide</Link> for help tuning the image before you export, or open the <Link href="/dashboard">editor</Link> to make a new version.</p>
+          <p>See the <Link href="/guides/photo-to-pixel-art">photo-to-pixel-art guide</Link> for help tuning the image before you export, read the <Link href="/guides/image-to-css-pixel-art-generator">CSS pixel-art export guide</Link>, or open the <Link href="/dashboard">editor</Link> to make a new version.</p>
         </article>
       </main>
+      <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Export sizes and formats", url: "/guides/pixel-art-export-sizes" }]} />
       <Footer />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
     </>
   );
 }

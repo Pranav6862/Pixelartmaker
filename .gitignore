@@ -10,3 +10,31 @@ playwright-report/
 playwright/.cache/
 
 *.tsbuildinfo
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+
+# Build and tool output
+coverage/
+dist/
+out/
+.vercel/
+.turbo/
+.cache/
+
+# Internal working documents — kept local, never published
+/AGENTS.md
+/LAUNCH-CHECKLIST.md
+/STRUCTURE.md
+/ASSET-NOTES.md
+**/AGENTS.md
+
+# Local working material — screenshots and research, never published
+image-search/
+
+# Local preview artifacts
+PREVIEW.html
+pixelforge-preview-*.png

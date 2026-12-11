@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Download, FileImage, RotateCcw, RotateCw, Trash2, Upload } from "lucide-react";
+import { gifFrameCount } from "@/lib/image-size-reducer";
+import { countUsage } from "@/lib/usage-counter";
+
+export default function ImageCropper() {
+  const [file, setFile] = useState<File | null>(null);
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const [crop, setCrop] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const [rotation, setRotation] = useState(0);
+  const [flipX, setFlipX] = useState(false);
+  const [flipY, setFlipY] = useState(false);
+  const [result, setResult] = useState("");
+  const [error, setError] = useState("");
+  const imageRef = useRef<HTMLImageElement>(null);
+  const urlsRef = useRef({ sourceUrl: "", result: "" });
+  const mountedRef = useRef(false);
+  const selectionRef = useRef(0);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; if (urlsRef.current.sourceUrl) URL.revokeObjectURL(urlsRef.current.sourceUrl); if (urlsRef.current.result) URL.revokeObjectURL(urlsRef.current.result); };
+  }, []);
+
+  function clearImage() {
+    if (urlsRef.current.sourceUrl) URL.revokeObjectURL(urlsRef.current.sourceUrl);
+    if (urlsRef.current.result) URL.revokeObjectURL(urlsRef.current.result);
+    urlsRef.current = { sourceUrl: "", result: "" };
+    setFile(null); setSourceUrl(""); setResult(""); setDimensions({ width: 0, height: 0 }); setCrop({ x: 0, y: 0, width: 0, height: 0 }); setRotation(0); setFlipX(false); setFlipY(false); setError("");
+  }
+  async function choose(event: ChangeEvent<HTMLInputElement>) {
+    const next = event.target.files?.[0]; event.target.value = "";
+    const selection = ++selectionRef.current;
+    if (!next) return;
+    if (!next.type.startsWith("image/") || next.size > 20 * 1024 * 1024) { setError("Choose an image file smaller than 20 MB."); return; }
+    if (next.type === "image/gif" || next.name.toLowerCase().endsWith(".gif")) {
+      try {
+        if (await gifFrameCount(next) > 1) { if (selection === selectionRef.current) setError("Animated GIFs are not supported by the cropper. Use a static image to avoid losing animation."); return; }
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "This GIF could not be checked."); return;
+      }
+    }
+    if (selection !== selectionRef.current) return;
+    setError(""); setFile(next); if (urlsRef.current.sourceUrl) URL.revokeObjectURL(urlsRef.current.sourceUrl); if (urlsRef.current.result) URL.revokeObjectURL(urlsRef.current.result); const url = URL.createObjectURL(next); urlsRef.current = { sourceUrl: url, result: "" }; setSourceUrl(url); setResult(""); setRotation(0); setFlipX(false); setFlipY(false);
+  }
+  function loaded() {
+    const image = imageRef.current; if (!image) return;
+    const width = image.naturalWidth, height = image.naturalHeight;
+    setDimensions({ width, height }); setCrop({ x: 0, y: 0, width, height });
+  }
+  function updateCrop(key: keyof typeof crop, value: number) {
+    const max = key === "x" ? dimensions.width - crop.width : key === "y" ? dimensions.height - crop.height : key === "width" ? dimensions.width - crop.x : dimensions.height - crop.y;
+    const min = key === "width" || key === "height" ? 1 : 0;
+    const next = Math.max(min, Math.min(max, Math.round(value) || min));
+    setCrop(current => ({ ...current, [key]: next, ...(key === "x" ? { width: Math.min(current.width, dimensions.width - next) } : {}), ...(key === "y" ? { height: Math.min(current.height, dimensions.height - next) } : {}) })); setResult("");
+  }
+  function makeCrop() {
+    const image = imageRef.current; if (!image || crop.width < 1 || crop.height < 1) return;
+    const canvas = document.createElement("canvas"); const swapped = Math.abs(rotation) % 180 === 90;
+    canvas.width = swapped ? crop.height : crop.width; canvas.height = swapped ? crop.width : crop.height;
+    const ctx = canvas.getContext("2d"); if (!ctx) { setError("This browser could not create the cropped image."); return; }
+    ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate(rotation * Math.PI / 180); ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, -crop.width / 2, -crop.height / 2, crop.width, crop.height);
+    canvas.toBlob(blob => { if (!mountedRef.current) return; if (!blob || blob.size === 0) { setError("Could not export this image."); return; } if (urlsRef.current.result) URL.revokeObjectURL(urlsRef.current.result); const url = URL.createObjectURL(blob); urlsRef.current.result = url; setResult(url); setError(""); countUsage("image_crop"); }, "image/png");
+  }
+  function download() {
+    if (!result) return; const a = document.createElement("a"); a.href = result; a.download = `${file?.name.replace(/\.[^.]+$/, "") || "image"}-cropped.png`; a.click();
+  }
+  const numberClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory";
+  return <section aria-label="Image crop and rotate" className="mx-auto mt-8 max-w-6xl overflow-hidden rounded-3xl border border-border bg-charcoal-800 p-4 shadow-soft sm:p-7">
+    <header className="mx-auto max-w-2xl text-center"><p className="eyebrow">Image tool · processed on your device</p><h1>Crop, rotate & flip images</h1><p className="lead mx-auto">Set an exact crop in pixels, rotate or flip, then download a PNG copy. Your original file stays untouched.</p></header>
+    <div className="mx-auto mt-6 grid max-w-4xl gap-5 lg:grid-cols-2">
+      <div className="space-y-4"><label className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-charcoal-900/40 p-5 text-center hover:border-accent-cyan/60"><Upload className="text-accent-cyan"/><span className="mt-2 text-sm font-semibold text-accent-ivory">{file ? "Choose a different image" : "Choose image"}</span><span className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP, GIF or BMP · up to 20 MB</span><input className="sr-only" type="file" accept="image/*" onChange={choose}/></label>
+        {file && dimensions.width > 0 && <><div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Original: {dimensions.width} × {dimensions.height} px</p><button type="button" onClick={clearImage} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-accent-orange"><Trash2 size={13}/> Clear image</button></div><div className="grid grid-cols-2 gap-3">{([ ["x","Left (px)"], ["y","Top (px)"], ["width","Crop width (px)"], ["height","Crop height (px)"] ] as const).map(([key,label])=><label key={key} className="text-xs font-medium text-muted-foreground">{label}<input className={numberClass} type="number" min={key === "x" || key === "y" ? 0 : 1} max={key === "x" ? dimensions.width : key === "y" ? dimensions.height : key === "width" ? dimensions.width - crop.x : dimensions.height - crop.y} value={crop[key]} onChange={e=>updateCrop(key,Number(e.target.value))}/></label>)}</div>
+          <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setRotation(r=>r-90)} className="min-h-10 rounded-lg border border-border px-3 text-xs text-accent-ivory"><RotateCcw size={14} className="mr-1 inline"/>Rotate left</button><button type="button" onClick={()=>setRotation(r=>r+90)} className="min-h-10 rounded-lg border border-border px-3 text-xs text-accent-ivory"><RotateCw size={14} className="mr-1 inline"/>Rotate right</button><button type="button" aria-pressed={flipX} onClick={()=>setFlipX(v=>!v)} className={`min-h-10 rounded-lg border px-3 text-xs ${flipX?"border-accent-cyan text-accent-cyan":"border-border text-accent-ivory"}`}>Flip horizontal</button><button type="button" aria-pressed={flipY} onClick={()=>setFlipY(v=>!v)} className={`min-h-10 rounded-lg border px-3 text-xs ${flipY?"border-accent-cyan text-accent-cyan":"border-border text-accent-ivory"}`}>Flip vertical</button></div>
+          <button type="button" onClick={makeCrop} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900">Apply crop</button></>}
+      </div>
+      <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-border bg-charcoal-900/40 p-4 text-center">{sourceUrl && !result && <><img ref={imageRef} src={sourceUrl} onLoad={loaded} alt="Image selected for cropping" className="max-h-80 max-w-full object-contain"/><p className="mt-2 text-xs text-muted-foreground">Crop coordinates are measured from the top-left corner.</p></>}{result && <><img src={result} alt="Cropped image preview" className="max-h-80 max-w-full object-contain"/><button type="button" onClick={download} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900"><Download size={16}/>Download cropped PNG</button></>}{!sourceUrl && <><FileImage className="text-accent-cyan"/><p className="mt-3 text-sm text-accent-ivory">Preview appears here</p></>}{error && <p role="alert" className="mt-3 text-xs text-red-400">{error}</p>}</div>
+    </div><p className="mt-5 text-center text-[11px] text-muted-foreground">Images are processed locally in your browser. No upload; original files are never overwritten.</p>
+  </section>;
+}

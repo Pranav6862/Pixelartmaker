@@ -1,14 +1,27 @@
-export const dynamic = "force-dynamic";
+import { NextResponse } from "next/server";
 
-export function GET() {
-  const publisherId = process.env.ADSENSE_PUBLISHER_ID?.trim();
-  if (!publisherId || !/^pub-[0-9]+$/.test(publisherId)) {
-    return new Response("AdSense publisher is not configured.\n", {
-      status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+// Render at build time so the route works with static export (GitHub Pages and Cloudflare Pages).
+export const dynamic = "force-static";
+
+export async function GET() {
+  // ads.txt authorizes a seller; it is not an ad request and does not depend on consent.
+  // Use only an explicitly configured publisher/client identifier; never publish a fallback seller.
+  const configuredId = process.env.ADSENSE_PUBLISHER_ID || process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const publisherNumber = configuredId?.trim().replace(/^ca-/, "").replace(/^pub-/, "");
+
+  // Keep the generated file empty rather than publishing malformed seller records.
+  if (!publisherNumber || !/^\d{16}$/.test(publisherNumber)) {
+    return new NextResponse("", {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
   }
-  return new Response(`google.com, ${publisherId}, DIRECT, f08c47fec0942fa0\n`, {
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+
+  const content = `google.com, pub-${publisherNumber}, DIRECT, f08c47fec0942fa0\n`;
+  return new NextResponse(content, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
+    },
   });
 }
