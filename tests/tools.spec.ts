@@ -84,7 +84,10 @@ test("image converter creates a traced SVG rather than renaming raster data", as
   await page.goto("/image-compressor");
   await page.getByRole("tab", { name: "Convert" }).click();
   await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
-  await page.locator("#convert-format").selectOption("image/svg+xml");
+  await expect(page.getByText("Source detected from your file")).toBeVisible();
+  await expect(page.getByText("Browse common conversion goals")).toBeVisible();
+  await expect(page.locator("details")).toHaveJSProperty("open", false);
+  await page.getByRole("button", { name: "SVG", exact: true }).click();
   await page.getByRole("button", { name: "Convert 1 image" }).click();
   const resultLink = page.getByRole("link", { name: "Download" });
   await expect(resultLink).toBeVisible({ timeout: 15_000 });
