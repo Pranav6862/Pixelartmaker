@@ -33,19 +33,22 @@ export default function FaviconMaker() {
   async function generate() {
     if (!source) return;
     setBusy(true); setError("");
-    let image: ImageBitmap | null = null;
+    const image = new Image();
     try {
-      const response = await fetch(source);
-      if (!response.ok) throw new Error("The selected image could not be read. Please choose it again.");
-      image = await createImageBitmap(await response.blob());
+      image.decoding = "async";
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error("This image could not be loaded. Please choose a valid PNG, JPEG, WebP, or SVG image and try again."));
+        image.src = source;
+      });
       if (!mountedRef.current) return;
-      if (image.width * image.height > 40_000_000) throw new Error("This image has too many pixels to process safely. Please use an image under 40 megapixels.");
+      if (image.naturalWidth * image.naturalHeight > 40_000_000) throw new Error("This image has too many pixels to process safely. Please use an image under 40 megapixels.");
       const zip = new JSZip(); const pngs = new Map<number, Uint8Array>();
       for (const size of sizes) {
         const canvas = document.createElement("canvas"); canvas.width = size; canvas.height = size;
         const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Canvas export is unavailable in this browser.");
         ctx.clearRect(0, 0, size, size); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-        const scale = Math.min(size / image.width, size / image.height); const w = image.width * scale, h = image.height * scale;
+        const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight); const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
         ctx.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
         const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("Could not export PNG icons.")), "image/png"));
         const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -57,7 +60,7 @@ export default function FaviconMaker() {
       if (!mountedRef.current || blob.size === 0) return;
       const zipUrl = URL.createObjectURL(blob); const previewUrl = URL.createObjectURL(new Blob([pngs.get(48)!.buffer as ArrayBuffer], { type: "image/png" })); urlsRef.current.zip = zipUrl; urlsRef.current.preview = previewUrl; setFiles({ zip: zipUrl, preview: previewUrl }); countUsage("favicon_generation");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not generate icons from this image."); }
-    finally { image?.close(); if (mountedRef.current) setBusy(false); }
+    finally { if (mountedRef.current) setBusy(false); }
   }
   function download() { if (!files) return; const a=document.createElement("a"); a.href=files.zip; a.download="website-favicons.zip"; a.click(); }
   const panelClass = "flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:min-h-[22rem] sm:p-7";
