@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, ChevronRight, Sparkles, Star } from "lucide-react";
+import { ArrowRight, ChevronRight, FileImage, Scaling, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -147,6 +147,12 @@ export default function Hero() {
             >
               <Star size={15} /> View Examples
             </Link>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <span className="mr-1 text-xs font-medium text-muted-foreground">Quick image tools</span>
+            <Link href="/image-compressor" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><FileImage size={14}/> Image Compressor</Link>
+            <Link href="/image-resizer" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><Scaling size={14}/> Image Resizer</Link>
           </div>
 
           <p className="mt-4 text-sm text-muted-foreground">

@@ -34,8 +34,13 @@ export default function Navbar() {
             <a href={sectionTarget("#features")} className="transition hover:text-accent-ivory">Features</a>
             <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
             <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
-            <Link href="/image-compressor" className="transition hover:text-accent-ivory">Image Compressor</Link>
-            <Link href="/image-resizer" className="transition hover:text-accent-ivory">Image Resizer</Link>
+            <details className="group relative">
+              <summary className="cursor-pointer list-none transition hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan">Image tools</summary>
+              <div className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
+                <Link href="/image-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Compressor</Link>
+                <Link href="/image-resizer" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Resizer</Link>
+              </div>
+            </details>
             <Link href="/about" className="transition hover:text-accent-ivory">About</Link>
           </div>
         )}
