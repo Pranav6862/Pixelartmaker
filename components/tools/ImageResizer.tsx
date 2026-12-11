@@ -170,10 +170,10 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow">Free image tool · Private by design</p>
-        <h1>Resize images online</h1>
-        <p className="lead mx-auto">Set your image dimensions or resize by percentage.</p>
+      <header className="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
+        <p className="eyebrow shrink-0 text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
+        <h1 className="m-0 text-2xl font-semibold tracking-tight text-accent-ivory sm:text-[28px]">Resize images online</h1>
+        <p className="lead mx-0 text-sm leading-5 text-muted-foreground">Set your image dimensions or resize by percentage.</p>
       </header>
 
       <section aria-label="Image resizer" className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">

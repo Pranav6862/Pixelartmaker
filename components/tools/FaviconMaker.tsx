@@ -65,7 +65,7 @@ export default function FaviconMaker() {
   function download() { if (!files) return; const a=document.createElement("a"); a.href=files.zip; a.download="website-favicons.zip"; a.click(); }
   const panelClass = "flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:min-h-[22rem] sm:p-7";
   return <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-    <header className="mx-auto max-w-3xl pt-8 text-center"><p className="eyebrow">Free image tool · Private by design</p><h1>Create favicons &amp; app icons</h1><p className="lead mx-auto">Generate browser and app sizes from one image. Download a ready-to-use icon pack.</p></header>
+    <header className="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 pt-8 text-center"><p className="eyebrow shrink-0 text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p><h1 className="m-0 text-2xl font-semibold tracking-tight text-accent-ivory sm:text-[28px]">Create favicons &amp; app icons</h1><p className="lead mx-0 text-sm leading-5 text-muted-foreground">Generate browser and app sizes from one image. Download a ready-to-use icon pack.</p></header>
     <section aria-label="Favicon and app icon maker" className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className={panelClass}>

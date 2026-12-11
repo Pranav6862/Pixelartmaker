@@ -304,10 +304,10 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow">Free image tool · Private by design</p>
-        <h1 className="text-balance">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
-        <p className="lead mx-auto text-pretty">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Compress, compare and download your images."}</p>
+      <header className="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
+        <p className="eyebrow shrink-0 text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
+        <h1 className="m-0 text-2xl font-semibold tracking-tight text-accent-ivory sm:text-[28px]">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
+        <p className="lead mx-0 max-w-2xl text-sm leading-5 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Compress, compare and download your images."}</p>
       </header>
 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-white/10 bg-charcoal-800 shadow-soft">
