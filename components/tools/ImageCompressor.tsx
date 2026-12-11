@@ -324,7 +324,8 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
-            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto">
+            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex lg:flex-1 lg:flex-col lg:overflow-hidden">
+              <div className="flex min-h-0 flex-col gap-4 lg:flex-1 lg:overflow-y-auto lg:pr-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2 className="text-balance">Configure output</h2></div>
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
@@ -375,13 +376,15 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                   <p className="text-[11px] leading-4 text-muted-foreground">Browser export removes embedded EXIF metadata. Maximum output edge is 4,096 px.</p>
                 </div>
               </details>}
-
+              </div>
+              <div className="space-y-3 border-t border-border pt-3 lg:shrink-0">
               {variant === "compress" && pendingCount > 0 && <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">3</span><h2 className="text-balance">Compress images</h2></div>}
-              {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground lg:sticky lg:bottom-[4.5rem] lg:z-10 lg:backdrop-blur"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1">About <strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> total, {delta.increased ? `approximately ${formatBytes(sizeEstimate.output - sizeEstimate.input)} larger — try WebP or lower quality` : `saving about ${formatBytes(delta.saved)} (${delta.percent}%)`} from {formatBytes(sizeEstimate.input)}. This is encoded locally using your selected settings.</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
-              <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 lg:sticky lg:bottom-0 lg:z-10 lg:shadow-[0_0_0_12px_#111817]">
+              {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground "><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1">About <strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> total, {delta.increased ? `approximately ${formatBytes(sizeEstimate.output - sizeEstimate.input)} larger — try WebP or lower quality` : `saving about ${formatBytes(delta.saved)} (${delta.percent}%)`} from {formatBytes(sizeEstimate.input)}. This is encoded locally using your selected settings.</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
+              <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 shadow-[0_8px_24px_rgba(0,0,0,0.25)]">
                 {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <><ArrowDownToLine size={17} /> {pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
               </button>
               <p className="text-center text-[11px] leading-4 text-muted-foreground">No account. No upload. Your original files are never overwritten.</p>
+              </div>
             </div>}
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-accent-emerald/5 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-emerald" /><span>Files are decoded and encoded in this browser. Canvas output does not retain embedded photo metadata.</span></div>
