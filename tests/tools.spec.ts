@@ -23,7 +23,12 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
   const balancedPreset = page.getByRole("button", { name: /Balanced 75%/ });
   await balancedPreset.click();
   await expect(balancedPreset).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("slider", { name: "Compression quality" })).toHaveValue("75");
+  const reductionSlider = page.getByRole("slider", { name: "File size reduction" });
+  await expect(reductionSlider).toHaveValue("75");
+  await expect(reductionSlider).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("button", { name: /Smaller reduction 90%/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Balanced 75%/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Larger reduction 55%/ })).toBeVisible();
   await page.locator("#compress-format").selectOption("image/png");
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });

@@ -1,7 +1,6 @@
 "use client";
 
 import { countUsage } from "@/lib/usage-counter";
-import JSZip from "jszip";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { AlertCircle, ArrowDownToLine, FileImage, LoaderCircle, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import {
@@ -42,9 +41,9 @@ type CompressionMode = "quality" | "target";
 const SUPPORTED_INPUTS = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "image/bmp"]);
 const TARGET_PRESETS = [100, 200, 500];
 const QUALITY_PRESETS = [
-  { label: "Higher quality", value: 90 },
+  { label: "Smaller reduction", value: 90 },
   { label: "Balanced", value: 75 },
-  { label: "Smaller file", value: 55 },
+  { label: "Larger reduction", value: 55 },
 ] as const;
 const emptyResize: ResizeSettings = { enabled: false, mode: "dimensions", width: 1200, height: 1200, percent: 80, maintainAspectRatio: true };
 
@@ -276,22 +275,6 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
     if (succeeded) countUsage(variant === "convert" ? "image_conversion" : "image_compression");
   }
 
-  async function downloadAll() {
-    const zip = new JSZip();
-    for (const job of completed) {
-      if (!job.outputUrl || !job.outputMime) continue;
-      const response = await fetch(job.outputUrl);
-      zip.file(outputName(job.file.name, job.outputMime, variant), await response.blob());
-    }
-    const blob = await zip.generateAsync({ type: "blob" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "compressed-images.zip";
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
   const totalInput = jobs.reduce((sum, job) => sum + job.file.size, 0);
   const totalOutput = completed.reduce((sum, job) => sum + (job.outputBytes ?? 0), 0);
   const overallChange = sizeChange(completed.reduce((sum, job) => sum + job.file.size, 0), totalOutput);
@@ -340,9 +323,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
               {variant === "convert" ? <label className="block text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF palette detail" : "Output quality"} <span className="float-right font-semibold text-accent-ivory">{quality}%</span><input aria-label="Converted image quality" type="range" min="30" max="96" value={quality} disabled={busy || !format || format === "image/png" || format === "image/bmp"} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-2 h-2 w-full cursor-pointer accent-accent-cyan disabled:opacity-40"/><span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>Higher quality</span></span>{(format === "image/png" || format === "image/bmp") && <span className="mt-1 block text-[11px]">{format === "image/png" ? "PNG conversion is lossless; quality control does not apply." : "BMP is lossless; quality control does not apply."}</span>}</label> : <div>
                 {mode === "quality" && format !== "image/png" && format !== "image/bmp" && <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2"><label htmlFor="compress-quality" className="text-xs font-medium text-muted-foreground">{format === "image/gif" ? "GIF color detail" : "Compression quality"}</label><output htmlFor="compress-quality" className="font-semibold tabular-nums text-xs text-accent-ivory">{quality}%</output></div>
-                  <input id="compress-quality" aria-valuetext={`${quality}%`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-1 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/>
-                  <span className="flex justify-between text-[10px] text-muted-foreground"><span>Smaller file</span><span>Higher quality</span></span>
+                  <div className="flex items-center justify-between gap-2"><label htmlFor="compress-quality" className="text-xs font-medium text-muted-foreground">File size reduction</label><output htmlFor="compress-quality" className="font-semibold tabular-nums text-xs text-accent-ivory">{quality}%</output></div>
+                  <input id="compress-quality" dir="rtl" aria-valuetext={`${quality}% quality; higher values mean smaller reduction`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-1 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/>
+                  <span className="flex justify-between text-[10px] text-muted-foreground"><span>Smaller reduction</span><span>Larger reduction</span></span>
                   {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`min-h-11 rounded-lg border px-2 text-[10px] font-medium leading-tight transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan disabled:opacity-50 ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}>{preset.label}<span className="mt-0.5 block tabular-nums opacity-75">{preset.value}%</span></button>)}</div>}
                   <p className="text-pretty text-[10px] leading-4 text-muted-foreground">Choose a preset, then fine-tune with the slider.</p>
                 </div>}
@@ -394,9 +377,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
           <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="text-balance text-xl font-semibold text-accent-ivory">{completed.length > 0 ? "4 Review and download" : "Image queue"}</h2><p className="mt-1.5 text-pretty text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
-              <div className="flex flex-wrap items-center justify-end gap-2">{(pendingCount > 0 || busy) && <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-3 text-xs font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-10">
-                {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <><ArrowDownToLine size={17} /> {pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
-              </button> }{<button type="button" disabled={!completed.length} onClick={downloadAll} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10 disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10"><ArrowDownToLine size={14} /> Download All (.ZIP)</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40 sm:min-h-8"><Trash2 size={14}/> Clear files</button>}</div>
+              <div className="flex flex-wrap items-center justify-end gap-2">{(pendingCount > 0 || busy) && <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">
+                {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <>{pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
+              </button> }{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div>
             </div>
             {variant === "compress" && pendingCount > 0 && <div aria-live="polite" className="mt-4 rounded-xl border border-accent-cyan/20 bg-accent-cyan/5 p-3 text-xs leading-5 text-muted-foreground backdrop-blur"><p className="font-semibold text-accent-ivory">Estimated result</p>{estimating ? <p className="mt-1">Analyzing your images with these settings…</p> : sizeEstimate ? (() => { const delta = sizeChange(sizeEstimate.input, sizeEstimate.output); return <p className="mt-1"><strong className="text-accent-cyan">{formatBytes(sizeEstimate.output)}</strong> estimated from {formatBytes(sizeEstimate.input)}. {delta.increased ? <span>Try WebP or lower quality to shrink it.</span> : delta.saved === 0 ? <span>No size reduction expected; try WebP or lower quality.</span> : <span>Save about {formatBytes(delta.saved)} ({delta.percent}%).</span>}</p>; })() : <p className="mt-1">Couldn’t estimate with the current settings. You can still compress to see the exact result.</p>}</div>}
             {completed.length > 0 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent-emerald/20 bg-accent-emerald/5 p-4 text-sm"><span className="text-muted-foreground">Completed {formatBytes(completed.reduce((sum, job) => sum + job.file.size, 0))} → {formatBytes(totalOutput)}</span><strong className={overallChange.increased ? "text-accent-orange" : "text-accent-emerald"}>{overallChange.increased ? `${overallChange.percent}% larger` : `${overallChange.percent}% smaller`}</strong></div>}
