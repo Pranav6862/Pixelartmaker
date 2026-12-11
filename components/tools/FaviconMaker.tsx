@@ -65,7 +65,7 @@ export default function FaviconMaker() {
   function download() { if (!files) return; const a=document.createElement("a"); a.href=files.zip; a.download="website-favicons.zip"; a.click(); }
   const panelClass = "flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:min-h-[22rem] sm:p-7";
   return <section aria-label="Favicon and app icon maker" className="mx-auto mt-8 max-w-7xl overflow-hidden rounded-3xl border border-border bg-charcoal-800 p-4 shadow-soft sm:p-7">
-    <header className="mx-auto max-w-2xl text-center"><p className="eyebrow">Image tool · processed on your device</p><h1>Make favicon &amp; app icons</h1><p className="lead mx-auto">Upload a logo or image to create browser and mobile icon sizes. Download PNGs, favicon.ico and a starter manifest in one ZIP.</p></header>
+    <header className="mx-auto max-w-2xl text-center"><p className="eyebrow">Image tool · Processed on your device</p><h1>Create favicons &amp; app icons</h1><p className="lead mx-auto">Generate browser and app icons in multiple sizes. Download them in one ZIP.</p></header>
     <div className="mx-auto mt-8 grid max-w-6xl grid-cols-1 gap-5 sm:gap-7 lg:grid-cols-2 lg:gap-8">
       <div className={panelClass}>
         <p className="mb-4 text-sm font-semibold text-accent-ivory">1. Choose your image</p>

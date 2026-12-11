@@ -166,9 +166,9 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow">Free image tool · private by design</p>
-        <h1>Resize images to the dimensions you need</h1>
-        <p className="lead mx-auto">Set exact pixel bounds or scale an image by percentage. Keep proportions, preview the result, and save a copy—your original stays untouched.</p>
+        <p className="eyebrow">Free image tool · Private by design</p>
+        <h1>Resize images online</h1>
+        <p className="lead mx-auto">Set your image dimensions or resize by percentage.</p>
       </header>
 
       <section aria-label="Image resizer" className="mt-10 overflow-hidden rounded-3xl border border-border bg-charcoal-800 shadow-soft">
