@@ -30,7 +30,7 @@
     "imagetracerjs": "^1.2.6",
     "jszip": "^3.10.2",
     "lucide-react": "^0.468.0",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
     "react": "19.3.1",
