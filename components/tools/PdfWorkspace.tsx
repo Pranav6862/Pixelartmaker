@@ -175,12 +175,11 @@ export default function PdfWorkspace({ compact = false, initialOperation = "imag
 
   return (
     <section aria-label="PDF tools" className={`mx-auto max-w-6xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto max-w-3xl text-center">
-        <p className="eyebrow">PDF workspace · processed on your device</p>
-        <h1>{operation === "compress" ? "Compress PDF files in your browser" : "Convert, compress and organize PDFs"}</h1>
-        <p className="lead mx-auto">{operation === "compress" ? "Optimize a PDF locally without resampling its pages. Review the actual size change before downloading." : "Create PDFs from images, reduce file size losslessly, combine documents, extract pages, or render pages as images."}</p>
+      <header className="mx-auto max-w-6xl text-left">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{operation === "compress" ? "Compress PDF files" : "Work with PDF files"}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{operation === "compress" ? "Optimize a PDF locally without resampling its pages. Review the actual size change before downloading." : "Create PDFs from images, reduce file size losslessly, combine documents, extract pages, or render pages as images."}</p>
       </header>
-      <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-charcoal-800 shadow-soft">
+      <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-charcoal-800">
         <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
           <div className="min-w-0 p-4 sm:p-7">
             <label className="text-sm font-semibold text-accent-ivory" htmlFor="pdf-task">Choose a PDF task</label>

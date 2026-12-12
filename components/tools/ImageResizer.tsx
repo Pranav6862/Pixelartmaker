@@ -177,13 +177,12 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
-        <p className="eyebrow shrink-0 text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight text-accent-ivory sm:text-[28px]">Resize images online</h1>
-        <p className="lead mx-0 text-sm leading-5 text-muted-foreground">Set your image dimensions or resize by percentage.</p>
+      <header className="mx-auto max-w-7xl text-left">
+        <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Resize images</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Set exact dimensions or resize by percentage, then compare the output before downloading.</p>
       </header>
 
-      <section aria-label="Image resizer" className="mt-10 rounded-3xl border border-border bg-charcoal-800 shadow-soft">
+      <section aria-label="Image resizer" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
           <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>

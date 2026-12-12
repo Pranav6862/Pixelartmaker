@@ -306,15 +306,12 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto max-w-7xl">
-        <p className="eyebrow text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
-        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-          <h1 className="m-0 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
-          <p className="lead m-0 max-w-xl text-sm leading-5 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Choose your quality or target size, compare the result, then download."}</p>
-        </div>
+      <header className="mx-auto max-w-7xl text-left">
+        <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Choose your quality or target size, compare the result, then download."}</p>
       </header>
 
-      <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-white/10 bg-charcoal-800 shadow-soft">
+      <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-2xl border border-border bg-charcoal-800">
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
           <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
@@ -336,15 +333,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
             {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-white/10 bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto pf-thin-scrollbar">
-              {variant === "convert" && <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-muted-foreground">Quick output</p><span className="text-[10px] text-muted-foreground">Source detected from your file</span></div>
-                <div className="grid grid-cols-4 gap-2">{[{ label: "JPG", mime: "image/jpeg" }, { label: "PNG", mime: "image/png" }, { label: "WebP", mime: "image/webp" }, { label: "SVG", mime: "image/svg+xml" }].map((item) => <button key={item.mime} type="button" disabled={busy || !availableFormats.includes(item.mime as OutputMime)} aria-pressed={format === item.mime} onClick={() => updateFormat(item.mime as OutputMime)} className={`min-h-10 rounded-lg border px-2 text-xs font-semibold transition active:scale-[0.98] ${format === item.mime ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-800/50 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>{item.label}</button>)}</div>
-                <details className="group rounded-lg border border-white/10 bg-charcoal-800/35">
-                  <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-medium text-accent-ivory marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan"><span className="flex items-center justify-between">Browse common conversion goals<span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-180">⌄</span></span></summary>
-                  <div className="space-y-2 border-t border-white/10 p-3"><p className="text-[10px] leading-4 text-muted-foreground">These set the output format; the selected image stays the source.</p><div className="grid grid-cols-2 gap-1.5">{[{ label: "HEIC to JPG", mime: "image/jpeg" }, { label: "HEIC to PNG", mime: "image/png" }, { label: "Convert iPhone photos", mime: "image/jpeg" }, { label: "Make iPhone photos compatible", mime: "image/jpeg" }, { label: "WebP to JPG", mime: "image/jpeg" }, { label: "WebP to PNG", mime: "image/png" }, { label: "PNG to JPG", mime: "image/jpeg" }, { label: "JPG to PNG", mime: "image/png" }, { label: "PNG to WebP", mime: "image/webp" }, { label: "JPG to WebP", mime: "image/webp" }, { label: "AVIF to JPG", mime: "image/jpeg" }, { label: "Convert downloaded web images", mime: "image/jpeg" }, { label: "Get a PNG version", mime: "image/png" }, { label: "Reduce image size for websites", mime: "image/webp" }, { label: "Optimize photos for websites", mime: "image/webp" }, { label: "Make AVIF images compatible", mime: "image/jpeg" }, { label: "Image to SVG · raster to vector", mime: "image/svg+xml" }].map((item) => <button key={item.label} type="button" disabled={busy || !availableFormats.includes(item.mime as OutputMime)} aria-pressed={format === item.mime} onClick={() => updateFormat(item.mime as OutputMime)} className={`min-h-9 rounded-md border px-2 py-1.5 text-left text-[10px] leading-tight transition active:scale-[0.98] ${format === item.mime ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}>{item.label}</button>)}</div></div>
-                </details>
-                <p className="text-[10px] leading-4 text-muted-foreground">SVG traces images into editable vector shapes; photos may look simplified. Files stay on your device.</p>
-              </div>}
+              {variant === "convert" && <p className="text-xs leading-5 text-muted-foreground">Choose the format you need. Your original image stays unchanged; common inputs are detected automatically.</p>}
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
                 <select id={formatSelectId} value={format ?? ""} disabled={!availableFormats.length || busy} onChange={(event) => updateFormat(event.target.value as OutputMime)} className="mt-2.5 h-12 w-full rounded-lg border border-white/10 bg-charcoal-800 px-3 text-sm text-accent-ivory outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
