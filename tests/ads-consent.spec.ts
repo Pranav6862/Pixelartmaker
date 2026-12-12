@@ -21,7 +21,18 @@ test("AdSense is blocked until consent and loads once after explicit grant", asy
   await expect(page.locator('script[src*="adsbygoogle.js"]')).toHaveCount(1);
 });
 
-test("declined consent and direct workspace routes do not load AdSense", async ({ page }) => {
+test("image workspace ad is reserved below the tools after consent", async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem("pixelforge-consent", "granted"); });
+  await page.goto("/image-resizer");
+  const ad = page.locator('[aria-label="Advertisement"]');
+  await expect(ad).toBeVisible();
+  const workspace = page.locator('section[aria-label="Image resizer"]');
+  const workspaceBottom = await workspace.evaluate((element) => element.getBoundingClientRect().bottom + window.scrollY);
+  const adTop = await ad.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+  expect(adTop).toBeGreaterThanOrEqual(workspaceBottom);
+});
+
+test("declined consent and excluded dashboard route do not load AdSense", async ({ page }) => {
   const scriptRequests: string[] = [];
   await page.route("https://pagead2.googlesyndication.com/**", async (route) => {
     scriptRequests.push(route.request().url());

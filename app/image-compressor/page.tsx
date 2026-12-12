@@ -45,6 +45,14 @@ export default function ImageCompressorPage() {
               <li><strong>BMP:</strong> lossless but uncompressed, so it is usually not the best choice when reducing file size.</li>
             </ul>
 
+            <h2>Compress images to a file-size limit</h2>
+            <p>Use this free image compressor’s target mode to enter a maximum size in KB. The encoder measures candidate files while adjusting quality; when quality alone cannot fit, it reduces the image dimensions proportionally. It keeps the best measured result and shows whether that result actually meets the limit. A target is a ceiling, not a promise of an exact byte count.</p>
+            <p>For example, you can try targets such as 50 KB, 100 KB, or 200 KB for an online form, email attachment, or upload limit. These are starting points, not guaranteed results: the source image, its dimensions, chosen format, and visual detail affect the minimum achievable size. Very small targets may require a result too small to use; the tool reports a miss rather than saying the target was met.</p>
+
+            <h2>What compression changes</h2>
+            <p>JPEG, WebP, and AVIF use lossy quality settings here: they discard some image information to reduce bytes, and fine texture or edges may soften as quality falls. PNG uses lossless pixel encoding, so it preserves pixel values and transparency but can remain large. WebP is a practical web option; JPEG is useful when a destination specifically requires a widely compatible photo format. Compare the before-and-after previews at the size you plan to use.</p>
+            <p>Encoder availability depends on your browser. This compressor accepts static GIFs only; animated GIFs are rejected so their motion is not silently lost. If you need a different format, use the <Link href="/image-compressor#convert-tab">image format converter</Link>. For precise pixel dimensions, see the <Link href="/image-resizer">image resizer</Link>; to trim edges or correct orientation, open <Link href="/image-compressor#crop-tab">Crop &amp; flip</Link>. The <Link href="/guides/draw-animate-or-convert">image conversion guide</Link> explains common format choices.</p>
+
             <h2>Common questions</h2>
             <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
               <summary className="cursor-pointer font-semibold text-accent-ivory">Will compression reduce image quality?</summary>
@@ -61,6 +69,46 @@ export default function ImageCompressorPage() {
             <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
               <summary className="cursor-pointer font-semibold text-accent-ivory">Can I compress an animated GIF?</summary>
               <p>No. Animated GIF input is rejected to avoid silently removing its animation. Use a static image instead if you want to process a still frame.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">How can I compress an image to 50 KB, 100 KB, or 200 KB?</summary>
+              <p>Enter the desired maximum in KB in target mode. Whether the file fits depends on its content, dimensions, and format. Check the measured result after compression; a very small target may not be achievable at a usable size.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Does compression change image dimensions?</summary>
+              <p>Quality mode keeps the current dimensions unless you choose resize controls. Target mode can reduce dimensions proportionally when quality adjustment is not enough to meet the selected maximum.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Are my images uploaded to a server?</summary>
+              <p>No. Image data is processed locally in your browser; the compressor does not upload the selected files to an image-processing server.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Why can the output be larger than the original?</summary>
+              <p>Some formats are already efficient for that image, and converting formats can add encoding overhead. Try another supported format or quality setting and compare the measured sizes before downloading.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Can I compress multiple images at once?</summary>
+              <p>Yes. Add a batch of supported images, choose shared output settings, then compress and review each file’s measured size and dimensions individually.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">How do I compress an image online?</summary>
+              <p>Add an image, choose an output format, then select a quality setting or target maximum. Compress it, compare the measured output with the original, and download it if it meets your needs.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Can I compress a PNG image online?</summary>
+              <p>Yes. Choose PNG as the output. It preserves transparency and pixel values, but its file size may not decrease; WebP can be an alternative when the receiving site supports it.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Which format should I choose for a smaller image?</summary>
+              <p>WebP or AVIF can be useful for smaller web images, while JPEG is broadly compatible for photos. The best result depends on the image and on formats supported by your browser and destination.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">How do I compress a JPG or JPEG photo?</summary>
+              <p>Choose JPEG as the output format, then use quality mode or set a maximum in KB. JPEG is broadly compatible for photos, but it does not retain transparency.</p>
+            </details>
+            <details className="my-3 rounded-xl border border-border bg-charcoal-800/30 p-4">
+              <summary className="cursor-pointer font-semibold text-accent-ivory">Can I compress WebP or AVIF images?</summary>
+              <p>Yes, when your browser can decode the source and provide the selected output encoder. Both formats use lossy quality settings here; available output formats can vary by browser.</p>
             </details>
             <p>Other image tasks—including format conversion, cropping and favicon generation—are in the <Link href="/image-compressor">image tools workspace</Link>. For PDF optimization, go straight to the <Link href="/pdf-compressor">PDF compressor</Link>; the other PDF tasks are available under its PDF tab.</p>
           </div>

@@ -2,13 +2,14 @@
 // a client and slot ID, and the visitor's saved advertising preference.
 // AdSense Auto ads are initialized separately by AdScripts in the root layout.
 
-export type AdSlotEnv = "LANDING" | "GUIDE" | "STUDIO";
+export type AdSlotEnv = "LANDING" | "GUIDE" | "STUDIO" | "TOOL";
 
 export type AdPlacement =
   | "home.mid"          // home page, between How-it-works and FAQ
   | "land.mid"          // tool landing pages, mid-article break
   | "guide.mid"         // guide articles, mid-article reading break
-  | "studio.after-workspace"; // editor, dedicated banner below the full workspace
+  | "studio.after-workspace" // editor, dedicated banner below the full workspace
+  | "tool.after-workspace"; // image tools, banner below the complete workspace
 
 export interface AdPlacementConfig {
   slotEnv: AdSlotEnv;
@@ -26,8 +27,6 @@ export interface AdPlacementConfig {
 export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
 
 export const ADS_EXCLUDED_ROUTES = new Set([
-  "/image-compressor",
-  "/image-resizer",
   "/pdf-compressor",
   "/tools/image-compressor",
   "/dashboard",
@@ -43,11 +42,14 @@ export const AD_PLACEMENTS: Record<AdPlacement, AdPlacementConfig> = {
   "guide.mid": { slotEnv: "GUIDE", variant: "banner", reserve: 120, enabled: true },
   // Reserved below the entire editor so it cannot overlap or push into controls.
   "studio.after-workspace": { slotEnv: "STUDIO", variant: "banner", reserve: 120, enabled: true },
+  // Reserved after the whole image/PDF workspace; never placed beside controls.
+  "tool.after-workspace": { slotEnv: "TOOL", variant: "banner", reserve: 120, enabled: true },
 };
 
 export function adSlotId(slotEnv: AdSlotEnv): string | undefined {
   if (slotEnv === "LANDING") return process.env.NEXT_PUBLIC_ADSENSE_SLOT_LANDING;
   if (slotEnv === "GUIDE") return process.env.NEXT_PUBLIC_ADSENSE_SLOT_GUIDE;
+  if (slotEnv === "TOOL") return process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOOL;
   return process.env.NEXT_PUBLIC_ADSENSE_SLOT_STUDIO;
 }
 

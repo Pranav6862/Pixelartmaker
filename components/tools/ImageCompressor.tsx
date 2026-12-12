@@ -98,9 +98,9 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState("");
   const [activeCount, setActiveCount] = useState(0);
-  const [sizeEstimate, setSizeEstimate] = useState<{ input: number; output: number } | null>(null);
+  const [sizeEstimate, setSizeEstimate] = useState<{ input: number; output: number; targetMisses: number } | null>(null);
   const [estimating, setEstimating] = useState(false);
-  const [previewResults, setPreviewResults] = useState<Record<string, { url: string; bytes: number; width: number; height: number }>>({});
+  const [previewResults, setPreviewResults] = useState<Record<string, { url: string; bytes: number; width: number; height: number; targetMet: boolean | null }>>({});
   const jobsRef = useRef<Job[]>([]);
   const mountedRef = useRef(false);
   const busy = jobs.some((job) => job.status === "working");
@@ -149,6 +149,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
     const timer = window.setTimeout(async () => {
       let input = 0;
       let output = 0;
+      let targetMisses = 0;
       try {
         const settings: ReductionSettings = { format, quality, mode, targetKB, resize };
         for (const job of eligible) {
@@ -156,14 +157,15 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
           if (cancelled) return;
           input += job.file.size;
           output += Math.min(job.file.size, result.blob.size * result.estimateScale);
+          if (mode === "target" && result.targetMet === false) targetMisses += 1;
           const url = URL.createObjectURL(result.blob);
           setPreviewResults((current) => {
             const previous = current[job.id];
             if (previous) URL.revokeObjectURL(previous.url);
-            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height } };
+            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height, targetMet: result.targetMet } };
           });
         }
-        if (!cancelled) setSizeEstimate({ input, output });
+        if (!cancelled) setSizeEstimate({ input, output, targetMisses });
       } catch {
         if (!cancelled) setSizeEstimate(null);
       } finally {
@@ -304,13 +306,12 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
-      <header className="mx-auto flex max-w-7xl flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-center">
-        <p className="eyebrow shrink-0 text-[11px] font-medium text-accent-emerald">Free image tool · Private by design</p>
-        <h1 className="m-0 text-2xl font-semibold tracking-tight text-accent-ivory sm:text-[28px]">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
-        <p className="lead mx-0 max-w-2xl text-sm leading-5 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Compress, compare and download your images."}</p>
+      <header className="mx-auto max-w-7xl text-left">
+        <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Choose your quality or target size, compare the result, then download."}</p>
       </header>
 
-      <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-3xl border border-white/10 bg-charcoal-800 shadow-soft">
+      <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-2xl border border-border bg-charcoal-800">
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
           <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
@@ -332,16 +333,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
             {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-white/10 bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto pf-thin-scrollbar">
-              <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2 className="text-balance">Configure output</h2></div>
-              {variant === "convert" && <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2"><p className="text-xs font-medium text-muted-foreground">Quick output</p><span className="text-[10px] text-muted-foreground">Source detected from your file</span></div>
-                <div className="grid grid-cols-4 gap-2">{[{ label: "JPG", mime: "image/jpeg" }, { label: "PNG", mime: "image/png" }, { label: "WebP", mime: "image/webp" }, { label: "SVG", mime: "image/svg+xml" }].map((item) => <button key={item.mime} type="button" disabled={busy || !availableFormats.includes(item.mime as OutputMime)} aria-pressed={format === item.mime} onClick={() => updateFormat(item.mime as OutputMime)} className={`min-h-10 rounded-lg border px-2 text-xs font-semibold transition active:scale-[0.98] ${format === item.mime ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-800/50 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>{item.label}</button>)}</div>
-                <details className="group rounded-lg border border-white/10 bg-charcoal-800/35">
-                  <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-medium text-accent-ivory marker:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan"><span className="flex items-center justify-between">Browse common conversion goals<span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-180">⌄</span></span></summary>
-                  <div className="space-y-2 border-t border-white/10 p-3"><p className="text-[10px] leading-4 text-muted-foreground">These set the output format; the selected image stays the source.</p><div className="grid grid-cols-2 gap-1.5">{[{ label: "HEIC to JPG", mime: "image/jpeg" }, { label: "HEIC to PNG", mime: "image/png" }, { label: "Convert iPhone photos", mime: "image/jpeg" }, { label: "Make iPhone photos compatible", mime: "image/jpeg" }, { label: "WebP to JPG", mime: "image/jpeg" }, { label: "WebP to PNG", mime: "image/png" }, { label: "PNG to JPG", mime: "image/jpeg" }, { label: "JPG to PNG", mime: "image/png" }, { label: "PNG to WebP", mime: "image/webp" }, { label: "JPG to WebP", mime: "image/webp" }, { label: "AVIF to JPG", mime: "image/jpeg" }, { label: "Convert downloaded web images", mime: "image/jpeg" }, { label: "Get a PNG version", mime: "image/png" }, { label: "Reduce image size for websites", mime: "image/webp" }, { label: "Optimize photos for websites", mime: "image/webp" }, { label: "Make AVIF images compatible", mime: "image/jpeg" }, { label: "Image to SVG · raster to vector", mime: "image/svg+xml" }].map((item) => <button key={item.label} type="button" disabled={busy || !availableFormats.includes(item.mime as OutputMime)} aria-pressed={format === item.mime} onClick={() => updateFormat(item.mime as OutputMime)} className={`min-h-9 rounded-md border px-2 py-1.5 text-left text-[10px] leading-tight transition active:scale-[0.98] ${format === item.mime ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-800/50 text-muted-foreground hover:text-accent-ivory"}`}>{item.label}</button>)}</div></div>
-                </details>
-                <p className="text-[10px] leading-4 text-muted-foreground">SVG traces images into editable vector shapes; photos may look simplified. Files stay on your device.</p>
-              </div>}
+              {variant === "convert" && <p className="text-xs leading-5 text-muted-foreground">Choose the format you need. Your original image stays unchanged; common inputs are detected automatically.</p>}
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
                 <select id={formatSelectId} value={format ?? ""} disabled={!availableFormats.length || busy} onChange={(event) => updateFormat(event.target.value as OutputMime)} className="mt-2.5 h-12 w-full rounded-lg border border-white/10 bg-charcoal-800 px-3 text-sm text-accent-ivory outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
@@ -396,9 +388,6 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                 </div>
               </details>}
 
-              {variant === "compress" && pendingCount > 0 && <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">3</span><h2 className="text-balance">Compress images</h2></div>}
-
-              <p className="text-center text-[11px] leading-4 text-muted-foreground">Your files stay on your device. Originals are never changed.</p>
             </div>}
 
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-accent-emerald/5 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-emerald" /><span>Processed in this browser. Exported images omit embedded photo metadata.</span></div>
@@ -417,9 +406,12 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
               const outputBytes = completed.length > 0 ? totalOutput : sizeEstimate?.output;
               const delta = outputBytes !== undefined ? sizeChange(inputBytes, outputBytes) : null;
               const larger = delta?.increased ?? false;
-              return <div aria-live="polite" className={`mt-4 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${larger ? "border-accent-orange/20 bg-accent-orange/5" : "border-accent-emerald/20 bg-accent-emerald/5"}`}>
+              const targetMisses = completed.length > 0 ? completed.filter((job) => job.targetMet === false).length : sizeEstimate?.targetMisses ?? 0;
+              const targetMissed = mode === "target" && targetMisses > 0;
+              return <div aria-live="polite" className={`mt-4 flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${larger || targetMissed ? "border-accent-orange/20 bg-accent-orange/5" : "border-accent-emerald/20 bg-accent-emerald/5"}`}>
                 <span className="text-muted-foreground">{outputBytes === undefined ? <span className="flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> Estimating result…</span> : `${completed.length > 0 ? "Completed" : "Estimated"} ${formatBytes(inputBytes)} → ${formatBytes(outputBytes)}`}</span>
-                {delta && <strong className={larger ? "text-accent-orange" : "text-accent-emerald"}>{delta.increased ? `${delta.percent}% larger` : delta.saved === 0 ? "No size change" : `${delta.percent}% smaller${completed.length > 0 ? "" : " estimated"}`}</strong>}
+                {delta && <strong className={larger || targetMissed ? "text-accent-orange" : "text-accent-emerald"}>{targetMissed ? `${targetKB} KB target not met` : delta.increased ? `${delta.percent}% larger` : delta.saved === 0 ? "No size change" : `${delta.percent}% smaller${completed.length > 0 ? "" : " estimated"}`}</strong>}
+                {targetMissed && <p className="basis-full text-xs leading-5 text-accent-orange">{targetMisses} image{targetMisses === 1 ? "" : "s"} still need a higher target, even at 16 px on the long edge. The estimate shows the smallest result found.</p>}
               </div>;
             })()}
 
@@ -449,12 +441,13 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
                         <p className="mt-1 min-h-4 text-[10px] text-muted-foreground">{job.outputWidth ? `${job.outputWidth} × ${job.outputHeight}` : previewResults[job.id] ? "Preview only · final encode on Compress" : "Preparing preview…"}</p>
                       </div>
                     </div>
-                    {job.status === "done" && job.outputUrl && <>
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                      {job.status !== "done" && mode === "target" && previewResults[job.id]?.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Can’t reach {targetKB} KB, even at 16 px on the long edge. This estimate shows the smallest result found.</p>}
+                      {job.status === "done" && job.outputUrl && <>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="text-xs"><span className={`font-semibold ${job.alreadyOptimized || delta?.increased ? "text-accent-orange" : "text-accent-emerald"}`}>{job.alreadyOptimized ? "Already smaller than a re-encode" : delta?.increased ? `${delta.percent}% larger` : `${delta?.percent ?? 0}% smaller`}</span><span className="ml-1 text-muted-foreground">· {job.alreadyOptimized ? "kept original to avoid a larger file" : job.qualityAdjusted ? "quality lowered to keep output smaller" : `saved ${formatBytes(delta?.saved ?? 0)}`}</span></div>
                         <a href={job.outputUrl} download={outputName(job.file.name, job.outputMime!, variant)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 transition hover:brightness-110 sm:min-h-10"><ArrowDownToLine size={13} /> Download</a>
                       </div>
-                      {job.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Couldn’t meet {targetKB} KB without shrinking beyond 256 px on the long edge. This is the smallest tested result.</p>}
+                      {job.targetMet === false && <p className="mt-2 text-[11px] leading-4 text-accent-orange">Couldn’t meet {targetKB} KB without shrinking below 16 px on the long edge. This is the smallest tested result.</p>}
                       {job.resizedForTarget && <p className="mt-1 text-[11px] text-muted-foreground">Dimensions were reduced to meet the target; aspect ratio preserved.</p>}
                     </>}
                   </li>;

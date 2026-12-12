@@ -30,6 +30,18 @@ test("image tools header exposes the image and PDF workspaces", async ({ page })
   await expect(page.getByRole("tab", { name: "PDF" })).toHaveAttribute("aria-selected", "true");
 });
 
+test("compressor page exposes server-rendered support content and hash links select related tools", async ({ page }) => {
+  await page.goto("/image-compressor");
+  await expect(page.getByRole("heading", { name: "Reduce image size without guessing", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compress images to a file-size limit", level: 2 })).toBeVisible();
+  await expect(page.getByText(/50 KB, 100 KB, or 200 KB/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "image resizer" })).toHaveAttribute("href", "/image-resizer");
+  await page.goto("/image-compressor#convert-tab");
+  await expect(page.getByRole("tab", { name: "Convert" })).toHaveAttribute("aria-selected", "true");
+  await page.goto("/image-compressor#crop-tab");
+  await expect(page.getByRole("tab", { name: "Crop & flip" })).toHaveAttribute("aria-selected", "true");
+});
+
 test("every implemented HTML and metadata route loads directly", async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem("pixelforge-consent", "denied"); } catch { /* storage may be disabled */ } });
   for (const route of htmlRoutes) {

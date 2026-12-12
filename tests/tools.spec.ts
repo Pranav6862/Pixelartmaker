@@ -12,14 +12,18 @@ test.beforeEach(async ({ page }) => {
 test("image compressor processes a batch and downloads valid PNG outputs", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
   await expect(page.getByRole("tabpanel", { name: "Compress" }).getByText("Select images", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
+  await expect(page.getByLabel("Output format")).toHaveCount(0);
   const input = page.getByLabel("Browse images to compress");
   const sampleBytes = await readFile(sampleImage);
   await input.setInputFiles([
     { name: "sample.png", mimeType: "image/png", buffer: sampleBytes },
     { name: "sample-copy.png", mimeType: "image/png", buffer: sampleBytes },
   ]);
-  await expect(page.getByRole("heading", { name: "Configure output" })).toBeVisible();
+  await expect(page.getByLabel("Output format")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Configure output" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Compress images" })).toHaveCount(0);
+  await expect(page.getByText("Your files stay on your device. Originals are never changed.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Reduce image file size" })).toBeVisible();
   const balancedPreset = page.getByRole("button", { name: /Balanced file size and detail, 75% quality/ });
   await balancedPreset.click();
   await expect(balancedPreset).toHaveAttribute("aria-pressed", "true");
@@ -84,10 +88,8 @@ test("image converter creates a traced SVG rather than renaming raster data", as
   await page.goto("/image-compressor");
   await page.getByRole("tab", { name: "Convert" }).click();
   await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
-  await expect(page.getByText("Source detected from your file")).toBeVisible();
-  await expect(page.getByText("Browse common conversion goals")).toBeVisible();
-  await expect(page.locator("details")).toHaveJSProperty("open", false);
-  await page.getByRole("button", { name: "SVG", exact: true }).click();
+  await expect(page.getByText("Choose the format you need. Your original image stays unchanged; common inputs are detected automatically.")).toBeVisible();
+  await page.getByLabel("Output format").selectOption("image/svg+xml");
   await page.getByRole("button", { name: "Convert 1 image" }).click();
   const resultLink = page.getByRole("link", { name: "Download" });
   await expect(resultLink).toBeVisible({ timeout: 15_000 });
@@ -101,6 +103,29 @@ test("image converter creates a traced SVG rather than renaming raster data", as
   expect(svg).toMatch(/<svg[\\s>]/i);
   expect(svg).toMatch(/<path/i);
   expect(svg).not.toContain("data:image/png;base64");
+});
+
+test("image resizer honors a target maximum without changing requested dimensions", async ({ page }, testInfo) => {
+  await page.goto("/image-resizer");
+  await page.getByLabel("Browse images to resize").setInputFiles(sampleImage);
+  await page.getByLabel("Resize by").selectOption("dimensions");
+  await page.getByRole("checkbox", { name: /Lock aspect ratio/ }).uncheck();
+  await page.getByLabel("Output width").fill("200");
+  await page.getByLabel("Output height").fill("150");
+  await page.getByLabel(/Target maximum file size/).fill("50");
+  await page.getByLabel("Target file size unit").selectOption("KB");
+  await page.locator("#resizer-format").selectOption("image/webp");
+  await page.getByRole("button", { name: "Resize 1 image" }).click();
+  await expect(page.getByText("200 × 150", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Target met: output is within 50 KB.")).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download" }).click();
+  const download = await downloadPromise;
+  const outputPath = testInfo.outputPath("target-resized.webp");
+  await download.saveAs(outputPath);
+  const output = await readFile(outputPath);
+  expect(output.byteLength).toBeLessThanOrEqual(50 * 1024);
+  expect(output.subarray(8, 12).toString()).toBe("WEBP");
 });
 
 test("image resizer and cropper export valid PNG dimensions", async ({ page }, testInfo) => {
