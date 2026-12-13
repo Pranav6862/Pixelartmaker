@@ -32,6 +32,8 @@ test("image tools header exposes the image and PDF workspaces", async ({ page })
 
 test("compressor page exposes server-rendered support content and hash links select related tools", async ({ page }) => {
   await page.goto("/image-compressor");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Image Compressor – Reduce Image Size Online");
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", /Reduce JPEG, PNG, WebP/);
   await expect(page.getByRole("heading", { name: "Reduce image size without guessing", level: 2 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Compress images to a file-size limit", level: 2 })).toBeVisible();
   await expect(page.getByText(/50 KB, 100 KB, or 200 KB/)).toBeVisible();
