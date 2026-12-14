@@ -21,12 +21,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check usage-counter configuration
+        id: stats-config
+        shell: bash
+        env:
+          USAGE_STATS_URL: ${{ vars.USAGE_STATS_URL }}
+          USAGE_STATS_TOKEN: ${{ secrets.USAGE_STATS_TOKEN }}
+        run: |
+          if [[ -n "$USAGE_STATS_URL" && -n "$USAGE_STATS_TOKEN" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "configured=false" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            echo "::notice::Usage statistics were not updated: configure the USAGE_STATS_URL repository variable and USAGE_STATS_TOKEN secret after deploying the counter."
+            exit 0
+          fi
+          echo "::error::Configure the USAGE_STATS_URL repository variable and USAGE_STATS_TOKEN secret before manually updating usage statistics."
+          exit 1
       - name: Retrieve real aggregate totals and update README section
+        if: steps.stats-config.outputs.configured == 'true'
         env:
           USAGE_STATS_URL: ${{ vars.USAGE_STATS_URL }}
           USAGE_STATS_TOKEN: ${{ secrets.USAGE_STATS_TOKEN }}
         run: node usage-counter/scripts/update-readme.mjs
       - name: Commit changed statistics section only
+        if: steps.stats-config.outputs.configured == 'true'
         run: |
           git add -- README.md
           if git diff --cached --quiet; then

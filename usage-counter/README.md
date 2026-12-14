@@ -16,7 +16,7 @@ This separate Worker is appropriate because the site uses Next.js static export 
 
 The D1 primary-key upsert increments atomically; only one aggregate row per allowlisted tool is stored. No event-level rows, uploaded content, file names, IP addresses, cookies, or visitor identifiers are written by this code. Worker stats access is authenticated; browser increment calls require the exact configured Origin, small `text/plain` JSON and one allowlisted identifier. Failed service calls have no effect on editor/export flows.
 
-The scheduled GitHub Action runs daily at 03:17 UTC and is also manually dispatchable. It retrieves totals only when invoked, edits only the delimited statistics section and stages only `README.md`; unchanged totals produce no commit. Failed Action runs do not alter D1, so a later successful run reads the accumulated totals.
+The scheduled GitHub Action runs daily at 03:17 UTC and is also manually dispatchable. It retrieves totals only when invoked, edits only the delimited statistics section and stages only `README.md`; unchanged totals produce no commit. Before the endpoint and token are configured, scheduled runs now exit successfully with a notice instead of creating a daily failure; a manual run reports the missing configuration. Once configured, service or data errors still fail visibly. Failed Action runs do not alter D1, so a later successful run reads the accumulated totals.
 
 ## Local checks
 
