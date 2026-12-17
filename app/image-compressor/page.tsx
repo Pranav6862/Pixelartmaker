@@ -10,6 +10,20 @@ export const metadata: Metadata = {
   title: "Image Compressor – Reduce Image Size Online",
   description,
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/image-compressor" } : undefined,
+  openGraph: {
+    type: "website",
+    url: "/image-compressor",
+    siteName: "Pixel Art Maker",
+    title: "Image Compressor – Reduce Image Size Online",
+    description,
+    images: [{ url: "/open-graph.png", width: 1440, height: 920, alt: "Pixel Art Maker image tools" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Image Compressor – Reduce Image Size Online",
+    description,
+    images: ["/open-graph.png"],
+  },
 };
 
 export default function ImageCompressorPage() {
