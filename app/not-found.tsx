@@ -24,7 +24,7 @@ export default function NotFound() {
             <Link href="/" className="glass-btn inline-flex min-h-11 items-center gap-2 rounded-lg px-5 text-sm font-medium text-accent-ivory">
               <ArrowLeft size={16} /> Back to home
             </Link>
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+            <Link href="/pixel-art-editor" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
               <ImagePlus size={16} /> Open the editor
             </Link>
           </div>

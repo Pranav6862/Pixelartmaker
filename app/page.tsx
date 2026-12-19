@@ -174,7 +174,7 @@ export default function HomePage() {
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-orange">How it works</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">From photo to pixel art in three steps.</h2>
               <p className="mt-4 leading-7 text-muted-foreground">No account, complicated setup or upload queue. Open the editor, refine the image, and save the format that fits your project.</p>
-              <Link href="/dashboard" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Try the editor <ArrowRight size={16} /></Link>
+              <Link href="/pixel-art-editor" className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Try the editor <ArrowRight size={16} /></Link>
               <p className="mt-4 text-sm leading-6 text-muted-foreground">New to pixel art? Start with the <Link href="/guides/photo-to-pixel-art" className="text-accent-cyan hover:underline">photo to pixel art guide</Link>, then refine your <Link href="/guides/pixel-art-color-palettes" className="text-accent-cyan hover:underline">palette</Link> and <Link href="/guides/floyd-steinberg-dithering" className="text-accent-cyan hover:underline">dithering</Link>. Exporting for a project? The <Link href="/guides/pixel-art-export-sizes" className="text-accent-cyan hover:underline">export sizes guide</Link> covers formats.</p>
             </div>
             <ol className="scroll-reveal scroll-clip space-y-3">
@@ -216,7 +216,7 @@ export default function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan">Your next idea, in pixels</p>
             <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Transform images into stunning pixel art</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Use the free editor to try a few settings and export the artwork you want to keep.</p>
-            <Link href="/dashboard" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Start creating <ArrowRight size={16} /></Link>
+            <Link href="/pixel-art-editor" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Start creating <ArrowRight size={16} /></Link>
           </div>
         </section>
         </ScrollAnimations>

@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
 
 const htmlRoutes = [
-  "/", "/3d-pixel-art", "/about", "/contact", "/dashboard", "/guides",
+  "/", "/3d-pixel-art", "/about", "/contact", "/pixel-art-editor", "/dashboard", "/guides",
   "/guides/draw-animate-or-convert", "/guides/fix-muddy-pixel-art",
   "/guides/floyd-steinberg-dithering", "/guides/image-to-3d-voxel-stl-glb",
   "/guides/image-to-css-pixel-art-generator", "/guides/photo-to-minecraft-pixel-art-obj",
   "/guides/photo-to-pixel-art", "/guides/pixel-art-color-palettes", "/guides/pixel-art-export-sizes",
-  "/image-compressor", "/image-resizer", "/image-converter", "/image-cropper", "/favicon-maker", "/pdf-compressor", "/privacy", "/terms", "/tools/image-compressor",
+  "/image-compressor", "/image-resizer", "/image-converter", "/image-cropper", "/favicon-maker", "/background-remover", "/pdf-compressor", "/privacy", "/terms", "/tools/image-compressor",
 ];
 
 const metadataRoutes = ["/ads.txt", "/icon.svg", "/manifest.webmanifest", "/open-graph.png", "/robots.txt", "/sitemap.xml"];
@@ -51,6 +51,7 @@ test("dedicated image-tool routes have unique metadata and one page H1", async (
     { path: "/image-converter", title: "Image Converter – Convert JPG, PNG, WebP & AVIF", h1: "Convert image formats", tab: "Convert" },
     { path: "/image-cropper", title: "Image Cropper – Crop, Rotate & Flip Images Online", h1: "Crop images online", tab: "Crop & flip" },
     { path: "/favicon-maker", title: "Favicon Generator – Create ICO and PNG Icons", h1: "Create favicons & app icons", tab: "Favicon" },
+    { path: "/background-remover", title: "Background Remover – Make a Transparent PNG", h1: "Remove image background", tab: "Remove background" },
   ];
   for (const item of cases) {
     await page.goto(item.path);
@@ -69,7 +70,7 @@ test("every implemented HTML and metadata route loads directly", async ({ page }
     expect(response?.status(), route).toBe(200);
     await expect(page).toHaveTitle(/.+/, { timeout: 10_000 });
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    if (route !== "/dashboard") await expect(page.locator("h1:visible").first(), route).toBeVisible();
+    if (route !== "/pixel-art-editor" && route !== "/dashboard") await expect(page.locator("h1:visible").first(), route).toBeVisible();
   }
   for (const route of metadataRoutes) {
     const response = await page.request.get(route);

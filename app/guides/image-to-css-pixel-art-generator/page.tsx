@@ -38,7 +38,7 @@ export default function ImageToCssPixelArtGuide() {
         { question: "Does my image upload to make the CSS?", answer: "The built-in image conversion and CSS snippet generation run in your browser. The selected image is not intentionally uploaded to a Pixel Art Maker image-processing service." },
       ]}
       related={[
-        { href: "/dashboard", label: "Open the image-to-pixel-art editor" },
+        { href: "/pixel-art-editor", label: "Open the image-to-pixel-art editor" },
         { href: "/guides/pixel-art-export-sizes", label: "Compare pixel art export formats" },
       ]}
     />

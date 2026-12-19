@@ -34,7 +34,7 @@ test("responsive routes fit requested viewports without horizontal page overflow
   const page = await context.newPage();
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
-    for (const route of ["/", "/dashboard", "/image-compressor", "/image-resizer", "/pdf-compressor"]) {
+    for (const route of ["/", "/pixel-art-editor", "/image-compressor", "/image-resizer", "/pdf-compressor"]) {
       const response = await page.goto(route);
       expect(response?.ok(), `${route} at ${viewport.width}x${viewport.height}`).toBeTruthy();
       await expectNoHorizontalOverflow(page);
@@ -46,7 +46,7 @@ test("responsive routes fit requested viewports without horizontal page overflow
 test("touch-sized editor panels, file selection, pixel settings and export stay usable at 320px", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
   await expect(page.getByRole("button", { name: "sample.png" })).toBeVisible();
   await page.getByRole("button", { name: "Pixels", exact: true }).click();

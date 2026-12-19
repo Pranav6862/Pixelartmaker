@@ -8,7 +8,7 @@ test("3D model downloads contain valid GLB, OBJ and binary STL data", async ({ p
   test.setTimeout(90_000);
   await page.addInitScript(() => { try { localStorage.setItem("pixelforge-consent", "denied"); } catch { /* storage may be disabled */ } });
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
   await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(page.getByLabel("3D pixel art preview")).toBeVisible({ timeout: 20_000 });

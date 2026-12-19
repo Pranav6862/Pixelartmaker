@@ -29,6 +29,7 @@ export const ADS_ENABLED = process.env.NEXT_PUBLIC_ADS_ENABLED === "true";
 export const ADS_EXCLUDED_ROUTES = new Set([
   "/pdf-compressor",
   "/tools/image-compressor",
+  "/pixel-art-editor",
   "/dashboard",
 ]);
 

@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/image-converter",
     "/image-cropper",
     "/favicon-maker",
+    "/background-remover",
     "/pdf-compressor",
     "/guides",
     "/guides/draw-animate-or-convert",

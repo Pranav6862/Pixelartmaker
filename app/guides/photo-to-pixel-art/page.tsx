@@ -30,13 +30,13 @@ export default function PhotoToPixelArtGuide() {
           <p className="eyebrow">Pixel Art Maker guide · 6 minute read</p>
           <h1>How to turn a photo into pixel art</h1>
           <p className="lead">A good photo-to-pixel-art conversion keeps the subject recognizable while simplifying detail into a deliberate grid. The most useful controls are pixel size, palette size and dithering—and the best settings depend on the image.</p>
-          <p>Ready to try it? The <Link href="/dashboard">image to pixel art converter</Link> runs this whole workflow in your browser.</p>
+          <p>Ready to try it? The <Link href="/pixel-art-editor">image to pixel art converter</Link> runs this whole workflow in your browser.</p>
           <p>Pixel art is often associated with games, but a pixel treatment can also be used for profile images, posters, mockups and visual experiments. A converter gives you a starting point. Treat the result as a design choice rather than assuming one preset will work for every photograph.</p>
 
           <div className="my-8 rounded-2xl border border-accent-cyan/20 bg-charcoal-800 p-5 sm:p-6">
             <p className="!m-0 text-sm font-semibold text-accent-ivory">Quick start</p>
             <p className="!mb-4 !mt-2 text-sm leading-6 text-muted-foreground">Choose a clear image, begin with a moderate pixel size and palette limit, then compare the output with the source before exporting.</p>
-            <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900"><ImagePlus size={15} /> Try Pixel Art Maker</Link>
+            <Link href="/pixel-art-editor" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900"><ImagePlus size={15} /> Try Pixel Art Maker</Link>
           </div>
 
           <h2>1. Start with a readable source image</h2>
@@ -92,7 +92,7 @@ export default function PhotoToPixelArtGuide() {
           </ul>
 
           <h2>Related reading</h2>
-          <p>For export dimensions and the differences between a PNG, SVG and palette sheet, see the <Link href="/guides/pixel-art-export-sizes">pixel art export guide</Link>. For the editor controls, go straight to the <Link href="/dashboard">Pixel Art Maker editor</Link>.</p>
+          <p>For export dimensions and the differences between a PNG, SVG and palette sheet, see the <Link href="/guides/pixel-art-export-sizes">pixel art export guide</Link>. For the editor controls, go straight to the <Link href="/pixel-art-editor">Pixel Art Maker editor</Link>.</p>
           <p className="legal-note">Pixel Art Maker is an image pixelation and palette-reduction tool. It does not create new image content.</p>
         </article>
       </main>

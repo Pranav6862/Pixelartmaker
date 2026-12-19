@@ -12,14 +12,14 @@ test("landing page has working navigation and the SEO copy", async ({ page }) =>
   await page.goto("/");
   await expect(page).toHaveTitle(/Image to Pixel Art Converter/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("pixel art and 3D");
-  await expect(page.getByRole("link", { name: /Start Forging/ })).toHaveAttribute("href", "/dashboard");
+  await expect(page.getByRole("link", { name: /Start Forging/ })).toHaveAttribute("href", "/pixel-art-editor");
   await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
 });
 
 test("upload, process, compare, undo and export a project", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await expect(page.getByText("Start with PNG, JPEG, WebP, GIF, BMP or AVIF · up to 20 MB. Your image stays in this browser.")).toBeVisible();
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
 
@@ -86,7 +86,7 @@ test("upload, process, compare, undo and export a project", async ({ page }, tes
 });
 
 test("3D renderer survives switching between pixel blocks and smooth solid", async ({ page }) => {
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
   await expect(page.getByRole("button", { name: "sample.png" })).toBeVisible();
 
@@ -115,7 +115,7 @@ test("3D renderer survives switching between pixel blocks and smooth solid", asy
 
 test("theme toggle and mobile editor controls are usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
@@ -126,7 +126,7 @@ test("theme toggle and mobile editor controls are usable", async ({ page }) => {
 
 
 test("drop zone accepts an image and gives feedback for unsupported files", async ({ page }) => {
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   const bytes = [...await readFile(sampleImage)];
   await page.locator('section[aria-label="Image preview workspace"]').evaluate((section, fileBytes) => {
     const file = new File([new Uint8Array(fileBytes)], "dropped.png", { type: "image/png" });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, Crop, FileDown, Scaling, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Crop, Eraser, FileDown, Scaling, Sparkles } from "lucide-react";
 
 const tools = [
   { href: "/image-compressor", title: "Image compressor", description: "Reduce file size and target a maximum KB limit.", icon: FileDown },
@@ -7,6 +7,7 @@ const tools = [
   { href: "/image-converter", title: "Image converter", description: "Convert between common image formats.", icon: ArrowLeftRight },
   { href: "/image-cropper", title: "Image cropper", description: "Crop, rotate, and flip an image.", icon: Crop },
   { href: "/favicon-maker", title: "Favicon maker", description: "Create a downloadable website icon pack.", icon: Sparkles },
+  { href: "/background-remover", title: "Background remover", description: "Make a transparent PNG cutout in your browser.", icon: Eraser },
 ] as const;
 
 export default function MoreImageTools({ current }: { current: (typeof tools)[number]["href"] }) {

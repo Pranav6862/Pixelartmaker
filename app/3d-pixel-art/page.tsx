@@ -68,7 +68,7 @@ export default function ThreeDPixelArtPage() {
             or a smooth solid, and export GLB, OBJ, STL or PNG right in your browser.
           </p>
           <p>
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+            <Link href="/pixel-art-editor" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
               Open the 3D maker
             </Link>
           </p>
@@ -134,7 +134,7 @@ export default function ThreeDPixelArtPage() {
 
           <h2>Keep going</h2>
           <ul>
-            <li><Link href="/dashboard">Image to pixel art converter</Link> — start with the 2D conversion.</li>
+            <li><Link href="/pixel-art-editor">Image to pixel art converter</Link> — start with the 2D conversion.</li>
             <li><Link href="/guides/image-to-3d-voxel-stl-glb">Image-to-voxel STL/GLB guide</Link> — choose a 3D export for your workflow.</li>
             <li><Link href="/guides/pixel-art-export-sizes">Export sizes guide</Link> — PNG, SVG and code exports in detail.</li>
             <li><Link href="/guides/photo-to-pixel-art">Photo to pixel art guide</Link> — get the best source result before going 3D.</li>

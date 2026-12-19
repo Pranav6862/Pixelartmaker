@@ -9,7 +9,7 @@ test("granting a preference cannot enable ads when the master switch or IDs are 
   await expect(page.locator('script[src*="googletagmanager.com"]')).toHaveCount(0);
   await expect(page.locator('[aria-label="Advertisement"]')).toHaveCount(0);
 
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await expect(page.getByRole("button", { name: "Choose File" })).toBeVisible();
   await expect(page.locator('script[src*="adsbygoogle.js"]')).toHaveCount(0);
 });
