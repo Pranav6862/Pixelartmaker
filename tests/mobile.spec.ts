@@ -43,6 +43,22 @@ test("responsive routes fit requested viewports without horizontal page overflow
   await context.close();
 });
 
+test("all image-tool modes stay visible and tappable on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/image-compressor");
+  const tabs = page.getByRole("tablist", { name: "Image tools" });
+  await expect(tabs).toBeVisible();
+  for (const name of ["Compress", "Resize", "Convert", "Crop & flip", "Favicon", "Remove background"]) {
+    const tab = page.getByRole("tab", { name });
+    await expect(tab).toBeVisible();
+    const box = await tab.boundingBox();
+    expect(box?.width).toBeGreaterThan(0);
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+  }
+  await expectNoHorizontalOverflow(page);
+});
+
 test("touch-sized editor panels, file selection, pixel settings and export stay usable at 320px", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 320, height: 700 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
