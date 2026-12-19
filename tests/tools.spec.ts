@@ -193,6 +193,34 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   expect(cropBytes.readUInt32BE(20)).toBe(96);
 });
 
+test("background remover clears a flat border background and preserves the subject", async ({ page }) => {
+  await page.goto("/background-remover");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 100; canvas.height = 100;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "rgb(245, 245, 245)"; context.fillRect(0, 0, 100, 100);
+    context.fillStyle = "rgb(220, 30, 40)"; context.fillRect(35, 25, 30, 50);
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1], "base64");
+  await page.locator("#background-panel input[type=file]").setInputFiles({ name: "subject.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: "Remove background" }).click();
+  const preview = page.getByAltText("Background-removed transparent PNG preview");
+  await expect(preview).toBeVisible();
+  const sampled = await preview.evaluate(async (image) => {
+    const element = image as HTMLImageElement;
+    await element.decode();
+    const canvas = document.createElement("canvas"); canvas.width = element.naturalWidth; canvas.height = element.naturalHeight;
+    const context = canvas.getContext("2d")!; context.drawImage(element, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    return { corner: pixels[3], background: pixels[(20 * canvas.width + 20) * 4 + 3], subject: pixels[(50 * canvas.width + 50) * 4 + 3] };
+  });
+  expect(sampled.corner).toBe(0);
+  expect(sampled.background).toBe(0);
+  expect(sampled.subject).toBe(255);
+});
+
 test("favicon ZIP contains PNGs and an ICO with a valid directory", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
   await page.getByRole("link", { name: "Favicon maker" }).click();

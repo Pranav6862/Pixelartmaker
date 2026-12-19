@@ -63,7 +63,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
       }
       // Keep the hard-masked edge band narrow here so subjects near the frame
       // are less likely to be clipped; editor behavior keeps the existing default.
-      const canvas = keyOutBackground(imageRef.current, { borderBandRatio: 0.025 });
+      const canvas = keyOutBackground(imageRef.current, { borderBandRatio: 0.025, subjectSeedRatio: 0.1 });
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("This browser could not export the transparent PNG.");
       if (!mounted.current || requestId !== selection.current) return;
