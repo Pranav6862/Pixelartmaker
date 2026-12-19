@@ -65,7 +65,7 @@ test("image compressor exposes a target size and activates target mode when edit
 
 test("image converter emits a real BMP file", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Convert" }).click();
+  await page.getByRole("link", { name: "Image converter" }).click();
   await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
   await page.locator("#convert-format").selectOption("image/bmp");
   await page.getByRole("button", { name: "Convert 1 image" }).click();
@@ -86,7 +86,7 @@ test("image converter emits a real BMP file", async ({ page }, testInfo) => {
 
 test("image converter creates a traced SVG rather than renaming raster data", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Convert" }).click();
+  await page.getByRole("link", { name: "Image converter" }).click();
   await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
   await expect(page.getByText("Choose the format you need. Your original image stays unchanged; common inputs are detected automatically.")).toBeVisible();
   await page.getByLabel("Output format").selectOption("image/svg+xml");
@@ -165,13 +165,17 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   await expect(page.getByText("100 × 50", { exact: true })).toBeVisible();
 
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Crop & flip" }).click();
+  await page.getByRole("link", { name: "Image cropper" }).click();
   await page.locator("#crop-panel input[type=file]").setInputFiles(sampleImage);
   await expect(page.getByText("1. Choose an image")).toBeVisible();
   await expect(page.getByText("2. Adjust the crop")).toBeVisible();
   await expect(page.getByText("3. Preview and download")).toBeVisible();
   const livePreview = page.getByAltText("Image selected for cropping");
   await expect(livePreview).toBeVisible();
+  await page.getByRole("button", { name: "1:1" }).click();
+  await expect(page.getByLabel("Crop width (px)")).toHaveValue("96");
+  await expect(page.getByLabel("Left (px)")).toHaveValue("16");
+  await page.getByRole("button", { name: "Original" }).click();
   await page.getByRole("button", { name: "Rotate right" }).click();
   await expect(livePreview).toHaveAttribute("style", /rotate\(90deg\)/);
   await page.getByRole("button", { name: "Flip horizontal" }).click();
@@ -193,11 +197,40 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   expect(cropBytes.readUInt32BE(20)).toBe(96);
 });
 
+test("background remover clears a flat border background and preserves the subject", async ({ page }) => {
+  await page.goto("/background-remover");
+  const dataUrl = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 100; canvas.height = 100;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "rgb(245, 245, 245)"; context.fillRect(0, 0, 100, 100);
+    context.fillStyle = "rgb(220, 30, 40)"; context.fillRect(35, 25, 30, 50);
+    return canvas.toDataURL("image/png");
+  });
+  const buffer = Buffer.from(dataUrl.split(",")[1], "base64");
+  await page.locator("#background-panel input[type=file]").setInputFiles({ name: "subject.png", mimeType: "image/png", buffer });
+  await page.getByRole("button", { name: "Remove background" }).click();
+  const preview = page.getByAltText("Background-removed transparent PNG preview");
+  await expect(preview).toBeVisible();
+  const sampled = await preview.evaluate(async (image) => {
+    const element = image as HTMLImageElement;
+    await element.decode();
+    const canvas = document.createElement("canvas"); canvas.width = element.naturalWidth; canvas.height = element.naturalHeight;
+    const context = canvas.getContext("2d")!; context.drawImage(element, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    return { corner: pixels[3], background: pixels[(20 * canvas.width + 20) * 4 + 3], subject: pixels[(50 * canvas.width + 50) * 4 + 3] };
+  });
+  expect(sampled.corner).toBe(0);
+  expect(sampled.background).toBe(0);
+  expect(sampled.subject).toBe(255);
+});
+
 test("favicon ZIP contains PNGs and an ICO with a valid directory", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Favicon" }).click();
+  await page.getByRole("link", { name: "Favicon maker" }).click();
   await page.getByLabel("Choose logo or image").setInputFiles(sampleImage);
   await page.getByRole("button", { name: "Generate icon pack" }).click();
+  await expect(page.getByRole("list", { name: "Generated icon size previews" }).getByRole("listitem")).toHaveCount(7);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download icon ZIP" }).click();
   const download = await downloadPromise;

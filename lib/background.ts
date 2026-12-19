@@ -325,7 +325,7 @@ function gatherSamples(
 
 export function keyOutBackground(
   image: HTMLImageElement | HTMLCanvasElement,
-  options: { borderBandRatio?: number } = {},
+  options: { borderBandRatio?: number; subjectSeedRatio?: number } = {},
 ): HTMLCanvasElement {
   const sourceWidth = ("naturalWidth" in image && image.naturalWidth) || image.width;
   const sourceHeight = ("naturalHeight" in image && image.naturalHeight) || image.height;
@@ -399,9 +399,13 @@ export function keyOutBackground(
     });
     scored.sort((a, b) => b.nll - a.nll);
     const candidates = scored.filter((s) => s.nll >= 0);
+    // Keep the foreground model anchored to the strongest subject pixels.
+    // A large fixed seed fraction contaminates the subject model with unrelated
+    // background regions, especially in outdoor and room scenes.
+    const subjectSeedRatio = Math.max(0.04, Math.min(0.3, options.subjectSeedRatio ?? 0.28));
     const seedCount = Math.min(
       candidates.length,
-      Math.max(32, Math.floor(interiorList.length * 0.28)),
+      Math.max(32, Math.floor(interiorList.length * subjectSeedRatio)),
     );
     for (let s = 0; s < seedCount; s += 1) seedSet.add(candidates[s].i);
     const fgSeedList = Int32Array.from(candidates.slice(0, seedCount).map((s) => s.i));

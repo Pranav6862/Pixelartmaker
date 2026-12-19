@@ -1,34 +1,40 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { countUsage } from "@/lib/usage-counter";
-import { Download, FileImage, Trash2, Upload } from "lucide-react";
+import { Download, FileImage, Trash2 } from "lucide-react";
 import JSZip from "jszip";
 import { buildPngIco } from "@/lib/favicon";
+import ImageFilePicker from "@/components/tools/ImageFilePicker";
 
 const sizes = [16, 32, 48, 180, 192, 256, 512];
-type IconFiles = { zip: string; preview: string };
+type IconFiles = { zip: string; previews: { size: number; url: string }[] };
 
 export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
   const [source, setSource] = useState("");
   const [files, setFiles] = useState<IconFiles | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const urlsRef = useRef({ source: "", zip: "", preview: "" });
+  const urlsRef = useRef({ source: "", zip: "", previews: [] as string[] });
   const mountedRef = useRef(false);
+  function revokeUrls() {
+    if (urlsRef.current.source) URL.revokeObjectURL(urlsRef.current.source);
+    if (urlsRef.current.zip) URL.revokeObjectURL(urlsRef.current.zip);
+    urlsRef.current.previews.forEach((url) => URL.revokeObjectURL(url));
+    urlsRef.current = { source: "", zip: "", previews: [] };
+  }
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; Object.values(urlsRef.current).forEach(url => { if (url) URL.revokeObjectURL(url); }); };
+    return () => { mountedRef.current = false; revokeUrls(); };
   }, []);
   function clearImage() {
-    Object.values(urlsRef.current).forEach(url => { if (url) URL.revokeObjectURL(url); });
-    urlsRef.current = { source: "", zip: "", preview: "" };
+    revokeUrls();
     setSource(""); setFiles(null); setError("");
   }
-  function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
+  function choose(file: File) {
     if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) { setError("Choose an image file smaller than 20 MB."); return; }
-    Object.values(urlsRef.current).forEach(url => { if (url) URL.revokeObjectURL(url); }); const url = URL.createObjectURL(file); urlsRef.current = { source: url, zip: "", preview: "" }; setSource(url); setFiles(null); setError("");
+    revokeUrls();
+    const url = URL.createObjectURL(file); urlsRef.current.source = url; setSource(url); setFiles(null); setError("");
   }
   async function generate() {
     if (!source) return;
@@ -58,7 +64,16 @@ export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "
       zip.file("favicon.ico", buildPngIco([16, 32, 48, 256], pngs)); zip.file("site.webmanifest", JSON.stringify({ name: "My Website", short_name: "My Site", icons: [{ src: "favicon-192x192.png", sizes: "192x192", type: "image/png" }, { src: "favicon-512x512.png", sizes: "512x512", type: "image/png" }], theme_color: "#ffffff", background_color: "#ffffff", display: "standalone" }, null, 2));
       const blob = await zip.generateAsync({ type: "blob" });
       if (!mountedRef.current || blob.size === 0) return;
-      const zipUrl = URL.createObjectURL(blob); const previewUrl = URL.createObjectURL(new Blob([pngs.get(48)!.buffer as ArrayBuffer], { type: "image/png" })); urlsRef.current.zip = zipUrl; urlsRef.current.preview = previewUrl; setFiles({ zip: zipUrl, preview: previewUrl }); countUsage("favicon_generation");
+      const zipUrl = URL.createObjectURL(blob);
+      const previews = sizes.map((size) => {
+        const bytes = pngs.get(size)!;
+        const previewBlob = new Blob([bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer], { type: "image/png" });
+        return { size, url: URL.createObjectURL(previewBlob) };
+      });
+      urlsRef.current.zip = zipUrl;
+      urlsRef.current.previews = previews.map(({ url }) => url);
+      setFiles({ zip: zipUrl, previews });
+      countUsage("favicon_generation");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not generate icons from this image."); }
     finally { if (mountedRef.current) setBusy(false); }
   }
@@ -70,7 +85,7 @@ export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className={panelClass}>
         <p className="mb-4 text-sm font-semibold text-accent-ivory">1. Choose your image</p>
-        <label className="flex flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-charcoal-800/50 p-5 text-center transition-colors hover:border-accent-cyan/60 sm:p-7"><Upload size={24} className="text-accent-cyan"/><span className="mt-3 text-sm font-semibold text-accent-ivory">{source ? "Choose a different image" : "Choose logo or image"}</span><span className="mt-2 text-xs leading-5 text-muted-foreground">PNG, JPEG, WebP or SVG · up to 20 MB</span><input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={choose}/></label>
+        <ImageFilePicker accept="image/png,image/jpeg,image/webp,image/svg+xml" title={source ? "Choose a different image" : "Choose logo or image"} description="PNG, JPEG, WebP or SVG · up to 20 MB" onFile={choose} />
         {source && <button type="button" onClick={clearImage} className="mt-3 inline-flex min-h-8 self-start items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:border-accent-orange/50 hover:text-accent-orange"><Trash2 size={14}/> Clear image and results</button>}
       </div>
       <div className={`${panelClass} items-center justify-center text-center`}>
@@ -78,8 +93,8 @@ export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "
         {source ? <img src={source} alt="Selected icon source" className="h-28 w-28 rounded-2xl border border-border bg-white p-2 object-contain shadow-sm sm:h-32 sm:w-32"/> : <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-border bg-charcoal-800/60 sm:h-32 sm:w-32"><FileImage size={28} className="text-accent-cyan"/></div>}
         <p className="mt-4 text-sm font-semibold text-accent-ivory">{files ? "Your icon pack is ready" : source ? "Ready to make your icons" : "Your preview appears here"}</p>
         <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">Transparent padding preserves your image proportions.</p>
-        {source && !files && <button type="button" disabled={busy} onClick={generate} className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60 sm:w-auto">{busy ? "Generating icon pack…" : "Generate icon pack"}</button>}
-        {files && <div className="mt-5 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row"><img src={files.preview} alt="Generated favicon preview at 48 pixels" className="h-12 w-12 rounded-lg border border-border bg-white p-1"/><button type="button" onClick={download} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition hover:brightness-110 sm:w-auto"><Download size={16}/>Download icon ZIP</button></div>}
+        {source && !files && <button type="button" disabled={busy} onClick={generate} className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-wait disabled:opacity-60 sm:w-auto">{busy ? "Generating icon pack…" : "Generate icon pack"}</button>}
+        {files && <><ul aria-label="Generated icon size previews" className="mt-5 grid w-full grid-cols-4 gap-2 sm:grid-cols-7">{files.previews.map(({ size, url }) => <li key={size} className="flex min-w-0 flex-col items-center gap-1.5 rounded-lg border border-border/70 bg-charcoal-900/45 p-2"><div className="checkerboard flex h-14 w-full items-center justify-center rounded-md"><img src={url} alt="" style={{ width: Math.min(size, 48), height: Math.min(size, 48), imageRendering: "pixelated" }} className="max-w-full object-contain"/></div><span className="text-[10px] font-medium tabular-nums text-muted-foreground">{size}px</span></li>)}</ul><button type="button" onClick={download} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition hover:brightness-110 sm:w-auto"><Download size={16}/>Download icon ZIP</button></>}
       </div>
     </div>
     <p className="mx-auto mt-6 max-w-5xl px-5 text-center text-xs leading-5 text-muted-foreground sm:px-8">Includes 16, 32, 48, 180, 192, 256 and 512 px PNGs, a multi-size favicon.ico with a high-resolution 256 px entry, and site.webmanifest. Square art is recommended; non-square images are fit and padded, not cropped.</p>{error && <p role="alert" className="mt-3 text-center text-sm text-red-400">{error}</p>}<p className="px-5 pb-5 pt-3 text-center text-[11px] text-muted-foreground sm:px-8 sm:pb-8">Processed locally in your browser. Your image is never uploaded.</p>

@@ -138,7 +138,7 @@ export default function Hero() {
               href="/pixel-art-editor"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-6 text-sm font-semibold text-charcoal-900 shadow-[0_0_32px_rgba(46,230,214,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:brightness-110"
             >
-              <Sparkles size={16} /> Open the editor <ArrowRight size={16} />
+              <Sparkles size={16} /> Open pixel editor <ArrowRight size={16} />
             </Link>
             <Link
               href="#examples"

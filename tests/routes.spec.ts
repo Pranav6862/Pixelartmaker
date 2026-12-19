@@ -39,18 +39,30 @@ test("compressor page exposes server-rendered support content and hash links sel
   await expect(page.getByText(/50 KB, 100 KB, or 200 KB/)).toBeVisible();
   await expect(page.getByRole("link", { name: "image resizer" })).toHaveAttribute("href", "/image-resizer");
   await page.goto("/image-compressor#convert-tab");
-  await expect(page.getByRole("tab", { name: "Convert" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("link", { name: "Image converter" })).toHaveAttribute("aria-current", "page");
   await page.goto("/image-compressor#crop-tab");
-  await expect(page.getByRole("tab", { name: "Crop & flip" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("link", { name: "Image cropper" })).toHaveAttribute("aria-current", "page");
+});
+
+test("image tool links navigate between dedicated routes and update the active tool", async ({ page }) => {
+  await page.goto("/image-resizer");
+  await expect(page.getByRole("link", { name: "Image resizer" })).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("link", { name: "Image compressor" }).click();
+
+  await expect(page).toHaveURL(/\/image-compressor$/);
+  await expect(page).toHaveTitle("Image Compressor – Reduce Image Size Online | Pixel Art Maker");
+  await expect(page.getByRole("link", { name: "Image compressor" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("h1")).toHaveText("Reduce image file size");
 });
 
 test("dedicated image-tool routes have unique metadata and one page H1", async ({ page }) => {
   const cases = [
-    { path: "/image-compressor", title: "Image Compressor – Reduce Image Size Online", h1: "Reduce image file size", tab: "Compress" },
-    { path: "/image-resizer", title: "Image Resizer – Resize Photos Online", h1: "Resize images online", tab: "Resize" },
-    { path: "/image-converter", title: "Image Converter – Convert JPG, PNG, WebP & AVIF", h1: "Convert image formats", tab: "Convert" },
-    { path: "/image-cropper", title: "Image Cropper – Crop, Rotate & Flip Images Online", h1: "Crop images online", tab: "Crop & flip" },
-    { path: "/favicon-maker", title: "Favicon Generator – Create ICO and PNG Icons", h1: "Create favicons & app icons", tab: "Favicon" },
+    { path: "/image-compressor", title: "Image Compressor – Reduce Image Size Online", h1: "Reduce image file size", tab: "Image compressor" },
+    { path: "/image-resizer", title: "Image Resizer – Resize Photos Online", h1: "Resize images online", tab: "Image resizer" },
+    { path: "/image-converter", title: "Image Converter – Convert JPG, PNG, WebP & AVIF", h1: "Convert image formats", tab: "Image converter" },
+    { path: "/image-cropper", title: "Image Cropper – Crop, Rotate & Flip Images Online", h1: "Crop images online", tab: "Image cropper" },
+    { path: "/favicon-maker", title: "Favicon Generator – Create ICO and PNG Icons", h1: "Create favicons & app icons", tab: "Favicon maker" },
     { path: "/background-remover", title: "Background Remover – Make a Transparent PNG", h1: "Remove image background", tab: "Remove background" },
   ];
   for (const item of cases) {
@@ -58,8 +70,9 @@ test("dedicated image-tool routes have unique metadata and one page H1", async (
     await expect(page).toHaveTitle(`${item.title} | Pixel Art Maker`);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText(item.h1);
-    await expect(page.getByRole("tab", { name: item.tab })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("navigation", { name: "More image tools" })).toBeVisible();
+    await expect(page.getByRole("link", { name: item.tab })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("link", { name: item.tab })).toHaveAttribute("href", item.path);
+    await expect(page.getByRole("navigation", { name: "Image tools" })).toBeVisible();
   }
 });
 
