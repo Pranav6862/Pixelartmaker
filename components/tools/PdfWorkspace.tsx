@@ -19,7 +19,7 @@ function formatBytes(bytes: number): string {
 function isPdf(file: File) { return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"); }
 function isImage(file: File) { return ["image/jpeg", "image/png", "image/webp", "image/avif", "image/bmp"].includes(file.type) || /\.(jpe?g|png|webp|avif|bmp)$/i.test(file.name); }
 
-export default function PdfWorkspace({ compact = false, initialOperation = "images-to-pdf" }: { compact?: boolean; initialOperation?: Operation }) {
+export default function PdfWorkspace({ compact = false, initialOperation = "images-to-pdf", headingLevel = "h1" }: { compact?: boolean; initialOperation?: Operation; headingLevel?: "h1" | "h2" }) {
   const [operation, setOperation] = useState<Operation>(initialOperation);
   const [items, setItems] = useState<QueueItem[]>([]);
   const [outputs, setOutputs] = useState<Output[]>([]);
@@ -176,7 +176,7 @@ export default function PdfWorkspace({ compact = false, initialOperation = "imag
   return (
     <section aria-label="PDF tools" className={`mx-auto max-w-6xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-6xl text-left">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{operation === "compress" ? "Compress PDF files" : "Work with PDF files"}</h1>
+        {headingLevel === "h1" ? <h1 className="font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{operation === "compress" ? "Compress PDF files" : "Work with PDF files"}</h1> : <h2 className="font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">{operation === "compress" ? "Compress PDF files" : "Work with PDF files"}</h2>}
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{operation === "compress" ? "Optimize a PDF locally without resampling its pages. Review the actual size change before downloading." : "Create PDFs from images, reduce file size losslessly, combine documents, extract pages, or render pages as images."}</p>
       </header>
       <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-charcoal-800">

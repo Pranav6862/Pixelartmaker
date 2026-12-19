@@ -26,7 +26,7 @@ export default function AboutPage() {
           <div className="mt-9 rounded-2xl border border-white/10 bg-charcoal-800 p-5">
             <h2 className="!mt-0">Try the editor</h2>
             <p className="!mb-4">Use a copy of an image you have permission to edit. The editor processes it in your browser; review the Privacy Policy for information about third-party services.</p>
-            <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Open Pixel Art Maker</Link>
+            <Link href="/pixel-art-editor" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Open Pixel Art Maker</Link>
           </div>
         </article>
       </main>

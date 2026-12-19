@@ -7,7 +7,7 @@ test("mobile touch can enter and change the 3D editor without losing WebGL", asy
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.addInitScript(() => { try { localStorage.setItem("pixelforge-consent", "denied"); } catch { /* storage may be disabled */ } });
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await page.locator("#pixel-upload-input").setInputFiles(sampleImage);
   await expect(page.getByRole("button", { name: "sample.png" })).toBeVisible();
   const mode3d = page.getByRole("button", { name: "3D", exact: true });

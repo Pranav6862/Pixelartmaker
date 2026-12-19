@@ -43,7 +43,7 @@ function sizeChange(original: number, output: number) {
   return { percent: Math.round(Math.abs(delta)), larger: delta < 0 };
 }
 
-export default function ImageResizer({ compact = false }: { compact?: boolean } = {}) {
+export default function ImageResizer({ compact = false, headingLevel = "h1" }: { compact?: boolean; headingLevel?: "h1" | "h2" } = {}) {
   const [jobs, setJobs] = useState<ResizeJob[]>([]);
   const [formats, setFormats] = useState<OutputMime[]>([]);
   const [format, setFormat] = useState<OutputMime | null>(null);
@@ -178,7 +178,7 @@ export default function ImageResizer({ compact = false }: { compact?: boolean } 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-7xl text-left">
-        <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Resize images</h1>
+        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Resize images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Resize images online</h2>}
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Set exact dimensions or resize by percentage, then compare the output before downloading.</p>
       </header>
 

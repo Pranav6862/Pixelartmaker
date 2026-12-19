@@ -9,7 +9,7 @@ import { buildPngIco } from "@/lib/favicon";
 const sizes = [16, 32, 48, 180, 192, 256, 512];
 type IconFiles = { zip: string; preview: string };
 
-export default function FaviconMaker() {
+export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
   const [source, setSource] = useState("");
   const [files, setFiles] = useState<IconFiles | null>(null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ export default function FaviconMaker() {
   function download() { if (!files) return; const a=document.createElement("a"); a.href=files.zip; a.download="website-favicons.zip"; a.click(); }
   const panelClass = "flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/35 p-5 sm:min-h-[22rem] sm:p-7";
   return <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-    <header className="mx-auto max-w-7xl pt-8 text-left"><h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Create favicons &amp; app icons</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Generate browser and app sizes from one image. Download a ready-to-use icon pack.</p></header>
+    <header className="mx-auto max-w-7xl pt-8 text-left">{headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Create favicons &amp; app icons</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Create favicons &amp; app icons</h2>}<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Generate browser and app sizes from one image. Download a ready-to-use icon pack.</p></header>
     <section aria-label="Favicon and app icon maker" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className={panelClass}>

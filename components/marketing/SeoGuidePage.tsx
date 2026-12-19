@@ -45,7 +45,7 @@ export default function SeoGuidePage({
           <h1>{title}</h1>
           <p className="lead">{lead}</p>
           <p>
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
+            <Link href="/pixel-art-editor" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">
               Try it in the editor
             </Link>
           </p>

@@ -12,7 +12,7 @@ export default function Navbar() {
   const pathname = usePathname() ?? "/";
   const routePath = basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
   const isHome = routePath === "/" || routePath === "";
-  const isEditor = routePath.startsWith("/dashboard");
+  const isEditor = routePath.startsWith("/pixel-art-editor") || routePath.startsWith("/dashboard");
   const isToolsRoute = routePath.startsWith("/image-") || routePath.startsWith("/pdf-");
   // In-page section links must skip the router: a soft navigation to the same
   // route re-renders the home tree and blanks every reveal element, which reads
@@ -40,6 +40,10 @@ export default function Navbar() {
               <div className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
                 <Link href="/image-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Compressor</Link>
                 <Link href="/image-resizer" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Resizer</Link>
+                <Link href="/image-converter" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Converter</Link>
+                <Link href="/image-cropper" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Cropper</Link>
+                <Link href="/favicon-maker" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Favicon Maker</Link>
+                <Link href="/background-remover" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Background Remover</Link>
                 <Link href="/pdf-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">PDF tools</Link>
               </div>
             </details>

@@ -34,10 +34,10 @@ export default function GuidesIndexPage() {
               <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-accent-ivory sm:text-5xl">Practical notes for making better pixels.</h1>
               <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">Clear, hands-on explanations for image conversion, palette choices, dithering and exports. Each guide describes what the editor actually does and where its limits are.</p>
             </div>
-            <Link href="/dashboard" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900">Open the editor <ArrowUpRight size={16} /></Link>
+            <Link href="/pixel-art-editor" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900">Open the editor <ArrowUpRight size={16} /></Link>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-2">
-            <Link href="/dashboard" className="group rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/30">
+            <Link href="/pixel-art-editor" className="group rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/30">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-emerald/10 text-accent-emerald"><Wand2 size={18} /></span>
               <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.17em] text-accent-emerald">Tool</p>
               <h2 className="mt-2 text-xl font-semibold tracking-tight text-accent-ivory group-hover:text-accent-cyan">Image to pixel art converter</h2>

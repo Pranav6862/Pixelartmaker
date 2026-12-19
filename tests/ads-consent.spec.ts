@@ -41,7 +41,7 @@ test("declined consent and excluded dashboard route do not load AdSense", async 
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "Cookie preferences" })).toBeVisible();
   await page.getByRole("button", { name: "Decline" }).click();
-  await page.goto("/dashboard");
+  await page.goto("/pixel-art-editor");
   await expect(page.getByRole("dialog", { name: "Cookie preferences" })).toHaveCount(0);
   await expect(page.locator('script[src*="adsbygoogle.js"]')).toHaveCount(0);
   expect(scriptRequests).toHaveLength(0);

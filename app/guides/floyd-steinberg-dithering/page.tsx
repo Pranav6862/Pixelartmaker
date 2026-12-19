@@ -62,7 +62,7 @@ export default function DitheringGuide() {
           <p>Check the silhouette, value contrast and pixel size. The dithering toggle is a texture treatment, not an edge detector or a background-removal feature.</p>
 
           <h2>Related guides</h2>
-          <p>Learn how to choose a <Link href="/guides/pixel-art-color-palettes">pixel art color palette</Link>, read the <Link href="/guides/photo-to-pixel-art">photo conversion guide</Link> or try the control in the <Link href="/dashboard">editor</Link>.</p>
+          <p>Learn how to choose a <Link href="/guides/pixel-art-color-palettes">pixel art color palette</Link>, read the <Link href="/guides/photo-to-pixel-art">photo conversion guide</Link> or try the control in the <Link href="/pixel-art-editor">editor</Link>.</p>
         </article>
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Floyd–Steinberg dithering", url: "/guides/floyd-steinberg-dithering" }]} />

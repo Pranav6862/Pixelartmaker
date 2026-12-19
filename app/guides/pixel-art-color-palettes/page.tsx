@@ -61,7 +61,7 @@ export default function PixelPaletteGuide() {
 
           <h2>Keep the original nearby</h2>
           <p>Color reduction is lossy by design: the output contains fewer colors than the source. Keep an untouched copy of the original file and save a Pixel Art Maker project if you want to return to the same settings. You can use the editor&apos;s side-by-side comparison to spot unwanted color shifts before exporting.</p>
-          <p>Continue with the <Link href="/guides/floyd-steinberg-dithering">dithering guide</Link> or open the <Link href="/dashboard">Pixel Art Maker editor</Link> to try a palette on your image.</p>
+          <p>Continue with the <Link href="/guides/floyd-steinberg-dithering">dithering guide</Link> or open the <Link href="/pixel-art-editor">Pixel Art Maker editor</Link> to try a palette on your image.</p>
         </article>
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Choosing a color palette", url: "/guides/pixel-art-color-palettes" }]} />
