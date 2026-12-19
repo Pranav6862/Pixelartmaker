@@ -65,7 +65,7 @@ test("image compressor exposes a target size and activates target mode when edit
 
 test("image converter emits a real BMP file", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Convert" }).click();
+  await page.getByRole("link", { name: "Image converter" }).click();
   await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
   await page.locator("#convert-format").selectOption("image/bmp");
   await page.getByRole("button", { name: "Convert 1 image" }).click();
@@ -86,7 +86,7 @@ test("image converter emits a real BMP file", async ({ page }, testInfo) => {
 
 test("image converter creates a traced SVG rather than renaming raster data", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Convert" }).click();
+  await page.getByRole("link", { name: "Image converter" }).click();
   await page.getByLabel("Browse images to convert").setInputFiles(sampleImage);
   await expect(page.getByText("Choose the format you need. Your original image stays unchanged; common inputs are detected automatically.")).toBeVisible();
   await page.getByLabel("Output format").selectOption("image/svg+xml");
@@ -165,7 +165,7 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   await expect(page.getByText("100 × 50", { exact: true })).toBeVisible();
 
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Crop & flip" }).click();
+  await page.getByRole("link", { name: "Image cropper" }).click();
   await page.locator("#crop-panel input[type=file]").setInputFiles(sampleImage);
   await expect(page.getByText("1. Choose an image")).toBeVisible();
   await expect(page.getByText("2. Adjust the crop")).toBeVisible();
@@ -195,7 +195,7 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
 
 test("favicon ZIP contains PNGs and an ICO with a valid directory", async ({ page }, testInfo) => {
   await page.goto("/image-compressor");
-  await page.getByRole("tab", { name: "Favicon" }).click();
+  await page.getByRole("link", { name: "Favicon maker" }).click();
   await page.getByLabel("Choose logo or image").setInputFiles(sampleImage);
   await page.getByRole("button", { name: "Generate icon pack" }).click();
   const downloadPromise = page.waitForEvent("download");

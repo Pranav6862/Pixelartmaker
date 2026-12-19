@@ -46,10 +46,10 @@ test("responsive routes fit requested viewports without horizontal page overflow
 test("all image-tool modes stay visible and tappable on narrow screens", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/image-compressor");
-  const tabs = page.getByRole("tablist", { name: "Image tools" });
+  const tabs = page.getByRole("navigation", { name: "Image tools" });
   await expect(tabs).toBeVisible();
-  for (const name of ["Compress", "Resize", "Convert", "Crop & flip", "Favicon", "Remove background"]) {
-    const tab = page.getByRole("tab", { name });
+  for (const name of ["Image compressor", "Image resizer", "Image converter", "Image cropper", "Favicon maker", "Remove background"]) {
+    const tab = page.getByRole("link", { name });
     await expect(tab).toBeVisible();
     const box = await tab.boundingBox();
     expect(box?.width).toBeGreaterThan(0);
