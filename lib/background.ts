@@ -323,7 +323,10 @@ function gatherSamples(
   return { samples, count };
 }
 
-export function keyOutBackground(image: HTMLImageElement | HTMLCanvasElement): HTMLCanvasElement {
+export function keyOutBackground(
+  image: HTMLImageElement | HTMLCanvasElement,
+  options: { borderBandRatio?: number } = {},
+): HTMLCanvasElement {
   const sourceWidth = ("naturalWidth" in image && image.naturalWidth) || image.width;
   const sourceHeight = ("naturalHeight" in image && image.naturalHeight) || image.height;
 
@@ -350,7 +353,8 @@ export function keyOutBackground(image: HTMLImageElement | HTMLCanvasElement): H
   const lab = new Float32Array(total * 3);
   for (let i = 0; i < total; i += 1) toLab(rgba, i * 4, lab, i * 3);
 
-  const band = Math.max(2, Math.round(Math.min(workW, workH) * 0.06));
+  const borderBandRatio = Math.max(0.01, Math.min(0.15, options.borderBandRatio ?? 0.06));
+  const band = Math.max(2, Math.round(Math.min(workW, workH) * borderBandRatio));
   const borderList: number[] = [];
   const interiorList: number[] = [];
   for (let y = 0; y < workH; y += 1) {
