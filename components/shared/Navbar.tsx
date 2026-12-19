@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { ChevronDown, LayoutGrid } from "lucide-react";
 import NavbarCta from "@/components/shared/NavbarCta";
 import ThemeToggle from "@/components/shared/ThemeToggle";
@@ -10,6 +11,10 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
 export default function Navbar() {
   const pathname = usePathname() ?? "/";
+  const toolsMenuRef = useRef<HTMLDetailsElement>(null);
+  const closeToolsMenu = () => {
+    if (toolsMenuRef.current) toolsMenuRef.current.open = false;
+  };
   const routePath = basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
   const isHome = routePath === "/" || routePath === "";
   const isEditor = routePath.startsWith("/pixel-art-editor") || routePath.startsWith("/dashboard");
@@ -35,9 +40,9 @@ export default function Navbar() {
             <a href={sectionTarget("#features")} className="transition hover:text-accent-ivory">Features</a>
             <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
             <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
-            <details className="group relative">
+            <details ref={toolsMenuRef} className="group relative">
               <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${isToolsRoute ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>Image tools <ChevronDown size={14} aria-hidden="true" /></summary>
-              <div className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
+              <div onClick={closeToolsMenu} className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
                 <Link href="/image-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Compressor</Link>
                 <Link href="/image-resizer" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Resizer</Link>
                 <Link href="/image-converter" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Converter</Link>
