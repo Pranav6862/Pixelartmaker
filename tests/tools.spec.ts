@@ -172,6 +172,10 @@ test("image resizer and cropper export valid PNG dimensions", async ({ page }, t
   await expect(page.getByText("3. Preview and download")).toBeVisible();
   const livePreview = page.getByAltText("Image selected for cropping");
   await expect(livePreview).toBeVisible();
+  await page.getByRole("button", { name: "1:1" }).click();
+  await expect(page.getByLabel("Crop width (px)")).toHaveValue("96");
+  await expect(page.getByLabel("Left (px)")).toHaveValue("16");
+  await page.getByRole("button", { name: "Original" }).click();
   await page.getByRole("button", { name: "Rotate right" }).click();
   await expect(livePreview).toHaveAttribute("style", /rotate\(90deg\)/);
   await page.getByRole("button", { name: "Flip horizontal" }).click();
@@ -226,6 +230,7 @@ test("favicon ZIP contains PNGs and an ICO with a valid directory", async ({ pag
   await page.getByRole("link", { name: "Favicon maker" }).click();
   await page.getByLabel("Choose logo or image").setInputFiles(sampleImage);
   await page.getByRole("button", { name: "Generate icon pack" }).click();
+  await expect(page.getByRole("list", { name: "Generated icon size previews" }).getByRole("listitem")).toHaveCount(7);
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download icon ZIP" }).click();
   const download = await downloadPromise;

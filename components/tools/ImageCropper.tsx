@@ -11,6 +11,7 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
   const [sourceUrl, setSourceUrl] = useState("");
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [crop, setCrop] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const [cropPreset, setCropPreset] = useState<"original" | "square" | "portrait" | "landscape" | "free">("original");
   const [rotation, setRotation] = useState(0);
   const [flipX, setFlipX] = useState(false);
   const [flipY, setFlipY] = useState(false);
@@ -29,7 +30,7 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
     if (urlsRef.current.sourceUrl) URL.revokeObjectURL(urlsRef.current.sourceUrl);
     if (urlsRef.current.result) URL.revokeObjectURL(urlsRef.current.result);
     urlsRef.current = { sourceUrl: "", result: "" };
-    setFile(null); setSourceUrl(""); setResult(""); setDimensions({ width: 0, height: 0 }); setCrop({ x: 0, y: 0, width: 0, height: 0 }); setRotation(0); setFlipX(false); setFlipY(false); setError("");
+    setFile(null); setSourceUrl(""); setResult(""); setDimensions({ width: 0, height: 0 }); setCrop({ x: 0, y: 0, width: 0, height: 0 }); setCropPreset("original"); setRotation(0); setFlipX(false); setFlipY(false); setError("");
   }
   async function chooseFile(next: File) {
     const selection = ++selectionRef.current;
@@ -47,7 +48,23 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
   function loaded() {
     const image = imageRef.current; if (!image) return;
     const width = image.naturalWidth, height = image.naturalHeight;
-    setDimensions({ width, height }); setCrop({ x: 0, y: 0, width, height });
+    setDimensions({ width, height }); setCrop({ x: 0, y: 0, width, height }); setCropPreset("original");
+  }
+  function applyAspect(preset: "original" | "square" | "portrait" | "landscape") {
+    if (dimensions.width < 1 || dimensions.height < 1) return;
+    if (preset === "original") {
+      setCrop({ x: 0, y: 0, width: dimensions.width, height: dimensions.height });
+      setCropPreset(preset);
+      invalidateResult();
+      return;
+    }
+    const ratio = preset === "square" ? 1 : preset === "portrait" ? 4 / 5 : 16 / 9;
+    const imageRatio = dimensions.width / dimensions.height;
+    const width = imageRatio > ratio ? Math.round(dimensions.height * ratio) : dimensions.width;
+    const height = imageRatio > ratio ? dimensions.height : Math.round(dimensions.width / ratio);
+    setCrop({ x: Math.floor((dimensions.width - width) / 2), y: Math.floor((dimensions.height - height) / 2), width, height });
+    setCropPreset(preset);
+    invalidateResult();
   }
   function invalidateResult() {
     if (urlsRef.current.result) URL.revokeObjectURL(urlsRef.current.result);
@@ -67,7 +84,7 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
     const max = key === "x" ? dimensions.width - crop.width : key === "y" ? dimensions.height - crop.height : key === "width" ? dimensions.width - crop.x : dimensions.height - crop.y;
     const min = key === "width" || key === "height" ? 1 : 0;
     const next = Math.max(min, Math.min(max, Math.round(value) || min));
-    setCrop(current => ({ ...current, [key]: next, ...(key === "x" ? { width: Math.min(current.width, dimensions.width - next) } : {}), ...(key === "y" ? { height: Math.min(current.height, dimensions.height - next) } : {}) })); invalidateResult();
+    setCrop(current => ({ ...current, [key]: next, ...(key === "x" ? { width: Math.min(current.width, dimensions.width - next) } : {}), ...(key === "y" ? { height: Math.min(current.height, dimensions.height - next) } : {}) })); setCropPreset("free"); invalidateResult();
   }
   function makeCrop() {
     const image = imageRef.current; if (!image || crop.width < 1 || crop.height < 1) return;
@@ -87,7 +104,7 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
     <section aria-label="Image crop and rotate" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
     <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className="space-y-5"><div><p className="text-sm font-semibold text-accent-ivory">1. Choose an image</p><p className="mt-1 text-xs text-muted-foreground">Select a photo, illustration or screenshot to crop.</p></div><ImageFilePicker accept="image/*" title={file ? "Choose a different image" : "Choose an image"} description="JPEG, PNG, WebP, GIF, BMP or AVIF · up to 20 MB" onFile={chooseFile} />
-        {file && dimensions.width > 0 && <><div><p className="text-sm font-semibold text-accent-ivory">2. Adjust the crop</p><p className="mt-1 text-xs text-muted-foreground">Set the bounds, then rotate or flip if needed.</p></div><div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Original: {dimensions.width} × {dimensions.height} px</p><button type="button" onClick={clearImage} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange"><Trash2 size={13}/> Clear image</button></div><div className="grid grid-cols-2 gap-3">{([ ["x","Left (px)"], ["y","Top (px)"], ["width","Crop width (px)"], ["height","Crop height (px)"] ] as const).map(([key,label])=><label key={key} className="text-xs font-medium text-muted-foreground">{label}<input className={numberClass} type="number" min={key === "x" || key === "y" ? 0 : 1} max={key === "x" ? dimensions.width : key === "y" ? dimensions.height : key === "width" ? dimensions.width - crop.x : dimensions.height - crop.y} value={crop[key]} onChange={e=>updateCrop(key,Number(e.target.value))}/></label>)}</div>
+        {file && dimensions.width > 0 && <><div><p className="text-sm font-semibold text-accent-ivory">2. Adjust the crop</p><p className="mt-1 text-xs text-muted-foreground">Set the bounds, then rotate or flip if needed.</p></div><div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Original: {dimensions.width} × {dimensions.height} px</p><button type="button" onClick={clearImage} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange"><Trash2 size={13}/> Clear image</button></div><div><p className="mb-2 text-xs font-medium text-muted-foreground">Aspect ratio</p><div className="grid grid-cols-4 gap-2">{([{ id: "original", label: "Original" }, { id: "square", label: "1:1" }, { id: "portrait", label: "4:5" }, { id: "landscape", label: "16:9" }] as const).map(preset => <button key={preset.id} type="button" aria-pressed={cropPreset === preset.id} onClick={() => applyAspect(preset.id)} className={`min-h-9 rounded-lg border px-2 text-xs font-medium transition ${cropPreset === preset.id ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-border text-muted-foreground hover:text-accent-ivory"}`}>{preset.label}</button>)}</div></div><div className="grid grid-cols-2 gap-3">{([ ["x","Left (px)"], ["y","Top (px)"], ["width","Crop width (px)"], ["height","Crop height (px)"] ] as const).map(([key,label])=><label key={key} className="text-xs font-medium text-muted-foreground">{label}<input className={numberClass} type="number" min={key === "x" || key === "y" ? 0 : 1} max={key === "x" ? dimensions.width : key === "y" ? dimensions.height : key === "width" ? dimensions.width - crop.x : dimensions.height - crop.y} value={crop[key]} onChange={e=>updateCrop(key,Number(e.target.value))}/></label>)}</div>
           <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>changeRotation(-90)} className="min-h-10 rounded-lg border border-border px-3 text-xs text-accent-ivory"><RotateCcw size={14} className="mr-1 inline"/>Rotate left</button><button type="button" onClick={()=>changeRotation(90)} className="min-h-10 rounded-lg border border-border px-3 text-xs text-accent-ivory"><RotateCw size={14} className="mr-1 inline"/>Rotate right</button><button type="button" aria-pressed={flipX} onClick={()=>toggleFlip("x")} className={`min-h-10 rounded-lg border px-3 text-xs ${flipX?"border-accent-cyan text-accent-cyan":"border-border text-accent-ivory"}`}>Flip horizontal</button><button type="button" aria-pressed={flipY} onClick={()=>toggleFlip("y")} className={`min-h-10 rounded-lg border px-3 text-xs ${flipY?"border-accent-cyan text-accent-cyan":"border-border text-accent-ivory"}`}>Flip vertical</button></div>
           <button type="button" onClick={makeCrop} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900">Apply crop</button></>}
       </div>
