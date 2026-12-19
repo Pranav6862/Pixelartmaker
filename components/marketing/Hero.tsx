@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, ChevronRight, FileImage, Scaling, Sparkles, Star } from "lucide-react";
+import { ArrowRight, ChevronRight, FileImage, Scaling, Sparkles } from "lucide-react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -115,9 +115,9 @@ export default function Hero() {
         <div className="pf-enter max-w-2xl">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-charcoal-800/80 px-3.5 py-2 text-xs font-medium text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            Premium pixel art engine
+            Free pixel-art editor
             <span aria-hidden="true">·</span>
-            No signup required
+            No account required
             <ChevronRight size={13} className="text-muted-foreground/70" aria-hidden="true" />
           </div>
 
@@ -129,9 +129,8 @@ export default function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-            Drop in a photo, tune the pixel grid, palette and dithering, then export PNG, SVG or
-            code — or turn the result into a rotatable 3D pixel model. Everything runs in your
-            browser.
+            Turn a photo into pixel art by tuning the grid, palette and dithering. Export PNG, SVG
+            or code, or shape the result into a rotatable 3D model.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -139,13 +138,13 @@ export default function Hero() {
               href="/pixel-art-editor"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-6 text-sm font-semibold text-charcoal-900 shadow-[0_0_32px_rgba(46,230,214,0.25),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:brightness-110"
             >
-              <Sparkles size={16} /> Start Forging <ArrowRight size={16} />
+              <Sparkles size={16} /> Open the editor <ArrowRight size={16} />
             </Link>
             <Link
               href="#examples"
               className="glass-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-accent-ivory"
             >
-              <Star size={15} /> View Examples
+              View examples <ArrowRight size={15} />
             </Link>
           </div>
 
@@ -155,14 +154,10 @@ export default function Hero() {
             <Link href="/image-resizer" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><Scaling size={14}/> Image Resizer</Link>
           </div>
 
-          <p className="mt-4 text-sm text-muted-foreground">
-            Want to see real results first? Jump to the{" "}
-            <Link href="#examples" className="font-medium text-accent-cyan underline-offset-2 hover:underline">
-              live image conversions
-            </Link>.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span>No sign-up. Runs locally in your browser. Free PNG, SVG, code and 3D export.</span>
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/8 pt-4 text-xs text-muted-foreground">
+            <span>Runs locally in your browser</span><span aria-hidden="true" className="text-white/20">·</span>
+            <span>PNG, SVG and code exports</span><span aria-hidden="true" className="text-white/20">·</span>
+            <span>Rotatable 3D preview</span>
           </div>
         </div>
 
