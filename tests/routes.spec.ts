@@ -6,7 +6,7 @@ const htmlRoutes = [
   "/guides/floyd-steinberg-dithering", "/guides/image-to-3d-voxel-stl-glb",
   "/guides/image-to-css-pixel-art-generator", "/guides/photo-to-minecraft-pixel-art-obj",
   "/guides/photo-to-pixel-art", "/guides/pixel-art-color-palettes", "/guides/pixel-art-export-sizes",
-  "/image-compressor", "/image-resizer", "/pdf-compressor", "/privacy", "/terms", "/tools/image-compressor",
+  "/image-compressor", "/image-resizer", "/image-converter", "/image-cropper", "/favicon-maker", "/pdf-compressor", "/privacy", "/terms", "/tools/image-compressor",
 ];
 
 const metadataRoutes = ["/ads.txt", "/icon.svg", "/manifest.webmanifest", "/open-graph.png", "/robots.txt", "/sitemap.xml"];
@@ -42,6 +42,24 @@ test("compressor page exposes server-rendered support content and hash links sel
   await expect(page.getByRole("tab", { name: "Convert" })).toHaveAttribute("aria-selected", "true");
   await page.goto("/image-compressor#crop-tab");
   await expect(page.getByRole("tab", { name: "Crop & flip" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("dedicated image-tool routes have unique metadata and one page H1", async ({ page }) => {
+  const cases = [
+    { path: "/image-compressor", title: "Image Compressor – Reduce Image Size Online", h1: "Reduce image file size", tab: "Compress" },
+    { path: "/image-resizer", title: "Image Resizer – Resize Photos Online", h1: "Resize images online", tab: "Resize" },
+    { path: "/image-converter", title: "Image Converter – Convert JPG, PNG, WebP & AVIF", h1: "Convert image formats", tab: "Convert" },
+    { path: "/image-cropper", title: "Image Cropper – Crop, Rotate & Flip Images Online", h1: "Crop images online", tab: "Crop & flip" },
+    { path: "/favicon-maker", title: "Favicon Generator – Create ICO and PNG Icons", h1: "Create favicons & app icons", tab: "Favicon" },
+  ];
+  for (const item of cases) {
+    await page.goto(item.path);
+    await expect(page).toHaveTitle(`${item.title} | Pixel Art Maker`);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText(item.h1);
+    await expect(page.getByRole("tab", { name: item.tab })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("navigation", { name: "More image tools" })).toBeVisible();
+  }
 });
 
 test("every implemented HTML and metadata route loads directly", async ({ page }) => {

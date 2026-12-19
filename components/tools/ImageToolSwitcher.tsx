@@ -2,12 +2,13 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { FileImage, FileText } from "lucide-react";
-import ImageWorkflows from "@/components/tools/ImageWorkflows";
+import ImageWorkflows, { type ToolMode } from "@/components/tools/ImageWorkflows";
+import MoreImageTools from "@/components/tools/MoreImageTools";
 import PdfWorkspace from "@/components/tools/PdfWorkspace";
 import AdSlot from "@/components/ads/AdSlot";
 
 type Category = "images" | "pdf";
-type ImageMode = "compress" | "resize";
+type ImageMode = ToolMode;
 const categories: Category[] = ["images", "pdf"];
 
 export default function ImageToolSwitcher({ initialMode = "compress", initialCategory = "images", initialPdfOperation = "images-to-pdf" }: { initialMode?: ImageMode; initialCategory?: Category; initialPdfOperation?: "images-to-pdf" | "merge" | "split" | "to-images" | "compress" }) {
@@ -35,8 +36,8 @@ export default function ImageToolSwitcher({ initialMode = "compress", initialCat
           <button ref={(node) => { tabs.current.pdf = node; }} type="button" role="tab" id="category-pdf-tab" aria-selected={category === "pdf"} aria-controls="category-pdf-panel" tabIndex={category === "pdf" ? 0 : -1} onClick={() => select("pdf")} onKeyDown={onKeyDown} className={buttonClass(category === "pdf")}><FileText size={16}/><span>PDF</span></button>
         </div>
       </div>
-      <div role="tabpanel" id="category-images-panel" aria-labelledby="category-images-tab" hidden={category !== "images"}><ImageWorkflows initialMode={initialMode}/></div>
-      <div role="tabpanel" id="category-pdf-panel" aria-labelledby="category-pdf-tab" hidden={category !== "pdf"}><PdfWorkspace compact initialOperation={initialPdfOperation}/></div>
+      <div role="tabpanel" id="category-images-panel" aria-labelledby="category-images-tab" hidden={category !== "images"}><ImageWorkflows initialMode={initialMode} headingLevel={category === "images" ? "h1" : "h2"}/><MoreImageTools current={initialMode === "convert" ? "/image-converter" : initialMode === "resize" ? "/image-resizer" : initialMode === "crop" ? "/image-cropper" : initialMode === "favicon" ? "/favicon-maker" : "/image-compressor"}/></div>
+      <div role="tabpanel" id="category-pdf-panel" aria-labelledby="category-pdf-tab" hidden={category !== "pdf"}><PdfWorkspace compact initialOperation={initialPdfOperation} headingLevel={category === "pdf" ? "h1" : "h2"}/></div>
       <AdSlot placement="tool.after-workspace" />
     </>
   );

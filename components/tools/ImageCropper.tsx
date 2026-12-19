@@ -5,7 +5,7 @@ import { Download, FileImage, RotateCcw, RotateCw, Trash2, Upload } from "lucide
 import { gifFrameCount } from "@/lib/image-size-reducer";
 import { countUsage } from "@/lib/usage-counter";
 
-export default function ImageCropper() {
+export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
   const [file, setFile] = useState<File | null>(null);
   const [sourceUrl, setSourceUrl] = useState("");
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
@@ -84,7 +84,7 @@ export default function ImageCropper() {
   }
   const numberClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory";
   return <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-    <header className="mx-auto max-w-7xl pt-8 text-left"><h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Crop, rotate &amp; flip</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Adjust the crop, check the preview, then download a copy.</p></header>
+    <header className="mx-auto max-w-7xl pt-8 text-left">{headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Crop images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Crop images online</h2>}<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Adjust the crop, check the preview, then download a copy.</p></header>
     <section aria-label="Image crop and rotate" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
     <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className="space-y-5"><div><p className="text-sm font-semibold text-accent-ivory">1. Choose an image</p><p className="mt-1 text-xs text-muted-foreground">Select a photo, illustration or screenshot to crop.</p></div><label className="flex min-h-[18rem] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-charcoal-900/40 p-5 text-center transition-colors hover:border-accent-cyan/60 sm:min-h-[24rem] sm:p-7"><Upload className="text-accent-cyan"/><span className="mt-2 text-sm font-semibold text-accent-ivory">{file ? "Choose a different image" : "Choose image"}</span><span className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP, GIF, BMP or AVIF · up to 20 MB</span><input className="sr-only" type="file" accept="image/*" onChange={choose}/></label>

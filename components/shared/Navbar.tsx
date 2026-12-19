@@ -40,6 +40,9 @@ export default function Navbar() {
               <div className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
                 <Link href="/image-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Compressor</Link>
                 <Link href="/image-resizer" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Resizer</Link>
+                <Link href="/image-converter" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Converter</Link>
+                <Link href="/image-cropper" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Cropper</Link>
+                <Link href="/favicon-maker" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Favicon Maker</Link>
                 <Link href="/pdf-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">PDF tools</Link>
               </div>
             </details>

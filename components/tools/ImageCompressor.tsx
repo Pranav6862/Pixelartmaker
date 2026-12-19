@@ -86,7 +86,7 @@ function revokeResult(job: Job) {
   if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
 }
 
-export default function ImageCompressor({ compact = false, variant = "compress" }: { compact?: boolean; variant?: "compress" | "convert" } = {}) {
+export default function ImageCompressor({ compact = false, variant = "compress", headingLevel = "h1" }: { compact?: boolean; variant?: "compress" | "convert"; headingLevel?: "h1" | "h2" } = {}) {
   const formatSelectId = variant === "convert" ? "convert-format" : "compress-format";
   const [jobs, setJobs] = useState<Job[]>([]);
   const [availableFormats, setAvailableFormats] = useState<OutputMime[]>([]);
@@ -307,7 +307,7 @@ export default function ImageCompressor({ compact = false, variant = "compress" 
   return (
     <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-7xl text-left">
-        <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1>
+        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">{variant === "convert" ? "Convert image formats" : "Reduce image file size"}</h2>}
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Choose your quality or target size, compare the result, then download."}</p>
       </header>
 
