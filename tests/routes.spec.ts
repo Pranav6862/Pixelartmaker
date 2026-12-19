@@ -57,6 +57,16 @@ test("image tool links navigate between dedicated routes and update the active t
   await expect(page.locator("h1")).toHaveText("Reduce image file size");
 });
 
+test("pixel editor is indexable and listed in the sitemap", async ({ page }) => {
+  await page.goto("/pixel-art-editor");
+  await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/pixel-art-editor$/);
+
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  expect(await sitemap.text()).toContain("/pixel-art-editor");
+});
+
 test("dedicated image-tool routes have unique metadata and one page H1", async ({ page }) => {
   const cases = [
     { path: "/image-compressor", title: "Image Compressor – Reduce Image Size Online", h1: "Reduce image file size", tab: "Image compressor" },
