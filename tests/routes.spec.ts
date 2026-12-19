@@ -27,6 +27,7 @@ test("image tools header exposes the image and PDF workspaces", async ({ page })
   await expect(mainNav.getByRole("link", { name: "Image Resizer" })).toBeVisible();
   await mainNav.getByRole("link", { name: "PDF tools" }).click();
   await expect(page).toHaveURL(/\/pdf-compressor$/);
+  await expect(mainNav.locator("details")).toHaveJSProperty("open", false);
   await expect(page.getByRole("tab", { name: "PDF" })).toHaveAttribute("aria-selected", "true");
 });
 
