@@ -44,6 +44,18 @@ test("compressor page exposes server-rendered support content and hash links sel
   await expect(page.getByRole("link", { name: "Image cropper" })).toHaveAttribute("aria-current", "page");
 });
 
+test("image tool links navigate between dedicated routes and update the active tool", async ({ page }) => {
+  await page.goto("/image-resizer");
+  await expect(page.getByRole("link", { name: "Image resizer" })).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("link", { name: "Image compressor" }).click();
+
+  await expect(page).toHaveURL(/\/image-compressor$/);
+  await expect(page).toHaveTitle("Image Compressor – Reduce Image Size Online | Pixel Art Maker");
+  await expect(page.getByRole("link", { name: "Image compressor" })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("h1")).toHaveText("Reduce image file size");
+});
+
 test("dedicated image-tool routes have unique metadata and one page H1", async ({ page }) => {
   const cases = [
     { path: "/image-compressor", title: "Image Compressor – Reduce Image Size Online", h1: "Reduce image file size", tab: "Image compressor" },

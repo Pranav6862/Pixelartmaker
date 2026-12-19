@@ -119,7 +119,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
               </div>
             )}
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={removeBackground} disabled={busy || !imageReady} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" onClick={removeBackground} disabled={busy || !imageReady} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-50">
                 <Eraser size={16}/>{busy ? "Removing…" : "Remove background"}
               </button>
               {sourceUrl && <button type="button" onClick={reset} aria-label="Clear selected image" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-muted-foreground transition hover:text-accent-ivory"><RotateCcw size={15}/></button>}
@@ -135,7 +135,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
               {resultUrl ? (
                 <>
                   <img src={resultUrl} alt="Background-removed transparent PNG preview" className="max-h-64 max-w-full object-contain" />
-                  <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110"><Download size={16}/>Download PNG</a>
+                  <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><Download size={16}/>Download PNG</a>
                 </>
               ) : (
                 <>

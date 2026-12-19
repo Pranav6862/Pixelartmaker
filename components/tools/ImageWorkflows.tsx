@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeftRight, Crop, Eraser, FileDown, Scaling, Sparkles } from "lucide-react";
 import ImageCompressor from "@/components/tools/ImageCompressor";
@@ -22,17 +23,19 @@ const modes: { id: ToolMode; label: string; href: string; icon: typeof FileDown 
 ];
 
 export default function ImageWorkflows({ initialMode = "compress", headingLevel = "h1" }: { initialMode?: ToolMode; headingLevel?: HeadingLevel }) {
+  const pathname = usePathname();
   const [mode, setMode] = useState<ToolMode>(initialMode);
 
   useEffect(() => {
     const syncMode = () => {
       const hashMode = modes.find((item) => window.location.hash === `#${item.id}-tab`)?.id;
-      setMode(hashMode ?? initialMode);
+      const routeMode = modes.find((item) => item.href === pathname)?.id;
+      setMode(hashMode ?? routeMode ?? initialMode);
     };
     syncMode();
     window.addEventListener("hashchange", syncMode);
     return () => window.removeEventListener("hashchange", syncMode);
-  }, [initialMode]);
+  }, [initialMode, pathname]);
 
   const tabClass = (selected: boolean) => `flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-center text-[11px] font-semibold leading-tight transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-3 sm:text-xs lg:text-sm ${selected ? "bg-charcoal-700 text-accent-cyan shadow-sm" : "text-muted-foreground hover:bg-charcoal-800 hover:text-accent-ivory"}`;
   return <>
