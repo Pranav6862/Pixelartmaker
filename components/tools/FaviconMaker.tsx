@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { countUsage } from "@/lib/usage-counter";
-import { Download, FileImage, Trash2, Upload } from "lucide-react";
+import { Download, FileImage, Trash2 } from "lucide-react";
 import JSZip from "jszip";
 import { buildPngIco } from "@/lib/favicon";
+import ImageFilePicker from "@/components/tools/ImageFilePicker";
 
 const sizes = [16, 32, 48, 180, 192, 256, 512];
 type IconFiles = { zip: string; preview: string };
@@ -25,8 +26,7 @@ export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "
     urlsRef.current = { source: "", zip: "", preview: "" };
     setSource(""); setFiles(null); setError("");
   }
-  function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]; event.target.value = ""; if (!file) return;
+  function choose(file: File) {
     if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) { setError("Choose an image file smaller than 20 MB."); return; }
     Object.values(urlsRef.current).forEach(url => { if (url) URL.revokeObjectURL(url); }); const url = URL.createObjectURL(file); urlsRef.current = { source: url, zip: "", preview: "" }; setSource(url); setFiles(null); setError("");
   }
@@ -70,7 +70,7 @@ export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className={panelClass}>
         <p className="mb-4 text-sm font-semibold text-accent-ivory">1. Choose your image</p>
-        <label className="flex flex-1 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-charcoal-800/50 p-5 text-center transition-colors hover:border-accent-cyan/60 sm:p-7"><Upload size={24} className="text-accent-cyan"/><span className="mt-3 text-sm font-semibold text-accent-ivory">{source ? "Choose a different image" : "Choose logo or image"}</span><span className="mt-2 text-xs leading-5 text-muted-foreground">PNG, JPEG, WebP or SVG · up to 20 MB</span><input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={choose}/></label>
+        <ImageFilePicker accept="image/png,image/jpeg,image/webp,image/svg+xml" title={source ? "Choose a different image" : "Choose logo or image"} description="PNG, JPEG, WebP or SVG · up to 20 MB" onFile={choose} />
         {source && <button type="button" onClick={clearImage} className="mt-3 inline-flex min-h-8 self-start items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:border-accent-orange/50 hover:text-accent-orange"><Trash2 size={14}/> Clear image and results</button>}
       </div>
       <div className={`${panelClass} items-center justify-center text-center`}>

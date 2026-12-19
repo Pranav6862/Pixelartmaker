@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Download, FileImage, RotateCcw, RotateCw, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, FileImage, RotateCcw, RotateCw, Trash2 } from "lucide-react";
+import ImageFilePicker from "@/components/tools/ImageFilePicker";
 import { gifFrameCount } from "@/lib/image-size-reducer";
 import { countUsage } from "@/lib/usage-counter";
 
@@ -30,10 +31,8 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
     urlsRef.current = { sourceUrl: "", result: "" };
     setFile(null); setSourceUrl(""); setResult(""); setDimensions({ width: 0, height: 0 }); setCrop({ x: 0, y: 0, width: 0, height: 0 }); setRotation(0); setFlipX(false); setFlipY(false); setError("");
   }
-  async function choose(event: ChangeEvent<HTMLInputElement>) {
-    const next = event.target.files?.[0]; event.target.value = "";
+  async function chooseFile(next: File) {
     const selection = ++selectionRef.current;
-    if (!next) return;
     if (!next.type.startsWith("image/") || next.size > 20 * 1024 * 1024) { setError("Choose an image file smaller than 20 MB."); return; }
     if (next.type === "image/gif" || next.name.toLowerCase().endsWith(".gif")) {
       try {
@@ -87,7 +86,7 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
     <header className="mx-auto max-w-7xl pt-8 text-left">{headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Crop images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Crop images online</h2>}<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Adjust the crop, check the preview, then download a copy.</p></header>
     <section aria-label="Image crop and rotate" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
     <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
-      <div className="space-y-5"><div><p className="text-sm font-semibold text-accent-ivory">1. Choose an image</p><p className="mt-1 text-xs text-muted-foreground">Select a photo, illustration or screenshot to crop.</p></div><label className="flex min-h-[18rem] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-charcoal-900/40 p-5 text-center transition-colors hover:border-accent-cyan/60 sm:min-h-[24rem] sm:p-7"><Upload className="text-accent-cyan"/><span className="mt-2 text-sm font-semibold text-accent-ivory">{file ? "Choose a different image" : "Choose image"}</span><span className="mt-1 text-xs text-muted-foreground">JPEG, PNG, WebP, GIF, BMP or AVIF · up to 20 MB</span><input className="sr-only" type="file" accept="image/*" onChange={choose}/></label>
+      <div className="space-y-5"><div><p className="text-sm font-semibold text-accent-ivory">1. Choose an image</p><p className="mt-1 text-xs text-muted-foreground">Select a photo, illustration or screenshot to crop.</p></div><ImageFilePicker accept="image/*" title={file ? "Choose a different image" : "Choose an image"} description="JPEG, PNG, WebP, GIF, BMP or AVIF · up to 20 MB" onFile={chooseFile} />
         {file && dimensions.width > 0 && <><div><p className="text-sm font-semibold text-accent-ivory">2. Adjust the crop</p><p className="mt-1 text-xs text-muted-foreground">Set the bounds, then rotate or flip if needed.</p></div><div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Original: {dimensions.width} × {dimensions.height} px</p><button type="button" onClick={clearImage} className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange"><Trash2 size={13}/> Clear image</button></div><div className="grid grid-cols-2 gap-3">{([ ["x","Left (px)"], ["y","Top (px)"], ["width","Crop width (px)"], ["height","Crop height (px)"] ] as const).map(([key,label])=><label key={key} className="text-xs font-medium text-muted-foreground">{label}<input className={numberClass} type="number" min={key === "x" || key === "y" ? 0 : 1} max={key === "x" ? dimensions.width : key === "y" ? dimensions.height : key === "width" ? dimensions.width - crop.x : dimensions.height - crop.y} value={crop[key]} onChange={e=>updateCrop(key,Number(e.target.value))}/></label>)}</div>
           <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>changeRotation(-90)} className="min-h-10 rounded-lg border border-border px-3 text-xs text-accent-ivory"><RotateCcw size={14} className="mr-1 inline"/>Rotate left</button><button type="button" onClick={()=>changeRotation(90)} className="min-h-10 rounded-lg border border-border px-3 text-xs text-accent-ivory"><RotateCw size={14} className="mr-1 inline"/>Rotate right</button><button type="button" aria-pressed={flipX} onClick={()=>toggleFlip("x")} className={`min-h-10 rounded-lg border px-3 text-xs ${flipX?"border-accent-cyan text-accent-cyan":"border-border text-accent-ivory"}`}>Flip horizontal</button><button type="button" aria-pressed={flipY} onClick={()=>toggleFlip("y")} className={`min-h-10 rounded-lg border px-3 text-xs ${flipY?"border-accent-cyan text-accent-cyan":"border-border text-accent-ivory"}`}>Flip vertical</button></div>
           <button type="button" onClick={makeCrop} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900">Apply crop</button></>}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Download, Eraser, FileImage, RotateCcw, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Download, Eraser, FileImage, RotateCcw } from "lucide-react";
+import ImageFilePicker from "@/components/tools/ImageFilePicker";
 
 export default function BackgroundRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" }) {
   const [sourceUrl, setSourceUrl] = useState("");
@@ -25,10 +26,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     };
   }, []);
 
-  function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  function choose(file: File) {
     if (!file.type.startsWith("image/") || file.size > 20 * 1024 * 1024) {
       setError("Choose an image file smaller than 20 MB.");
       return;
@@ -109,12 +107,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
               <h3 className="text-sm font-semibold text-accent-ivory">1. Source image</h3>
               {sourceUrl && imageReady && <span className="text-xs text-muted-foreground">{imageRef.current?.naturalWidth} × {imageRef.current?.naturalHeight}</span>}
             </div>
-            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium text-accent-ivory transition hover:border-accent-cyan/60 hover:text-accent-cyan">
-              <Upload size={16} className="text-accent-cyan" />
-              <span>{sourceUrl ? "Choose a different image" : "Choose an image"}</span>
-              <input className="sr-only" type="file" accept="image/*" onChange={choose}/>
-            </label>
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">PNG, JPEG, WebP, BMP or AVIF · max 20 MB</p>
+            <ImageFilePicker compact accept="image/*" title={sourceUrl ? "Choose a different image" : "Choose an image"} description="Common image formats · max 20 MB" onFile={choose} />
             {sourceUrl ? (
               <div className="mt-4 flex min-h-52 items-center justify-center rounded-lg border border-border bg-charcoal-900 p-3 sm:min-h-60">
                 <img ref={imageRef} src={sourceUrl} onLoad={() => setImageReady(true)} onError={() => setError("This image could not be opened in your browser.")} alt="Original image selected for background removal" className="max-h-56 max-w-full object-contain" />
