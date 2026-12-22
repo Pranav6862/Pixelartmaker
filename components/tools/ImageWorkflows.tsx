@@ -37,9 +37,9 @@ export default function ImageWorkflows({ initialMode = "compress", headingLevel 
     return () => window.removeEventListener("hashchange", syncMode);
   }, [initialMode, pathname]);
 
-  const tabClass = (selected: boolean) => `flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-center text-[11px] font-semibold leading-tight transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-3 sm:text-xs lg:whitespace-nowrap lg:px-3.5 ${selected ? "bg-gradient-to-b from-charcoal-700 to-charcoal-700/80 text-accent-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.2)]" : "text-muted-foreground hover:bg-charcoal-800/80 hover:text-accent-ivory"}`;
+  const tabClass = (selected: boolean) => `flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-center text-[11px] font-semibold leading-tight transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-3 sm:text-xs lg:whitespace-nowrap lg:px-3.5 ${selected ? "border-accent-cyan/35 bg-gradient-to-b from-accent-cyan/20 via-accent-cyan/10 to-accent-cyan/[0.05] text-accent-cyan shadow-[0_6px_20px_rgba(88,230,224,0.14),inset_0_1px_0_rgba(255,255,255,0.18)]" : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-accent-ivory"}`;
   return <>
-    <nav aria-label="Image tools" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
+    <nav aria-label="Image tools" className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
       <ul className="glass-surface mx-auto grid max-w-6xl grid-cols-2 gap-1 rounded-xl p-1.5 sm:grid-cols-3 lg:grid-cols-6">
         {modes.map(({ id, label, href, icon: Icon }) => (
           <li key={id}>
