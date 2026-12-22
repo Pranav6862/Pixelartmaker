@@ -175,6 +175,7 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
   const objectUrlsRef = useRef<string[]>([]);
 
   const [image, setImage] = useState<{ name: string; width: number; height: number } | null>(null);
+  const [thumbUrl, setThumbUrl] = useState<string | null>(null);
   const [brushSize, setBrushSize] = useState(36);
   const [eraseMode, setEraseMode] = useState(false);
   const [notice, setNotice] = useState("");
@@ -265,24 +266,14 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
     }
     const url = URL.createObjectURL(file);
     objectUrlsRef.current.push(url);
+    setThumbUrl(url);
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-      const width = Math.max(1, Math.round(img.naturalWidth * scale));
-      const height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const canvas = canvasRef.current;
-      const overlay = overlayRef.current;
-      if (!canvas || !overlay) return;
-      canvas.width = width;
-      canvas.height = height;
-      overlay.width = width;
-      overlay.height = height;
-      workRef.current = { width, height };
-      maskRef.current = new Uint8Array(width * height);
+      // Only record the image and flip state here — the canvases mount after
+      // `image` is set, so sizing them must happen in the effect below.
+      imageRef.current = img;
       strokesRef.current = [];
       resultRef.current = null;
-      imageRef.current = img;
-      repaintOverlay();
       setImage({ name: file.name, width: img.naturalWidth, height: img.naturalHeight });
       setResultReady(false);
       setStrokeCount(0);
@@ -291,6 +282,26 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
     img.onerror = () => setNotice("That image could not be opened. Try re-saving it as a PNG or JPEG.");
     img.src = url;
   };
+
+  // Set up the canvases and mask after an image loads. This must run
+  // post-render: the canvas elements only exist once `image` is set, and doing
+  // this inside img.onload found null refs and silently rejected every file.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const overlay = overlayRef.current;
+    const img = imageRef.current;
+    if (!image || !canvas || !overlay || !img) return;
+    const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.width = width;
+    canvas.height = height;
+    workRef.current = { width, height };
+    maskRef.current = new Uint8Array(width * height);
+    repaintOverlay();
+    redraw();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [image]);
 
   const toWorkPoint = (event: ReactPointerEvent<HTMLCanvasElement>): Point => {
     const canvas = canvasRef.current!;
@@ -431,6 +442,7 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
     resultRef.current = null;
     strokesRef.current = [];
     setImage(null);
+    setThumbUrl(null);
     setResultReady(false);
     setStrokeCount(0);
     setNotice("");
@@ -467,15 +479,17 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
               <p className="text-sm font-semibold text-accent-ivory">1. Choose an image</p>
               <p className="mt-1 text-xs text-muted-foreground">The original stays untouched — you download a cleaned copy.</p>
             </div>
-            <ImageFilePicker accept="image/png,image/jpeg,image/webp" title={image ? "Choose a different image" : "Choose an image"} description="PNG, JPEG or WebP · up to 20 MB" onFile={handleFile} />
+            <ImageFilePicker
+              accept="image/png,image/jpeg,image/webp"
+              title={image ? "Choose a different image" : "Choose an image"}
+              description="PNG, JPEG or WebP · up to 20 MB"
+              onFile={handleFile}
+              fileInfo={image ? { name: image.name, meta: `${image.width} × ${image.height}`, thumbUrl: thumbUrl ?? undefined } : undefined}
+              onClear={clearImage}
+            />
             {notice ? <p role="alert" className="text-xs text-red-400">{notice}</p> : null}
             {image ? (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="min-w-0 truncate text-xs text-muted-foreground">{image.name} · {image.width} × {image.height}</p>
-                  <button type="button" onClick={clearImage} className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange"><X size={13} aria-hidden="true" /> Clear image</button>
-                </div>
-
                 <div>
                   <p className="text-sm font-semibold text-accent-ivory">2. Mark the watermark</p>
                   <p className="mt-1 text-xs text-muted-foreground">Paint over the whole mark with a little margin — the preview shows the marked area.</p>
@@ -514,7 +528,7 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
                     onPointerCancel={onPointerUp}
-                    className="max-h-[22rem] w-auto max-w-full cursor-crosshair touch-none object-contain"
+                    className="max-h-[24rem] w-auto max-w-full cursor-crosshair touch-none object-contain"
                     aria-label="Watermark marking canvas"
                   />
                   {resultReady ? (

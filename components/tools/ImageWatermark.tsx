@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CheckCircle2, Download, Eye, EyeOff, Stamp, X } from "lucide-react";
+import { CheckCircle2, Contrast, Download, Eye, EyeOff, Stamp } from "lucide-react";
 import { countUsage } from "@/lib/usage-counter";
 import ImageFilePicker from "@/components/tools/ImageFilePicker";
 
@@ -20,6 +20,11 @@ const ANCHORS: { anchor: Anchor; label: string }[] = [
 ];
 
 const SWATCHES = ["#ffffff", "#000000", "#22d3ee", "#34d399", "#f472b6", "#f59e0b"];
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const n = Number.parseInt(hex.replace("#", ""), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
 const toggleClass = (active: boolean) => `min-h-10 rounded-lg border px-2 text-xs font-medium transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${active ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`;
 const swatchClass = (active: boolean) => `h-7 w-7 rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${active ? "border-accent-cyan ring-2 ring-accent-cyan/50" : "border-white/20 hover:border-white/45"}`;
 const inputClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory placeholder:text-muted-foreground/60 focus:border-accent-cyan/60 focus:outline-none";
@@ -31,6 +36,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
   const previewUrlsRef = useRef<string[]>([]);
 
   const [image, setImage] = useState<{ name: string; width: number; height: number } | null>(null);
+  const [thumbUrl, setThumbUrl] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [text, setText] = useState("© Your Name");
   const [anchor, setAnchor] = useState<Anchor>({ row: "b", col: "r" });
@@ -40,6 +46,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
   const [color, setColor] = useState("#ffffff");
   const [outputMime, setOutputMime] = useState<"image/png" | "image/jpeg">("image/png");
   const [compareOriginal, setCompareOriginal] = useState(false);
+  const [shadow, setShadow] = useState(true);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -80,6 +87,20 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
       if (!compareOriginal || options?.forceWatermark) {
         ctx.translate(x, y);
         ctx.rotate((rotation * Math.PI) / 180);
+        if (shadow) {
+          // Legible on any background: an outline in the opposite tone plus a
+          // soft shadow keeps the mark readable over white products, dark
+          // scenes and busy backgrounds alike.
+          const { r, g, b } = hexToRgb(color);
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          ctx.lineWidth = Math.max(1.5, fontSize * 0.055);
+          ctx.strokeStyle = lum > 140 ? "rgba(12,14,16,0.55)" : "rgba(255,255,255,0.5)";
+          ctx.shadowColor = lum > 140 ? "rgba(0,0,0,0.45)" : "rgba(255,255,255,0.35)";
+          ctx.shadowBlur = fontSize * 0.16;
+          ctx.shadowOffsetX = fontSize * 0.025;
+          ctx.shadowOffsetY = fontSize * 0.035;
+          ctx.strokeText(label, 0, 0);
+        }
         ctx.fillText(label, 0, 0);
       }
       ctx.restore();
@@ -105,7 +126,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
     draw();
     // Redraw whenever a control changes; `image` tracks readiness via ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image, text, anchor, sizePct, opacity, rotation, color, outputMime, compareOriginal]);
+  }, [image, text, anchor, sizePct, opacity, rotation, color, shadow, outputMime, compareOriginal]);
 
   const handleFile = (file: File) => {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
@@ -118,6 +139,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
     }
     const url = URL.createObjectURL(file);
     previewUrlsRef.current.push(url);
+    setThumbUrl(url);
     const img = new Image();
     img.onload = () => {
       imageRef.current = img;
@@ -156,6 +178,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
   const clearImage = () => {
     imageRef.current = null;
     setImage(null);
+    setThumbUrl(null);
     setNotice("");
     setCompareOriginal(false);
     const canvas = canvasRef.current;
@@ -185,21 +208,23 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
           })}
         </ol>
 
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)] lg:gap-8">
           <div className="space-y-5">
             <div>
               <p className="text-sm font-semibold text-accent-ivory">1. Add an image</p>
               <p className="mt-1 text-xs text-muted-foreground">The original file stays unchanged — the watermark is exported as a new copy.</p>
             </div>
-            <ImageFilePicker accept="image/png,image/jpeg,image/webp" title={image ? "Choose a different image" : "Choose an image"} description="PNG, JPEG or WebP · up to 20 MB" onFile={handleFile} />
+            <ImageFilePicker
+              accept="image/png,image/jpeg,image/webp"
+              title={image ? "Choose a different image" : "Choose an image"}
+              description="PNG, JPEG or WebP · up to 20 MB"
+              onFile={handleFile}
+              fileInfo={image ? { name: image.name, meta: `${image.width} × ${image.height}`, thumbUrl: thumbUrl ?? undefined } : undefined}
+              onClear={clearImage}
+            />
             {notice ? <p role="alert" className="text-xs text-red-400">{notice}</p> : null}
             {image ? (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <p className="min-w-0 truncate text-xs text-muted-foreground">{image.name} · {image.width} × {image.height}</p>
-                  <button type="button" onClick={clearImage} className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange"><X size={13} aria-hidden="true" /> Clear image</button>
-                </div>
-
                 <div>
                   <p className="text-sm font-semibold text-accent-ivory">2. Style the watermark</p>
                   <p className="mt-1 text-xs text-muted-foreground">Text, position and appearance — the preview updates as you adjust.</p>
@@ -259,6 +284,17 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
                       <option value="image/jpeg">JPEG (flattens)</option>
                     </select>
                   </div>
+                  <div>
+                    <span className="block text-xs font-medium text-muted-foreground">Legibility</span>
+                    <button
+                      type="button"
+                      onClick={() => setShadow((value) => !value)}
+                      aria-pressed={shadow}
+                      className={`mt-1.5 inline-flex min-h-10 items-center gap-2 ${toggleClass(shadow)}`}
+                    >
+                      <Contrast size={14} aria-hidden="true" /> {shadow ? "Shadow & outline on" : "Shadow & outline off"}
+                    </button>
+                  </div>
                 </div>
               </>
             ) : null}
@@ -278,10 +314,10 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
             <div className="flex flex-1 flex-col items-center justify-center">
               {image ? (
                 <>
-                  <canvas ref={canvasRef} className="max-h-[26rem] w-auto max-w-full object-contain" aria-label={compareOriginal ? "Original preview" : "Watermarked preview"} />
+                  <canvas ref={canvasRef} className="max-h-[28rem] w-auto max-w-full object-contain" aria-label={compareOriginal ? "Original preview" : "Watermarked preview"} />
                   <div className="mt-4 w-full">
                     <p className="text-left text-[11px] font-medium text-muted-foreground">{compareOriginal ? "Original at 100%" : "Watermark at 100%"}</p>
-                    <canvas ref={detailRef} className="mt-1.5 max-h-24 w-auto max-w-full rounded-lg border border-border bg-charcoal-900/60" aria-label="Zoomed detail preview" />
+                    <canvas ref={detailRef} className="mt-1.5 max-h-28 w-auto max-w-full rounded-lg border border-border bg-charcoal-900/60" aria-label="Zoomed detail preview" />
                   </div>
                   <button type="button" onClick={download} disabled={busy} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-wait disabled:opacity-60">
                     {busy ? "Exporting…" : <><Download size={16} aria-hidden="true" /> Download watermarked image</>}
