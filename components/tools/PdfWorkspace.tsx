@@ -2,7 +2,7 @@
 
 import { countUsage } from "@/lib/usage-counter";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { AlertCircle, ArrowDownToLine, FileImage, FilePlus2, LoaderCircle, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, ArrowDownToLine, CheckCircle2, FileImage, FilePlus2, LoaderCircle, Trash2, Upload, X } from "lucide-react";
 import type { PdfOrientation, PdfPageSize } from "@/lib/pdf-tools";
 
 type Operation = "images-to-pdf" | "merge" | "split" | "to-images" | "compress";
@@ -179,6 +179,19 @@ export default function PdfWorkspace({ compact = false, initialOperation = "imag
         {headingLevel === "h1" ? <h1 className="font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">{operation === "compress" ? "Compress PDF files" : "Work with PDF files"}</h1> : <h2 className="font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">{operation === "compress" ? "Compress PDF files" : "Work with PDF files"}</h2>}
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{operation === "compress" ? "Optimize a PDF locally without resampling its pages. Review the actual size change before downloading." : "Create PDFs from images, reduce file size losslessly, combine documents, extract pages, or render pages as images."}</p>
       </header>
+      <ol aria-label="Progress" className="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium">
+        {[
+          { label: "Add files", state: items.length ? "done" : "current" },
+          { label: operation === "compress" ? "Compress" : "Process", state: outputs.length ? "done" : items.length ? "current" : "todo" },
+          { label: "Download", state: outputs.length ? "current" : "todo" },
+        ].map((step, index) => (
+          <li key={step.label} aria-current={step.state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${step.state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : step.state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+            {step.state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+            <span>{step.label}</span>
+            <span className="sr-only">{step.state === "done" ? "(done)" : step.state === "current" ? "(current step)" : ""}</span>
+          </li>
+        ))}
+      </ol>
       <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-charcoal-800">
         <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
           <div className="min-w-0 p-4 sm:p-7">
