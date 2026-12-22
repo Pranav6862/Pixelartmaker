@@ -91,8 +91,28 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
     }
     const url = URL.createObjectURL(file);
     const probe = document.createElement("video");
-    probe.preload = "metadata";
-    probe.onloadedmetadata = () => {
+    probe.preload = "auto";
+    probe.muted = true;
+    let settled = false;
+    const isMov = /\.mov$/i.test(file.name) || file.type === "video/quicktime";
+    const decodeMessage = isMov
+      ? "This browser can't decode that .mov video. iPhone .mov files usually use HEVC, which Chrome and Firefox often cannot play — open this page in Safari (Mac or iPhone), or convert the video to MP4 first."
+      : "This browser can't decode that video. Try re-exporting it as MP4 (H.264) or WebM.";
+    const fail = (message: string) => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(url);
+      setNotice(message);
+    };
+    // Wait for the first decoded frame (readyState 2), not just metadata: some
+    // files announce dimensions but their codec never decodes in this browser.
+    const timer = window.setTimeout(() => {
+      if (!settled && probe.readyState < 2) fail(decodeMessage);
+    }, 6000);
+    const succeed = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
       setObjectUrl((old) => {
         if (old) URL.revokeObjectURL(old);
         return url;
@@ -101,9 +121,13 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       setNotice("");
       clearResult();
     };
+    probe.onloadeddata = succeed;
+    probe.onloadedmetadata = () => {
+      if (probe.readyState >= 2) succeed();
+    };
     probe.onerror = () => {
-      URL.revokeObjectURL(url);
-      setNotice("This browser can't decode that video. Try re-exporting it as MP4.");
+      window.clearTimeout(timer);
+      fail(decodeMessage);
     };
     probe.src = url;
   };
@@ -228,7 +252,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       setResult({ url, size: blob.size, mime: mimeType });
       setProgress(1);
     } catch {
-      if (!cancelRef.current) setNotice("The video could not be compressed in this browser. Try another file or format.");
+      if (!cancelRef.current) setNotice("The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.");
     } finally {
       cancelRef.current = false;
       setBusy(false);
@@ -286,7 +310,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
           <ImageFilePicker
             accept={ACCEPT}
             title={meta ? "Choose a different video" : "Choose a video"}
-            description={`MP4, WebM or MOV · up to ${MAX_MB} MB`}
+            description={`MP4, WebM or MOV · up to ${MAX_MB} MB · iPhone .mov may need Safari`}
             onFile={handleFile}
             actionLabel="Add video"
             replaceLabel="Replace video"
