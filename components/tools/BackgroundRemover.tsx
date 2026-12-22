@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Download, Eraser, FileImage, LoaderCircle, RotateCcw, Upload } from "lucide-react";
+import { CheckCircle2, Download, Eraser, FileImage, LoaderCircle, RotateCcw, Sparkles, Upload, Zap } from "lucide-react";
+import type { Config as ImgLyConfig } from "@imgly/background-removal";
+
+type Engine = "fast" | "ai";
+type AiStage = "prepare" | "download" | "segment";
+
+function formatMb(bytes: number): string {
+  return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
+}
 
 export default function BackgroundRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" }) {
   const [sourceUrl, setSourceUrl] = useState("");
@@ -12,7 +20,11 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [engine, setEngine] = useState<Engine>("fast");
+  const [aiStage, setAiStage] = useState<AiStage | null>(null);
+  const [aiProgress, setAiProgress] = useState<{ current: number; total: number } | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
+  const fileRef = useRef<File | null>(null);
   const urls = useRef({ source: "", result: "" });
   const selection = useRef(0);
   const mounted = useRef(false);
@@ -36,6 +48,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     if (urls.current.result) URL.revokeObjectURL(urls.current.result);
     const url = URL.createObjectURL(file);
     urls.current = { source: url, result: "" };
+    fileRef.current = file;
     setSourceUrl(url);
     setImageReady(false);
     setResultUrl("");
@@ -43,6 +56,8 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     setError("");
     setNotice("");
     setBusy(false);
+    setAiStage(null);
+    setAiProgress(null);
   }
 
   // Support Ctrl+V / Cmd+V image paste as advertised in the drop zone.
@@ -74,32 +89,72 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     setBusy(true);
     setError("");
     setNotice("");
+    setAiStage(engine === "ai" ? "prepare" : null);
+    setAiProgress(null);
     try {
-      // Load the same client-only cutout engine used by the editor beta.
-      const { keyOutBackground } = await import("@/lib/background");
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      if (!mounted.current || requestId !== selection.current || !imageRef.current) return;
-      const { naturalWidth, naturalHeight } = imageRef.current;
+      const { naturalWidth, naturalHeight } = image;
       if (naturalWidth * naturalHeight > 40_000_000) {
         throw new Error("This image has too many pixels to process safely. Resize it to 40 megapixels or less, then try again.");
       }
-      // Keep the hard-masked edge band narrow here so subjects near the frame
-      // are less likely to be clipped; editor behavior keeps the existing default.
-      const canvas = keyOutBackground(imageRef.current, { borderBandRatio: 0.025, subjectSeedRatio: 0.1 });
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error("This browser could not export the transparent PNG.");
+      let blob: Blob;
+      if (engine === "ai") {
+        // High quality: on-device neural segmentation (ISNet). The model and
+        // runtime files download once and are cached; the image never uploads.
+        const file = fileRef.current;
+        if (!file) throw new Error("Add an image first, then run the cutout again.");
+        const { removeBackground: removeBackgroundAi } = await import("@imgly/background-removal");
+        const config: ImgLyConfig = {
+          model: "isnet_fp16",
+          output: { format: "image/png" },
+          progress: (key: string, current: number, total: number) => {
+            if (!mounted.current || requestId !== selection.current) return;
+            setAiProgress({ current, total });
+            if (total > 0 && current >= total && key.toLowerCase().includes("onnx")) {
+              setAiStage("segment");
+            } else {
+              setAiStage((stage) => (stage === "segment" ? stage : "download"));
+            }
+          },
+        };
+        try {
+          blob = await removeBackgroundAi(file, { ...config, device: "gpu" });
+        } catch {
+          // WebGPU can fail after detection; the CPU path is equally accurate.
+          blob = await removeBackgroundAi(file, { ...config, device: "cpu" });
+        }
+      } else {
+        // Fast: the existing classical color-and-edge cutout, unchanged.
+        const { keyOutBackground } = await import("@/lib/background");
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        if (!mounted.current || requestId !== selection.current || !imageRef.current) return;
+        // Keep the hard-masked edge band narrow here so subjects near the frame
+        // are less likely to be clipped; editor behavior keeps the existing default.
+        const canvas = keyOutBackground(imageRef.current, { borderBandRatio: 0.025, subjectSeedRatio: 0.1 });
+        const fastBlob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!fastBlob) throw new Error("This browser could not export the transparent PNG.");
+        blob = fastBlob;
+      }
       if (!mounted.current || requestId !== selection.current) return;
       if (urls.current.result) URL.revokeObjectURL(urls.current.result);
       const url = URL.createObjectURL(blob);
       urls.current.result = url;
       setResultUrl(url);
-      setNotice("Background removal is complete. Inspect the cutout before downloading.");
+      setNotice(engine === "ai"
+        ? "AI cutout is complete. Inspect the edges before downloading."
+        : "Background removal is complete. For cleaner edges on hair and busy scenes, switch to High quality.");
     } catch (caught) {
       if (mounted.current && requestId === selection.current) {
-        setError(caught instanceof Error ? caught.message : "Could not remove the background from this image.");
+        const fallback = engine === "ai"
+          ? "The AI cutout failed. Check your connection for the one-time model download, or try Fast mode."
+          : "Could not remove the background from this image.";
+        setError(caught instanceof Error && caught.message ? caught.message : fallback);
       }
     } finally {
-      if (mounted.current && requestId === selection.current) setBusy(false);
+      if (mounted.current && requestId === selection.current) {
+        setBusy(false);
+        setAiStage(null);
+        setAiProgress(null);
+      }
     }
   }
 
@@ -108,7 +163,9 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     if (urls.current.source) URL.revokeObjectURL(urls.current.source);
     if (urls.current.result) URL.revokeObjectURL(urls.current.result);
     urls.current = { source: "", result: "" };
+    fileRef.current = null;
     setSourceUrl(""); setResultUrl(""); setImageReady(false); setBusy(false); setError(""); setNotice("");
+    setAiStage(null); setAiProgress(null);
   }
 
   return (
@@ -172,9 +229,46 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
               </label>
             )}
 
+            <div className="mt-4">
+              <div role="radiogroup" aria-label="Removal method" className="grid grid-cols-2 gap-2">
+                {([
+                  { id: "fast" as const, label: "Fast", icon: Zap, caption: "Instant · color cutout" },
+                  { id: "ai" as const, label: "High quality", icon: Sparkles, caption: "AI · best edges" },
+                ]).map(({ id, label, icon: Icon, caption }) => {
+                  const selected = engine === id;
+                  return (
+                    <button key={id} type="button" role="radio" aria-checked={selected} disabled={busy} onClick={() => setEngine(id)}
+                      className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-2 text-center transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-60 ${selected ? "border-white/10 bg-charcoal-700 text-accent-ivory shadow-sm" : "border-white/10 text-muted-foreground hover:bg-white/[0.03] hover:text-accent-ivory"}`}>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold"><Icon size={13} aria-hidden="true" />{label}</span>
+                      <span className="text-[10px] leading-3 text-muted-foreground">{caption}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                {engine === "fast"
+                  ? "Instant local cutout from colors and edges. Best on simple, clean backgrounds."
+                  : "AI subject detection for hair, fine edges, and busy scenes. The first run downloads the AI model (about 80 MB); your browser caches it after that."}
+              </p>
+            </div>
+
             <button type="button" onClick={removeBackground} disabled={busy || !imageReady} aria-busy={busy} className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${busy || !imageReady ? "cursor-not-allowed border border-white/10 bg-white/5 font-medium text-muted-foreground opacity-70" : "bg-accent-cyan font-bold text-charcoal-900 hover:brightness-110 active:scale-[0.99]"}`}>
-              {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Eraser size={16} aria-hidden="true" />}{busy ? "Removing background…" : "Remove background"}
+              {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Eraser size={16} aria-hidden="true" />}{busy ? (engine === "ai" && aiStage === "download" ? "Downloading AI model…" : "Removing background…") : "Remove background"}
             </button>
+            {busy && engine === "ai" && (() => {
+              const width = aiStage === "prepare" ? 6 : aiStage === "segment" ? 94 : aiProgress && aiProgress.total > 0 ? 8 + Math.round((84 * aiProgress.current) / aiProgress.total) : 30;
+              const status = aiStage === "download" && aiProgress && aiProgress.total > 0
+                ? `Downloading AI model · ${formatMb(aiProgress.current)} / ${formatMb(aiProgress.total)}`
+                : aiStage === "segment" ? "Cutting out the subject…" : "Preparing the AI engine…";
+              return (
+                <div role="status" aria-live="polite" className="mt-3">
+                  <div className="h-1 overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full bg-accent-cyan/70 transition-all duration-300" style={{ width: `${width}%` }} />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted-foreground">{status}</p>
+                </div>
+              );
+            })()}
           </div>
 
           <div className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-charcoal-900/50 p-4 sm:p-5">
@@ -200,7 +294,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
             </div>
             <details className="mt-4 border-t border-white/10 pt-3 text-xs text-muted-foreground">
               <summary className="cursor-pointer rounded font-medium text-muted-foreground transition hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">About the result</summary>
-              <p className="mt-2 leading-5">This browser-based cutout estimates the subject from image colors and edges; it is not an AI cloud service. Simple, contrasting backgrounds work best. Inspect the edges—complex scenes and fine details may need touch-up in another editor.</p>
+              <p className="mt-2 leading-5">Both methods run locally in your browser. Fast estimates the subject from image colors and edges — simple, contrasting backgrounds work best. High quality runs a neural segmentation model on your device for cleaner edges on hair, fine details, and busy scenes; its model files download once from the model host and are cached afterwards. In both modes your image stays on your device. Complex scenes may still need touch-up in another editor.</p>
             </details>
           </div>
         </div>
