@@ -33,7 +33,7 @@ test("image tools header exposes the image and PDF workspaces", async ({ page })
 
 test("compressor page exposes server-rendered support content and hash links select related tools", async ({ page }) => {
   await page.goto("/image-compressor");
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Image Compressor – Reduce Image Size Online");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Image Compressor - Reduce Image Size Online");
   await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", /Reduce JPEG, PNG, WebP/);
   await expect(page.getByRole("heading", { name: "Reduce image size without guessing", level: 2 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Compress images to a file-size limit", level: 2 })).toBeVisible();
@@ -52,7 +52,7 @@ test("image tool links navigate between dedicated routes and update the active t
   await page.getByRole("link", { name: "Image compressor" }).click();
 
   await expect(page).toHaveURL(/\/image-compressor$/);
-  await expect(page).toHaveTitle("Image Compressor – Reduce Image Size Online | Pixel Art Maker");
+  await expect(page).toHaveTitle("Image Compressor - Reduce Image Size Online | Pixel Art Maker");
   await expect(page.getByRole("link", { name: "Image compressor" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator("h1")).toHaveText("Reduce image file size");
 });
@@ -69,12 +69,12 @@ test("pixel editor is indexable and listed in the sitemap", async ({ page }) => 
 
 test("dedicated image-tool routes have unique metadata and one page H1", async ({ page }) => {
   const cases = [
-    { path: "/image-compressor", title: "Image Compressor – Reduce Image Size Online", h1: "Reduce image file size", tab: "Image compressor" },
-    { path: "/image-resizer", title: "Image Resizer – Resize Photos Online", h1: "Resize images online", tab: "Image resizer" },
-    { path: "/image-converter", title: "Image Converter – Convert JPG, PNG, WebP & AVIF", h1: "Convert image formats", tab: "Image converter" },
-    { path: "/image-cropper", title: "Image Cropper – Crop, Rotate & Flip Images Online", h1: "Crop images online", tab: "Image cropper" },
-    { path: "/favicon-maker", title: "Favicon Generator – Create ICO and PNG Icons", h1: "Create favicons & app icons", tab: "Favicon maker" },
-    { path: "/background-remover", title: "Background Remover – Make a Transparent PNG", h1: "Remove image background", tab: "Remove background" },
+    { path: "/image-compressor", title: "Image Compressor - Reduce Image Size Online", h1: "Reduce image file size", tab: "Image compressor" },
+    { path: "/image-resizer", title: "Image Resizer - Resize Photos Online", h1: "Resize images online", tab: "Image resizer" },
+    { path: "/image-converter", title: "Image Converter - Convert JPG, PNG, WebP & AVIF", h1: "Convert image formats", tab: "Image converter" },
+    { path: "/image-cropper", title: "Image Cropper - Crop, Rotate & Flip Images Online", h1: "Crop images online", tab: "Image cropper" },
+    { path: "/favicon-maker", title: "Favicon Generator - Create ICO and PNG Icons", h1: "Create favicons & app icons", tab: "Favicon maker" },
+    { path: "/background-remover", title: "Background Remover - Make a Transparent PNG", h1: "Remove image background", tab: "Remove background" },
   ];
   for (const item of cases) {
     await page.goto(item.path);
