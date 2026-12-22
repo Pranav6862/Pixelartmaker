@@ -164,11 +164,11 @@ export default function PdfWorkspace({ compact = false, initialOperation = "imag
   }
 
   const taskCopy: Record<Operation, { label: string; description: string }> = {
-    "images-to-pdf": { label: "Images to PDF", description: "Combine JPEG, PNG, WebP, AVIF, or BMP images into one PDF, one image per page. Animated GIF and TIFF/HEIC inputs are not accepted. Non-PNG transparency is flattened onto white." },
-    merge: { label: "Merge PDFs", description: "Combine PDFs in the order shown below." },
-    split: { label: "Extract pages", description: "Create a new PDF from selected page numbers or ranges." },
-    "to-images": { label: "PDF to images", description: "Render each page to an individual image file." },
-    compress: { label: "Compress PDFs", description: "Run a local, lossless structural optimization in a Web Worker. It never resamples pages; if an optimized file would be larger, the original bytes are kept. Photo-heavy PDFs may see little or no reduction." },
+    "images-to-pdf": { label: "Images to PDF", description: "Combine images into one PDF (one image per page)." },
+    merge: { label: "Merge PDFs", description: "Combine PDFs in the order listed." },
+    split: { label: "Extract pages", description: "Create a new PDF from selected pages or ranges." },
+    "to-images": { label: "PDF to images", description: "Export each page as a separate image." },
+    compress: { label: "Compress PDFs", description: "Lossless local optimization; keeps the original if larger." },
   };
   const acceptsImages = operation === "images-to-pdf";
   const canProcess = items.some((item) => !item.error) && !busy && (operation !== "merge" || items.filter((item) => !item.error).length > 1);
@@ -217,7 +217,7 @@ export default function PdfWorkspace({ compact = false, initialOperation = "imag
               {operation === "split" && <div><label className="text-xs font-medium text-muted-foreground" htmlFor="pdf-page-range">Pages or ranges</label><input id="pdf-page-range" value={range} onChange={(event) => setRange(event.target.value)} placeholder="1, 3-5" className="mt-1.5 h-10 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory"/><p className="mt-1 text-[11px] text-muted-foreground">Example: 1, 3-5 creates a PDF with those selected pages.</p></div>}
               {operation === "to-images" && <div><label className="text-xs font-medium text-muted-foreground" htmlFor="pdf-render-format">Image format</label><select id="pdf-render-format" value={renderFormat} onChange={(event) => setRenderFormat(event.target.value as "image/jpeg" | "image/png")} className="mt-1.5 h-10 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory"><option value="image/jpeg">JPEG · smaller</option><option value="image/png">PNG · lossless</option></select></div>}
               <button type="button" disabled={!canProcess} onClick={process} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45">{busy ? <><LoaderCircle size={17} className="animate-spin"/> Processing…</> : <><ArrowDownToLine size={17}/>{taskCopy[operation].label}</>}</button>
-              <p className="text-center text-[11px] leading-4 text-muted-foreground">Runs in this browser. Password-protected or damaged PDFs are reported instead of silently skipped.</p>
+              <p className="text-center text-[11px] leading-4 text-muted-foreground">Processed locally in your browser.</p>
             </div>
           </div>
           <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-4 sm:p-7 lg:border-l lg:border-t-0">
