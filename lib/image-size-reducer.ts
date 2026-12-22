@@ -214,6 +214,11 @@ export async function previewReduceImage(file: File, settings: ReductionSettings
   const bitmap = await createImageBitmap(await browserDecodableBlob(file), { imageOrientation: "from-image" });
   try {
     if (bitmap.width * bitmap.height > 100_000_000) throw new Error("This image has too many pixels for safe browser processing.");
+    // For images up to 12 MP, encode directly so the live preview and estimated byte size match the final Compress output accurately.
+    if (bitmap.width * bitmap.height <= 12_000_000 && settings.mode === "quality") {
+      const exact = await reduceImage(file, settings);
+      return { ...exact, estimateScale: 1 };
+    }
     const ratio = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const width = Math.max(1, Math.round(bitmap.width * ratio));
     const height = Math.max(1, Math.round(bitmap.height * ratio));
