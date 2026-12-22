@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { countUsage } from "@/lib/usage-counter";
-import { Download, FileImage, Trash2 } from "lucide-react";
+import { CheckCircle2, Download, FileImage, Trash2 } from "lucide-react";
 import JSZip from "jszip";
 import { buildPngIco } from "@/lib/favicon";
 import ImageFilePicker from "@/components/tools/ImageFilePicker";
@@ -82,6 +82,19 @@ export default function FaviconMaker({ headingLevel = "h1" }: { headingLevel?: "
   return <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
     <header className="mx-auto max-w-7xl pt-8 text-left">{headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Create favicons &amp; app icons</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Create favicons &amp; app icons</h2>}<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Generate browser and app sizes from one image. Download a ready-to-use icon pack.</p></header>
     <section aria-label="Favicon and app icon maker" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
+      <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
+        {[
+          { label: "Choose image", state: source ? "done" : "current" },
+          { label: "Generate icons", state: files ? "done" : source ? "current" : "todo" },
+          { label: "Download ZIP", state: files ? "current" : "todo" },
+        ].map((step, index) => (
+          <li key={step.label} aria-current={step.state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${step.state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : step.state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+            {step.state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+            <span>{step.label}</span>
+            <span className="sr-only">{step.state === "done" ? "(done)" : step.state === "current" ? "(current step)" : ""}</span>
+          </li>
+        ))}
+      </ol>
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
       <div className={panelClass}>
         <p className="mb-4 text-sm font-semibold text-accent-ivory">1. Choose your image</p>
