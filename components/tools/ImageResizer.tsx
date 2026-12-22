@@ -43,7 +43,7 @@ function sizeChange(original: number, output: number) {
   return { percent: Math.round(Math.abs(delta)), larger: delta < 0 };
 }
 
-type SizePreset = { id: string; label: string; kind: "percent" | "dimensions"; percent?: number; width?: number; height?: number };
+type SizePreset = { id: string; label: string; kind: "percent" | "dimensions"; percent?: number; width?: number; height?: number; fit?: "pad"; note?: string };
 const SIZE_PRESETS: SizePreset[] = [
   { id: "scale-25", label: "25%", kind: "percent", percent: 25 },
   { id: "scale-50", label: "50%", kind: "percent", percent: 50 },
@@ -52,6 +52,9 @@ const SIZE_PRESETS: SizePreset[] = [
   { id: "fhd", label: "Full HD 1920 × 1080", kind: "dimensions", width: 1920, height: 1080 },
   { id: "square", label: "Square 1080 × 1080", kind: "dimensions", width: 1080, height: 1080 },
   { id: "profile", label: "Profile 400 × 400", kind: "dimensions", width: 400, height: 400 },
+  { id: "passport", label: "Passport 413 × 531", kind: "dimensions", width: 413, height: 531, fit: "pad", note: "3.5 × 4.5 cm at 300 DPI — the common passport-photo size. For the exact photo.jpg file name forms expect, use the photo & signature resizer." },
+  { id: "exam-photo", label: "Exam photo 550 × 550", kind: "dimensions", width: 550, height: 550, fit: "pad", note: "Matches the common exam-form minimum (e.g. UPSC CSE 2026: 550–1000 px, 20–200 KB). Always verify your form's notification." },
+  { id: "exam-signature", label: "Signature 350 × 350", kind: "dimensions", width: 350, height: 350, fit: "pad", note: "The usual signature scan size (e.g. UPSC: 350–500 px per side). For the exact signature.jpg file name, use the photo & signature resizer." },
 ];
 
 export default function ImageResizer({ compact = false, headingLevel = "h1" }: { compact?: boolean; headingLevel?: "h1" | "h2" } = {}) {
@@ -113,7 +116,14 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
     if (item.kind === "percent") {
       setResize((current) => ({ ...current, mode: "percent", percent: item.percent ?? current.percent }));
     } else {
-      setResize((current) => ({ ...current, mode: "dimensions", width: item.width ?? current.width, height: item.height ?? current.height, widthOnly: false }));
+      setResize((current) => ({
+        ...current,
+        mode: "dimensions",
+        width: item.width ?? current.width,
+        height: item.height ?? current.height,
+        widthOnly: false,
+        ...(item.fit ? { fit: item.fit, maintainAspectRatio: true } : {}),
+      }));
     }
   }
 
@@ -271,6 +281,7 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
                     <button key={item.id} type="button" onClick={() => applyPreset(item.id)} aria-pressed={preset === item.id} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${preset === item.id ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>{item.label}</button>
                   ))}
                 </div>
+                {SIZE_PRESETS.find((item) => item.id === preset)?.note ? <p className="mt-1.5 rounded-lg border border-border bg-charcoal-800/50 px-2.5 py-2 text-[11px] leading-4 text-muted-foreground">{SIZE_PRESETS.find((item) => item.id === preset)!.note}</p> : null}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs font-medium text-muted-foreground">Resize by
@@ -279,8 +290,8 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
                 {resize.mode === "percent" ? <label className="text-xs font-medium text-muted-foreground">Scale (%)
                   <input type="number" min="1" max="500" value={resize.percent} disabled={busy} onChange={(event) => { editSize(); setResize((current) => ({ ...current, percent: Math.max(1, Math.min(500, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" />
                 </label> : <fieldset className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1"><legend className="sr-only">Resize dimensions</legend>
-                  <label className="text-xs font-medium text-muted-foreground">{resize.maintainAspectRatio ? resize.fit === "cover" ? "Frame width" : resize.widthOnly ? "Target width" : "Max width" : "Output width"}<input type="number" min="1" max="4096" value={resize.width} disabled={busy} onChange={(event) => { editSize(); setResize((current) => ({ ...current, width: Math.max(1, Math.min(4096, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>
-                  {!resize.widthOnly && <label className="text-xs font-medium text-muted-foreground">{resize.maintainAspectRatio ? resize.fit === "cover" ? "Frame height" : "Max height" : "Output height"}<input type="number" min="1" max="4096" value={resize.height} disabled={busy} onChange={(event) => { editSize(); setResize((current) => ({ ...current, height: Math.max(1, Math.min(4096, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>}
+                  <label className="text-xs font-medium text-muted-foreground">{resize.maintainAspectRatio ? resize.fit === "cover" || resize.fit === "pad" ? "Frame width" : resize.widthOnly ? "Target width" : "Max width" : "Output width"}<input type="number" min="1" max="4096" value={resize.width} disabled={busy} onChange={(event) => { editSize(); setResize((current) => ({ ...current, width: Math.max(1, Math.min(4096, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>
+                  {!resize.widthOnly && <label className="text-xs font-medium text-muted-foreground">{resize.maintainAspectRatio ? resize.fit === "cover" || resize.fit === "pad" ? "Frame height" : "Max height" : "Output height"}<input type="number" min="1" max="4096" value={resize.height} disabled={busy} onChange={(event) => { editSize(); setResize((current) => ({ ...current, height: Math.max(1, Math.min(4096, Number(event.target.value) || 1)) })); }} className="mt-1.5 h-11 w-full rounded-lg border border-border bg-charcoal-800 px-3 text-sm text-accent-ivory" /></label>}
                 </fieldset>}
               </div>
               {resize.mode === "dimensions" && <div className="space-y-2">
@@ -289,9 +300,10 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
                   <span className="block text-xs font-medium text-muted-foreground">Fit within the frame</span>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     <button type="button" onClick={() => { clearResults(); setResize((current) => ({ ...current, fit: "contain", widthOnly: current.widthOnly })); }} aria-pressed={(resize.fit ?? "contain") === "contain"} disabled={busy} className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${(resize.fit ?? "contain") === "contain" ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}>Fit inside</button>
+                    <button type="button" onClick={() => { clearResults(); setResize((current) => ({ ...current, fit: "pad", widthOnly: false })); }} aria-pressed={resize.fit === "pad"} disabled={busy} className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${resize.fit === "pad" ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}>Fit + white padding</button>
                     <button type="button" onClick={() => { clearResults(); setResize((current) => ({ ...current, fit: "cover", widthOnly: false })); }} aria-pressed={resize.fit === "cover"} disabled={busy} className={`min-h-10 rounded-lg border px-3 text-xs font-medium transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${resize.fit === "cover" ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}>Fill and crop</button>
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{(resize.fit ?? "contain") === "contain" ? "The whole image is kept and fits inside the bounds — nothing is cropped." : "The image fills the bounds completely; edges that don’t fit are cropped away."}</p>
+                  <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{(resize.fit ?? "contain") === "contain" ? "The whole image is kept and fits inside the bounds — nothing is cropped, and the output keeps its own proportions." : resize.fit === "pad" ? "The whole image is kept and padded to the exact size on white — the output matches the width and height exactly." : "The image fills the bounds completely; edges that don’t fit are cropped away."}</p>
                 </div>}
                 {resize.maintainAspectRatio && (resize.fit ?? "contain") === "contain" && <label className="ml-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={Boolean(resize.widthOnly)} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, widthOnly: event.target.checked })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Auto-calculate height from width <span className="block text-[11px]">Each image keeps its proportions; height is calculated separately per image.</span></span></label>}
                 {!resize.maintainAspectRatio && <p className="text-[11px] leading-4 text-muted-foreground">Exact width and height will be used; proportions may change.</p>}
