@@ -393,3 +393,10 @@ html[data-theme="light"] .hero-vignette {
   html { scroll-behavior: auto; }
   .hero-cursor-light { display: none; }
 }
+
+/* Stronger, consistent keyboard focus for image tool pages (WCAG 2.4.7 / 1.4.11). */
+.pf-tool-page :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--pf-cyan);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--pf-cyan) 22%, transparent);
+}

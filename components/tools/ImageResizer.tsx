@@ -231,12 +231,12 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
             </div>}
           </div>
 
-          <aside className="min-w-0 border-t border-border bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
+          <aside className="min-w-0 border-t border-white/10 bg-charcoal-800/60 p-5 backdrop-blur-md sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="text-xl font-semibold text-accent-ivory">{finished.length > 0 ? "Review resized images" : "Image queue"}</h2><p className="mt-1.5 text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 {(pendingCount > 0 || busy) && <button type="button" disabled={!format || busy || pendingCount === 0 || Boolean(targetError)} onClick={resizeBatch} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-45">{busy ? <><LoaderCircle size={16} className="animate-spin"/> Resizing…</> : `Resize ${pendingCount} ${pendingCount === 1 ? "image" : "images"}`}</button>}
-                {finished.length > 1 && <button type="button" onClick={downloadAll} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent-cyan/30 px-3 text-xs font-semibold text-accent-cyan hover:bg-accent-cyan/10"><ArrowDownToLine size={14}/> Download all</button>}
+                {finished.length > 0 && <button type="button" onClick={downloadAll} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><ArrowDownToLine size={16}/> {finished.length > 1 ? `Download all (${finished.length})` : "Download"}</button>}
                 {jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}
               </div>
             </div>

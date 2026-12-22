@@ -105,6 +105,19 @@ export default function ImageCompressor({ compact = false, variant = "compress",
   const mountedRef = useRef(false);
   const busy = jobs.some((job) => job.status === "working");
   const completed = jobs.filter((job) => job.status === "done");
+  function downloadAllResults() {
+    completed.forEach((job, index) => {
+      if (!job.outputUrl || !job.outputMime) return;
+      window.setTimeout(() => {
+        const anchor = document.createElement("a");
+        anchor.href = job.outputUrl!;
+        anchor.download = outputName(job.file.name, job.outputMime!, variant);
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }, index * 150);
+    });
+  }
   jobsRef.current = jobs;
 
   useEffect(() => {
@@ -393,12 +406,12 @@ export default function ImageCompressor({ compact = false, variant = "compress",
             <div className="mt-5 flex items-start gap-2 rounded-xl bg-accent-emerald/5 p-4 text-xs leading-5 text-muted-foreground"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-accent-emerald" /><span>Processed in this browser. Exported images omit embedded photo metadata.</span></div>
           </div>
 
-          <aside className="min-w-0 border-t border-white/10 bg-charcoal-900/20 p-5 sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto pf-thin-scrollbar">
+          <aside className="min-w-0 border-t border-white/10 bg-charcoal-800/60 p-5 backdrop-blur-md sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto pf-thin-scrollbar">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="text-balance text-xl font-semibold text-accent-ivory">{completed.length > 0 ? "4 Review and download" : "Image queue"}</h2><p className="mt-1.5 text-pretty text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2">{(pendingCount > 0 || busy) && <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-45">
                 {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <>{pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
-              </button> }{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div>
+              </button> }{completed.length > 0 && <button type="button" onClick={downloadAllResults} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><ArrowDownToLine size={16}/> {completed.length > 1 ? `Download all (${completed.length})` : "Download"}</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div>
             </div>
             {(completed.length > 0 || variant === "compress" && (sizeEstimate !== null || estimating)) && (() => {
               const completedInput = completed.reduce((sum, job) => sum + job.file.size, 0);

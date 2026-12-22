@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function BackgroundRemoverPage() {
   return <>
     <Navbar />
-    <main>
+    <main className="pf-tool-page">
       <ImageToolSwitcher initialMode="background" />
       <section className="border-t border-border bg-charcoal-900/40 px-4 py-12 sm:px-6">
         <article className="prose-pixel mx-auto max-w-3xl">
