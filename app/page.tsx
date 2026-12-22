@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Download, LockKeyhole, Palette, SlidersHorizontal, Sparkles, WandSparkles } from "lucide-react";
+import { ArrowRight, Crop, Download, Eraser, FileImage, FileText, LockKeyhole, Maximize2, Minimize2, Palette, QrCode, RefreshCw, Smartphone, SlidersHorizontal, Sparkles, Stamp, Star, Target, WandSparkles } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import AuroraBackdrop from "@/components/shared/AuroraBackdrop";
 import Footer from "@/components/shared/Footer";
@@ -83,6 +83,21 @@ const features = [
   { icon: WandSparkles, title: "A live, local preview", text: "See every adjustment in your browser. Your source image is not uploaded to Pixel Art Maker." },
   { icon: Download, title: "Take your art with you", text: "Download a PNG, a four-variant palette sheet, a pixel SVG, or code for common creative workflows." },
   { icon: LockKeyhole, title: "Privacy by design", text: "The editor works on-device, with no account required and no image-processing API call." },
+];
+
+const toolCards = [
+  { href: "/image-compressor", icon: Minimize2, title: "Image Compressor", text: "Shrink JPG, PNG or WebP with a quality slider or an exact size target." },
+  { href: "/compress-image-to-100kb", icon: Target, title: "Compress to 100 KB", text: "Exact-limit pages for 50, 100, 200 and 500 KB — built for forms." },
+  { href: "/image-resizer", icon: Maximize2, title: "Image Resizer", text: "Scale by percentage or exact pixels, batched, with an optional KB cap." },
+  { href: "/photo-signature-resizer", icon: FileImage, title: "Photo & Signature Resizer", text: "Exam-form presets, white padding and photo.jpg / signature.jpg names." },
+  { href: "/image-converter", icon: RefreshCw, title: "Image Converter", text: "Convert between JPG, PNG, WebP, AVIF, GIF and BMP, several at once." },
+  { href: "/heic-to-jpg", icon: Smartphone, title: "HEIC to JPG", text: "Turn iPhone HEIC photos into JPGs every form and printer accepts." },
+  { href: "/image-cropper", icon: Crop, title: "Image Cropper", text: "Set exact crop bounds, rotate and flip before you export." },
+  { href: "/image-watermark", icon: Stamp, title: "Watermark Studio", text: "Add a text watermark or brush one away — one workspace, both modes." },
+  { href: "/background-remover", icon: Eraser, title: "Background Remover", text: "Erase backgrounds on-device and download a transparent PNG." },
+  { href: "/favicon-maker", icon: Star, title: "Favicon Maker", text: "Turn a logo into a ready-to-use favicon set for your website." },
+  { href: "/pdf-compressor", icon: FileText, title: "PDF Compressor", text: "Shrink PDF files right in your browser — nothing gets uploaded." },
+  { href: "/qr-code-generator", icon: QrCode, title: "QR Code Generator", text: "Create QR codes for links and text, styled and ready to download." },
 ];
 
 const organizationSchema = {
@@ -194,6 +209,27 @@ export default function HomePage() {
         </section>
 
         <AdSlot placement="home.mid" />
+
+        <section id="image-tools" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="scroll-reveal max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Beyond pixel art</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Handy image tools, same privacy.</h2>
+              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">The editor is the star — but everyday image chores deserve the same care. Every tool here runs in your browser: no accounts, no uploads, no waiting.</p>
+            </div>
+            <div className="scroll-reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {toolCards.map(({ href, icon: Icon, title, text }) => (
+                <Link key={href} href={href} className="glass-surface group rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent-cyan/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Icon size={18} aria-hidden="true" /></span>
+                  <h3 className="mt-3 text-sm font-semibold text-accent-ivory">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent-cyan">Open tool <ArrowRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" /></span>
+                </Link>
+              ))}
+            </div>
+            <p className="scroll-reveal mt-6 text-sm leading-6 text-muted-foreground">Prefer to learn first? The <Link href="/guides" className="text-accent-cyan hover:underline">guides</Link> cover compression for forms, photo and signature sizes, dithering, export formats and more.</p>
+          </div>
+        </section>
 
         <section className="px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-4xl">
