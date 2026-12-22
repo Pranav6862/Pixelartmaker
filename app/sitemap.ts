@@ -35,10 +35,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms",
   ];
   const now = new Date();
-  return pages.map((path, index) => ({
+  const coreTools = new Set([
+    "/3d-pixel-art",
+    "/pixel-art-editor",
+    "/image-compressor",
+    "/image-resizer",
+    "/image-converter",
+    "/image-cropper",
+    "/favicon-maker",
+    "/background-remover",
+    "/pdf-compressor",
+  ]);
+  const infoPages = new Set(["/about", "/contact", "/privacy", "/terms"]);
+  return pages.map((path) => ({
     url: `${configuredUrl}${path}`,
     lastModified: now,
-    changeFrequency: index === 0 ? "weekly" : "monthly",
-    priority: index === 0 ? 1 : index < 3 ? 0.8 : 0.4,
+    changeFrequency: path === "" || coreTools.has(path) ? "weekly" : infoPages.has(path) ? "yearly" : "monthly",
+    priority: path === "" ? 1 : coreTools.has(path) ? 0.9 : path.startsWith("/guides") ? 0.7 : 0.3,
   }));
 }
