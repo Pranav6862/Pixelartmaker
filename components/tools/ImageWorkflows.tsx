@@ -37,10 +37,10 @@ export default function ImageWorkflows({ initialMode = "compress", headingLevel 
     return () => window.removeEventListener("hashchange", syncMode);
   }, [initialMode, pathname]);
 
-  const tabClass = (selected: boolean) => `flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-center text-[11px] font-medium leading-tight transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-3 sm:text-xs lg:whitespace-nowrap lg:px-3.5 ${selected ? "border-white/10 bg-charcoal-700 text-accent-ivory shadow-sm" : "border-transparent text-muted-foreground hover:text-accent-ivory"}`;
+  const tabClass = (selected: boolean) => `glass-seg flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-center text-[11px] font-medium leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-3 sm:text-xs lg:whitespace-nowrap lg:px-3.5 ${selected ? "text-accent-ivory" : "text-muted-foreground hover:text-accent-ivory"}`;
   return <>
     <nav aria-label="Image tools" className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-6">
-      <ul className="glass-surface mx-auto grid max-w-6xl grid-cols-2 gap-1 rounded-xl p-1.5 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="glass-surface glass-deck mx-auto grid max-w-6xl grid-cols-2 gap-1 rounded-2xl p-2 sm:grid-cols-3 lg:grid-cols-6">
         {modes.map(({ id, label, href, icon: Icon }) => (
           <li key={id}>
             <Link id={`${id}-tab`} href={href} onClick={() => setMode(id)} aria-current={mode === id ? "page" : undefined} className={tabClass(mode === id)}>
