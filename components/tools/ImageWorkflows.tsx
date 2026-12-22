@@ -50,11 +50,11 @@ export default function ImageWorkflows({ initialMode = "compress", headingLevel 
         ))}
       </ul>
     </nav>
-    <div role="tabpanel" aria-label="Compress" id="compress-panel" hidden={mode !== "compress"}><ImageCompressor compact headingLevel={mode === "compress" ? headingLevel : "h2"} /></div>
-    <div role="tabpanel" aria-label="Resize" id="resize-panel" hidden={mode !== "resize"}><ImageResizer compact headingLevel={mode === "resize" ? headingLevel : "h2"} /></div>
-    <div role="tabpanel" aria-label="Convert" id="convert-panel" hidden={mode !== "convert"}><ImageCompressor compact variant="convert" headingLevel={mode === "convert" ? headingLevel : "h2"} /></div>
-    <div role="tabpanel" aria-label="Crop & flip" id="crop-panel" hidden={mode !== "crop"}><ImageCropper headingLevel={mode === "crop" ? headingLevel : "h2"} /></div>
-    <div role="tabpanel" aria-label="Favicon" id="favicon-panel" hidden={mode !== "favicon"}><FaviconMaker headingLevel={mode === "favicon" ? headingLevel : "h2"} /></div>
-    <div role="tabpanel" aria-label="Remove background" id="background-panel" hidden={mode !== "background"}><BackgroundRemover headingLevel={mode === "background" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="compress-tab" id="compress-panel" hidden={mode !== "compress"}><ImageCompressor compact headingLevel={mode === "compress" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="resize-tab" id="resize-panel" hidden={mode !== "resize"}><ImageResizer compact headingLevel={mode === "resize" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="convert-tab" id="convert-panel" hidden={mode !== "convert"}><ImageCompressor compact variant="convert" headingLevel={mode === "convert" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="crop-tab" id="crop-panel" hidden={mode !== "crop"}><ImageCropper headingLevel={mode === "crop" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="favicon-tab" id="favicon-panel" hidden={mode !== "favicon"}><FaviconMaker headingLevel={mode === "favicon" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="background-tab" id="background-panel" hidden={mode !== "background"}><BackgroundRemover headingLevel={mode === "background" ? headingLevel : "h2"} /></div>
   </>;
 }
