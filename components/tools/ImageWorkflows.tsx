@@ -43,7 +43,7 @@ export default function ImageWorkflows({ initialMode = "compress", headingLevel 
       <ul className="glass-surface mx-auto grid max-w-6xl grid-cols-2 gap-1 rounded-xl p-1.5 sm:grid-cols-3 lg:grid-cols-6">
         {modes.map(({ id, label, href, icon: Icon }) => (
           <li key={id}>
-            <Link id={`${id}-tab`} href={href} prefetch={true} aria-current={mode === id ? "page" : undefined} className={tabClass(mode === id)}>
+            <Link id={`${id}-tab`} href={href} onClick={() => setMode(id)} aria-current={mode === id ? "page" : undefined} className={tabClass(mode === id)}>
               <Icon size={16} aria-hidden="true" /><span>{label}</span>
             </Link>
           </li>
