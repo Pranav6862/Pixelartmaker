@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import ToolLanding from "@/components/marketing/ToolLanding";
-import WatermarkRemover from "@/components/tools/WatermarkRemover";
+import WatermarkStudio from "@/components/tools/WatermarkStudio";
 
 export const metadata: Metadata = {
   title: "Watermark Remover — Remove Watermarks from Photos Online, Free",
@@ -52,7 +52,7 @@ export default function WatermarkRemoverPage() {
             { href: "/background-remover", label: "Background remover", text: "Cut out the subject entirely and export a transparent PNG." },
           ]}
         >
-          <WatermarkRemover headingLevel="h2" />
+          <WatermarkStudio initialView="remove" headingLevel="h2" />
         </ToolLanding>
       </main>
       <Footer />

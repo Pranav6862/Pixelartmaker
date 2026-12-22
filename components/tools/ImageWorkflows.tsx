@@ -8,7 +8,7 @@ import ImageCompressor from "@/components/tools/ImageCompressor";
 import ImageResizer from "@/components/tools/ImageResizer";
 import ImageCropper from "@/components/tools/ImageCropper";
 import FaviconMaker from "@/components/tools/FaviconMaker";
-import ImageWatermark from "@/components/tools/ImageWatermark";
+import WatermarkStudio from "@/components/tools/WatermarkStudio";
 import BackgroundRemover from "@/components/tools/BackgroundRemover";
 
 export type ToolMode = "compress" | "resize" | "convert" | "crop" | "watermark" | "favicon" | "background";
@@ -56,7 +56,7 @@ export default function ImageWorkflows({ initialMode = "compress", headingLevel 
     <div role="region" aria-labelledby="resize-tab" id="resize-panel" hidden={mode !== "resize"}><ImageResizer compact headingLevel={mode === "resize" ? headingLevel : "h2"} /></div>
     <div role="region" aria-labelledby="convert-tab" id="convert-panel" hidden={mode !== "convert"}><ImageCompressor compact variant="convert" headingLevel={mode === "convert" ? headingLevel : "h2"} initialFormat={initialFormat} /></div>
     <div role="region" aria-labelledby="crop-tab" id="crop-panel" hidden={mode !== "crop"}><ImageCropper headingLevel={mode === "crop" ? headingLevel : "h2"} /></div>
-    <div role="region" aria-labelledby="watermark-tab" id="watermark-panel" hidden={mode !== "watermark"}><ImageWatermark headingLevel={mode === "watermark" ? headingLevel : "h2"} /></div>
+    <div role="region" aria-labelledby="watermark-tab" id="watermark-panel" hidden={mode !== "watermark"}><WatermarkStudio headingLevel={mode === "watermark" ? headingLevel : "h2"} /></div>
     <div role="region" aria-labelledby="favicon-tab" id="favicon-panel" hidden={mode !== "favicon"}><FaviconMaker headingLevel={mode === "favicon" ? headingLevel : "h2"} /></div>
     <div role="region" aria-labelledby="background-tab" id="background-panel" hidden={mode !== "background"}><BackgroundRemover headingLevel={mode === "background" ? headingLevel : "h2"} /></div>
   </>;
