@@ -24,7 +24,7 @@ export default function ImageWatermarkPage() {
           <h2>Keep it readable, keep it honest</h2>
           <p>A watermark protects shared images best when it is visible but not distracting: 60–80% opacity and a size around 5–15% of the image width work well. PNG output preserves transparency in the source; JPEG output flattens the image on a white background and suits photos.</p>
           <h2>Continue editing</h2>
-          <p>Before watermarking, use the <Link href="/image-cropper">image cropper</Link> to frame the photo or the <Link href="/image-resizer">image resizer</Link> for exact dimensions. To reduce the finished file for email or an upload form, open the <Link href="/image-compressor">image compressor</Link>.</p>
+          <p>Before watermarking, use the <Link href="/image-cropper">image cropper</Link> to frame the photo or the <Link href="/image-resizer">image resizer</Link> for exact dimensions. To reduce the finished file for email or an upload form, open the <Link href="/image-compressor">image compressor</Link>. And if you ever need one gone again — yours or a stray date stamp — the <Link href="/watermark-remover">watermark remover</Link> rebuilds the area from its surroundings.</p>
         </article>
       </section>
     </main>

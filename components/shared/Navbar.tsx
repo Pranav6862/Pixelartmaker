@@ -23,6 +23,7 @@ const toolGroups: { heading: string; links: { href: string; label: string }[] }[
     links: [
       { href: "/image-cropper", label: "Image Cropper" },
       { href: "/image-watermark", label: "Watermark Image" },
+      { href: "/watermark-remover", label: "Watermark Remover" },
       { href: "/background-remover", label: "Background Remover" },
       { href: "/favicon-maker", label: "Favicon Maker" },
     ],
@@ -54,6 +55,7 @@ export default function Navbar() {
     routePath.startsWith("/favicon-") ||
     routePath.startsWith("/background-") ||
     routePath.startsWith("/qr-") ||
+    routePath.startsWith("/watermark-") ||
     routePath.startsWith("/compress-image-") ||
     routePath.startsWith("/heic-to-") ||
     routePath.startsWith("/webp-to-") ||
