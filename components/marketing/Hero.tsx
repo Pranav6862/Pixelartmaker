@@ -141,10 +141,10 @@ export default function Hero() {
               <Sparkles size={16} /> Open pixel editor <ArrowRight size={16} />
             </Link>
             <Link
-              href="#examples"
+              href="/image-compressor"
               className="glass-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-accent-ivory"
             >
-              View examples <ArrowRight size={15} />
+              Image tools <ArrowRight size={15} />
             </Link>
           </div>
 
