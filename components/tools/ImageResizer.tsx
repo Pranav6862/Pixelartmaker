@@ -197,7 +197,7 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
           ))}
         </ol>
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
-          <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
+          <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-5rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
             {jobs.length > 0 ? <label className="relative mb-3 flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-charcoal-900/40 px-4 text-sm text-accent-ivory hover:border-accent-cyan/60"><span>+ Add more images</span><span className="text-xs text-muted-foreground">{jobs.length} / {MAX_BATCH_FILES} queued</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp" multiple disabled={busy || jobs.length >= MAX_BATCH_FILES} onChange={onChoose} aria-label="Add more images to resize" className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"/></label> : <div onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop} className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition sm:p-9 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"}`}>
               <div className="pointer-events-none mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan"><Upload size={22}/></div>
@@ -210,7 +210,7 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
             </div>}
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0"/>{notice}</p>}
 
-            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto">
+            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-3 rounded-2xl border border-border bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto pf-thin-scrollbar overscroll-contain">
               <div className="flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">2</span><h2>Configure resize</h2></div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="text-xs font-medium text-muted-foreground">Resize by
@@ -225,13 +225,12 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
               </div>
               {resize.mode === "dimensions" && <div className="space-y-2"><label className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={resize.maintainAspectRatio} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, maintainAspectRatio: event.target.checked, widthOnly: event.target.checked ? current.widthOnly : false })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Lock aspect ratio and fit within the bounds. Smaller images won’t be enlarged.</span></label>{resize.maintainAspectRatio && <label className="ml-6 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><input type="checkbox" checked={Boolean(resize.widthOnly)} disabled={busy} onChange={(event) => { clearResults(); setResize((current) => ({ ...current, widthOnly: event.target.checked })); }} className="mt-0.5 h-4 w-4 accent-accent-cyan"/><span>Auto-calculate height from width <span className="block text-[11px]">Each image keeps its proportions; height is calculated separately per image.</span></span></label>}{!resize.maintainAspectRatio && <p className="text-[11px] leading-4 text-muted-foreground">Exact width and height will be used; proportions may change.</p>}</div>}
               <div className="rounded-xl border border-border bg-charcoal-800/50 p-3">
-                <label htmlFor="resizer-target" className="text-sm font-semibold text-accent-ivory">Target maximum file size <span className="font-normal text-muted-foreground">(optional)</span></label>
+                <label htmlFor="resizer-target" className="text-sm font-semibold text-accent-ivory">Max file size <span className="font-normal text-muted-foreground">(optional)</span></label>
                 <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
                   <input id="resizer-target" type="number" min={targetUnit === "KB" ? 5 : 0.005} max={targetUnit === "KB" ? 20480 : 20} step="any" value={targetSize} disabled={busy} onChange={(event) => { clearResults(); setTargetSize(event.target.value); }} placeholder="e.g. 50" aria-invalid={Boolean(targetError)} className="h-11 min-w-0 rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory" />
                   <select aria-label="Target file size unit" value={targetUnit} disabled={busy} onChange={(event) => { clearResults(); setTargetUnit(event.target.value as "KB" | "MB"); }} className="h-11 rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory"><option>KB</option><option>MB</option></select>
                 </div>
-                {targetError ? <p role="alert" className="mt-1 text-[11px] text-accent-orange">{targetError}</p> : <p className="mt-1 text-[11px] leading-4 text-muted-foreground">A best-effort cap. Dimensions stay fixed.</p>}
-                {targetSize.trim() && !targetError && <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Dimensions will stay fixed while quality is adjusted (minimum 65%). PNG preserves transparency but cannot use lossy quality reduction.</p>}
+                {targetError ? <p role="alert" className="mt-1 text-[11px] text-accent-orange">{targetError}</p> : targetSize.trim() ? <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Dimensions stay fixed while quality is adjusted (minimum 65%). PNG preserves transparency but cannot use lossy quality reduction.</p> : <p className="mt-1 text-[11px] leading-4 text-muted-foreground">A best-effort cap. Dimensions stay fixed.</p>}
               </div>
               <div>
                 <label htmlFor="resizer-format" className="text-sm font-semibold text-accent-ivory">Output format</label>
@@ -244,7 +243,7 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
             </div>}
           </div>
 
-          <aside className="min-w-0 border-t border-white/10 bg-charcoal-800/60 p-5 backdrop-blur-md sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
+          <aside className="min-w-0 border-t border-white/10 bg-charcoal-800/60 p-5 backdrop-blur-md sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto pf-thin-scrollbar overscroll-contain">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="text-xl font-semibold text-accent-ivory">{finished.length > 0 ? "Review resized images" : "Image queue"}</h2><p className="mt-1.5 text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2">
