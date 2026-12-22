@@ -2,7 +2,7 @@
 
 import { countUsage } from "@/lib/usage-counter";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { AlertCircle, ArrowDownToLine, FileImage, LoaderCircle, ShieldCheck, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, ArrowDownToLine, CheckCircle2, FileImage, LoaderCircle, ShieldCheck, Trash2, Upload, X } from "lucide-react";
 import {
   inputMime,
   MAX_BATCH_FILES,
@@ -325,6 +325,19 @@ export default function ImageCompressor({ compact = false, variant = "compress",
       </header>
 
       <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-2xl border border-border bg-charcoal-800">
+        <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
+          {[
+            { label: "Add images", state: jobs.length ? "done" : "current" },
+            { label: "Adjust settings", state: completed.length > 0 ? "done" : jobs.length ? "current" : "todo" },
+            { label: "Download", state: completed.length > 0 ? "current" : "todo" },
+          ].map((step, index) => (
+            <li key={step.label} aria-current={step.state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${step.state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : step.state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+              {step.state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+              <span>{step.label}</span>
+              <span className="sr-only">{step.state === "done" ? "(done)" : step.state === "current" ? "(current step)" : ""}</span>
+            </li>
+          ))}
+        </ol>
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
           <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
@@ -408,7 +421,7 @@ export default function ImageCompressor({ compact = false, variant = "compress",
 
           <aside className="min-w-0 border-t border-white/10 bg-charcoal-800/60 p-5 backdrop-blur-md sm:p-8 xl:p-9 lg:border-l lg:border-t-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto pf-thin-scrollbar">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><h2 className="text-balance text-xl font-semibold text-accent-ivory">{completed.length > 0 ? "4 Review and download" : "Image queue"}</h2><p className="mt-1.5 text-pretty text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
+              <div><h2 className="text-balance text-xl font-semibold text-accent-ivory">{completed.length > 0 ? "Review and download" : "Image queue"}</h2><p className="mt-1.5 text-pretty text-sm text-muted-foreground">{jobs.length ? `${jobs.length} of ${MAX_BATCH_FILES} · ${formatBytes(totalInput)} selected` : "Select images in the upload panel to see previews and results here."}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2">{(pendingCount > 0 || busy) && <button type="button" aria-live="polite" disabled={!format || busy || pendingCount === 0} onClick={processQueue} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-45">
                 {busy ? <><LoaderCircle size={17} className="animate-spin" /> {variant === "convert" ? "Converting" : "Compressing"} {activeCount} of {jobs.filter((job) => job.status === "ready" || job.status === "error").length}…</> : <>{pendingCount ? `${variant === "convert" ? "Convert" : "Compress"} ${pendingCount} ${pendingCount === 1 ? "image" : "images"}` : jobs.length ? "No images ready" : `Add images to ${variant === "convert" ? "convert" : "compress"}`}</>}
               </button> }{completed.length > 0 && <button type="button" onClick={downloadAllResults} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><ArrowDownToLine size={16}/> {completed.length > 1 ? `Download all (${completed.length})` : "Download"}</button>}{jobs.length > 0 && <button type="button" disabled={busy} onClick={clearQueue} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-medium text-muted-foreground transition hover:text-accent-orange disabled:opacity-40"><Trash2 size={14}/> Clear files</button>}</div>
