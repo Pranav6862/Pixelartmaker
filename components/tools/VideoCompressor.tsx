@@ -1,0 +1,440 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { CheckCircle2, Download, Film, LoaderCircle, Square, X } from "lucide-react";
+import ImageFilePicker from "@/components/tools/ImageFilePicker";
+
+type VideoMeta = { name: string; width: number; height: number; duration: number; size: number };
+type Format = "auto" | "mp4" | "webm";
+
+const MAX_MB = 200;
+const ACCEPT = "video/mp4,video/webm,video/quicktime";
+const TARGET_PRESETS_MB = [16, 25, 50, 100];
+const SCALES: { value: string; label: string }[] = [
+  { value: "100", label: "100%" },
+  { value: "75", label: "75%" },
+  { value: "50", label: "50%" },
+  { value: "25", label: "25%" },
+];
+const FPS_OPTIONS: { value: string; label: string }[] = [
+  { value: "source", label: "Keep" },
+  { value: "30", label: "30" },
+  { value: "24", label: "24" },
+  { value: "15", label: "15" },
+];
+const AUDIO_BITRATES = [128, 96, 64];
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function formatTime(seconds: number) {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function even(n: number) {
+  return Math.max(2, Math.round(n / 2) * 2);
+}
+
+function pickMimeType(format: Format): string | null {
+  const mp4 = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4"];
+  const webm = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const list = format === "mp4" ? mp4 : format === "webm" ? webm : [...mp4, ...webm];
+  if (typeof MediaRecorder === "undefined") return null;
+  return list.find((type) => MediaRecorder.isTypeSupported(type)) ?? null;
+}
+
+export default function VideoCompressor({ headingLevel = "h1", layout = "full" }: { headingLevel?: "h1" | "h2"; layout?: "full" | "panel" } = {}) {
+  const [meta, setMeta] = useState<VideoMeta | null>(null);
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [targetMB, setTargetMB] = useState("");
+  const [quality, setQuality] = useState(65);
+  const [scale, setScale] = useState("100");
+  const [fps, setFps] = useState("source");
+  const [format, setFormat] = useState<Format>("auto");
+  const [keepAudio, setKeepAudio] = useState(true);
+  const [audioKbps, setAudioKbps] = useState(128);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState<{ url: string; size: number; mime: string } | null>(null);
+  const cancelRef = useRef(false);
+
+  const mp4Supported = typeof MediaRecorder !== "undefined" && pickMimeType("mp4") !== null;
+  const webmSupported = typeof MediaRecorder !== "undefined" && pickMimeType("webm") !== null;
+
+  useEffect(() => {
+    return () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (result) URL.revokeObjectURL(result.url);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const clearResult = () => {
+    if (result) URL.revokeObjectURL(result.url);
+    setResult(null);
+    setProgress(0);
+  };
+
+  const handleFile = (file: File) => {
+    if (!/^video\//.test(file.type)) {
+      setNotice("Choose an MP4, WebM or MOV video.");
+      return;
+    }
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setNotice(`That file is over ${MAX_MB} MB. Choose a smaller video.`);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = () => {
+      setObjectUrl((old) => {
+        if (old) URL.revokeObjectURL(old);
+        return url;
+      });
+      setMeta({ name: file.name, width: probe.videoWidth, height: probe.videoHeight, duration: probe.duration, size: file.size });
+      setNotice("");
+      clearResult();
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(url);
+      setNotice("This browser can't decode that video. Try re-exporting it as MP4.");
+    };
+    probe.src = url;
+  };
+
+  const clearVideo = () => {
+    cancelRef.current = true;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    setObjectUrl(null);
+    setMeta(null);
+    clearResult();
+    setNotice("");
+    setBusy(false);
+    setProgress(0);
+  };
+
+  const targetBytes = targetMB.trim() ? Number(targetMB) * 1024 * 1024 : 0;
+  const scaleRatio = Number(scale) / 100;
+  const outWidth = meta ? even(meta.width * scaleRatio) : 0;
+  const outHeight = meta ? even(meta.height * scaleRatio) : 0;
+  const effectiveFps = fps === "source" ? 30 : Number(fps); // used for bitrate math only
+  const audioBps = keepAudio ? audioKbps * 1000 : 0;
+  const estimatedVideoBps = meta
+    ? targetBytes > 0
+      ? Math.max(150_000, (targetBytes * 8) / meta.duration - audioBps)
+      : outWidth * outHeight * effectiveFps * (0.04 + (quality / 100) * 0.11)
+    : 0;
+
+  const compress = async () => {
+    if (!meta || !objectUrl || busy) return;
+    const mimeType = pickMimeType(format);
+    if (!mimeType) {
+      setNotice("This browser can't record video in the selected format.");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    clearResult();
+    cancelRef.current = false;
+    setProgress(0);
+
+    const video = document.createElement("video");
+    video.src = objectUrl;
+    video.playsInline = true;
+    video.style.display = "none";
+    document.body.appendChild(video);
+
+    let audioContext: AudioContext | null = null;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        video.onloadedmetadata = () => resolve();
+        video.onerror = () => reject(new Error("decode"));
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outWidth;
+      canvas.height = outHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas is not available in this browser.");
+      const canvasStream = canvas.captureStream(fps === "source" ? 30 : Number(fps));
+      const tracks = [...canvasStream.getVideoTracks()];
+
+      if (keepAudio) {
+        // Route the element's audio through WebAudio so it is captured without
+        // playing out loud: the source is connected only to the recorder.
+        const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioContext = new AudioCtor();
+        await audioContext.resume();
+        const source = audioContext.createMediaElementSource(video);
+        const destination = audioContext.createMediaStreamDestination();
+        source.connect(destination);
+        tracks.push(...destination.stream.getAudioTracks());
+      } else {
+        video.muted = true;
+      }
+
+      const stream = new MediaStream(tracks);
+      const recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: Math.round(estimatedVideoBps),
+        audioBitsPerSecond: keepAudio ? audioKbps * 1000 : undefined,
+      });
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunks.push(event.data);
+      };
+
+      const finished = new Promise<Blob>((resolve) => {
+        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+      });
+
+      let drawing = true;
+      let lastProgress = -1;
+      const draw = () => {
+        if (!drawing) return;
+        ctx.drawImage(video, 0, 0, outWidth, outHeight);
+        const fraction = meta.duration > 0 ? Math.min(1, video.currentTime / meta.duration) : 0;
+        if (fraction - lastProgress >= 0.005) {
+          lastProgress = fraction;
+          setProgress(fraction);
+        }
+        const rvfc = (video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback;
+        if (rvfc) rvfc.call(video, draw);
+        else requestAnimationFrame(draw);
+      };
+
+      video.currentTime = 0;
+      await new Promise<void>((resolve) => {
+        video.onseeked = () => resolve();
+      });
+      recorder.start(500);
+      draw();
+      await video.play();
+      await new Promise<void>((resolve) => {
+        video.onended = () => resolve();
+      });
+      drawing = false;
+      recorder.stop();
+      const blob = await finished;
+
+      if (cancelRef.current) return;
+      const url = URL.createObjectURL(blob);
+      setResult({ url, size: blob.size, mime: mimeType });
+      setProgress(1);
+    } catch {
+      if (!cancelRef.current) setNotice("The video could not be compressed in this browser. Try another file or format.");
+    } finally {
+      cancelRef.current = false;
+      setBusy(false);
+      video.onended = null;
+      video.onseeked = null;
+      video.pause();
+      video.remove();
+      if (audioContext) void audioContext.close();
+    }
+  };
+
+  const cancel = () => {
+    cancelRef.current = true;
+  };
+
+  const download = () => {
+    if (!result || !meta) return;
+    const anchorEl = document.createElement("a");
+    const base = meta.name.replace(/\.[^.]+$/, "");
+    anchorEl.href = result.url;
+    anchorEl.download = `${base}-compressed.${result.mime.includes("mp4") ? "mp4" : "webm"}`;
+    anchorEl.click();
+  };
+
+  const saved = meta && result ? Math.max(0, Math.round((1 - result.size / meta.size) * 100)) : 0;
+  const selectClass = "h-10 w-full rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory focus:border-accent-cyan/60 focus:outline-none";
+  const toggleClass = (active: boolean) => `min-h-10 rounded-lg border px-3 text-xs font-medium transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${active ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`;
+
+  const stepState = (index: number): "done" | "current" | "todo" => {
+    if (index === 0) return meta ? "done" : "current";
+    return meta ? "current" : "todo";
+  };
+
+  const panel = (
+    <section id="video-compressor-tool" aria-label="Video compressor" className="glass-surface mt-10 rounded-2xl border border-border">
+      <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
+        {["Add video", "Adjust settings", "Download"].map((label, index) => {
+          const state = stepState(index);
+          return (
+            <li key={label} aria-current={state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+              {state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+              <span>{label}</span>
+              <span className="sr-only">{state === "done" ? "(done)" : state === "current" ? "(current step)" : ""}</span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)] lg:gap-8">
+        <div className="space-y-5">
+          <div>
+            <p className="text-sm font-semibold text-accent-ivory">1. Add a video</p>
+            <p className="mt-1 text-xs text-muted-foreground">The original stays untouched — you download a smaller copy.</p>
+          </div>
+          <ImageFilePicker
+            accept={ACCEPT}
+            title={meta ? "Choose a different video" : "Choose a video"}
+            description={`MP4, WebM or MOV · up to ${MAX_MB} MB`}
+            onFile={handleFile}
+            actionLabel="Add video"
+            replaceLabel="Replace video"
+            fileInfo={meta ? { name: meta.name, meta: `${meta.width} × ${meta.height} · ${formatTime(meta.duration)} · ${formatBytes(meta.size)}` } : undefined}
+            onClear={clearVideo}
+          />
+          {notice ? <p role="alert" className="text-xs text-red-400">{notice}</p> : null}
+
+          {meta ? (
+            <>
+              <div>
+                <p className="text-sm font-semibold text-accent-ivory">2. Adjust the output</p>
+                <p className="mt-1 text-xs text-muted-foreground">Aim at a file size or a quality — the preview below shows the settings that will be used.</p>
+              </div>
+
+              <div>
+                <span className="block text-xs font-medium text-muted-foreground">Target size (optional)</span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {TARGET_PRESETS_MB.map((preset) => (
+                    <button key={preset} type="button" onClick={() => { clearResult(); setTargetMB(String(preset)); }} aria-pressed={targetMB === String(preset)} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition ${targetMB === String(preset) ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>
+                      {preset} MB
+                    </button>
+                  ))}
+                  <label className="ml-1 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <input type="number" min={1} max={MAX_MB} step="any" value={targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target size in megabytes" className="h-9 w-20 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-right text-xs tabular-nums text-accent-ivory [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                    MB
+                  </label>
+                  {targetMB ? (
+                    <button type="button" onClick={() => { clearResult(); setTargetMB(""); }} disabled={busy} className="inline-flex h-9 items-center gap-1 rounded-full px-2 text-[11px] text-muted-foreground hover:text-accent-ivory"><X size={12} /> Clear</button>
+                  ) : null}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{targetBytes > 0 ? `Quality drops to fit the cap — roughly ${Math.round(estimatedVideoBps / 1000)} kbps for this ${formatTime(meta.duration)} video.` : "Without a target, the quality slider decides the bitrate."}</p>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                  <label htmlFor="video-quality">Quality</label>
+                  <span className="tabular-nums">{quality}% · ≈ {Math.round(estimatedVideoBps / 1000)} kbps</span>
+                </div>
+                <input id="video-quality" type="range" min={20} max={96} step={1} value={quality} disabled={busy || targetBytes > 0} onChange={(event) => { clearResult(); setQuality(Number(event.target.value)); }} className="pf-slider mt-1.5 w-full" style={{ "--value": `${((quality - 20) / 76) * 100}%` } as CSSProperties} />
+                <span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <span className="block text-xs font-medium text-muted-foreground">Resolution</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {SCALES.map((option) => (
+                      <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
+                    ))}
+                  </div>
+                  {meta && scale !== "100" ? <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</p> : null}
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-muted-foreground">Frame rate</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {FPS_OPTIONS.map((option) => (
+                      <button key={option.value} type="button" onClick={() => { clearResult(); setFps(option.value); }} aria-pressed={fps === option.value} disabled={busy} className={toggleClass(fps === option.value)}>{option.label}</button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="video-format" className="text-xs font-medium text-muted-foreground">Output format</label>
+                  <select id="video-format" value={format} disabled={busy} onChange={(event) => { clearResult(); setFormat(event.target.value as Format); }} className={`${selectClass} mt-1.5`}>
+                    <option value="auto">Auto (best for this browser)</option>
+                    <option value="mp4" disabled={!mp4Supported}>MP4 · H.264{mp4Supported ? "" : " (not supported)"}</option>
+                    <option value="webm" disabled={!webmSupported}>WebM · VP9{webmSupported ? "" : " (not supported)"}</option>
+                  </select>
+                </div>
+                <div>
+                  <span className="block text-xs font-medium text-muted-foreground">Audio</span>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    <button type="button" onClick={() => { clearResult(); setKeepAudio(true); }} aria-pressed={keepAudio} disabled={busy} className={toggleClass(keepAudio)}>Keep</button>
+                    <button type="button" onClick={() => { clearResult(); setKeepAudio(false); }} aria-pressed={!keepAudio} disabled={busy} className={toggleClass(!keepAudio)}>Remove</button>
+                    {keepAudio ? (
+                      <select aria-label="Audio bitrate" value={audioKbps} disabled={busy} onChange={(event) => { clearResult(); setAudioKbps(Number(event.target.value)); }} className="h-10 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-xs text-accent-ivory">
+                        {AUDIO_BITRATES.map((kbps) => <option key={kbps} value={kbps}>{kbps} kbps</option>)}
+                      </select>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              {busy ? (
+                <div className="space-y-2 rounded-xl border border-accent-cyan/30 bg-accent-cyan/5 p-4">
+                  <div className="flex items-center justify-between text-xs text-accent-ivory">
+                    <span className="inline-flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> Compressing at playback speed…</span>
+                    <span className="tabular-nums">{formatTime(progress * meta.duration)} / {formatTime(meta.duration)}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-charcoal-800"><div className="h-full rounded-full bg-accent-cyan transition-all" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+                  <button type="button" onClick={cancel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-accent-orange"><Square size={12} /> Cancel</button>
+                </div>
+              ) : (
+                <button type="button" onClick={compress} disabled={!meta} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
+                  Compress video
+                </button>
+              )}
+            </>
+          ) : null}
+        </div>
+
+        <div className="flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/40 p-5 text-center sm:min-h-[24rem] sm:p-7">
+          <p className="self-start text-sm font-semibold text-accent-ivory">3. Preview and download</p>
+          <div className="flex flex-1 flex-col items-center justify-center">
+            {meta ? (
+              result ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+                    <span className="rounded-lg border border-border px-3 py-1.5 tabular-nums text-muted-foreground">{formatBytes(meta.size)}</span>
+                    <span aria-hidden="true" className="text-muted-foreground">→</span>
+                    <span className="rounded-lg border border-accent-emerald/40 bg-accent-emerald/10 px-3 py-1.5 font-semibold tabular-nums text-accent-emerald">{formatBytes(result.size)}</span>
+                    <span className="rounded-lg border border-accent-emerald/40 bg-accent-emerald/10 px-3 py-1.5 text-xs font-semibold text-accent-emerald">saved {saved}%</span>
+                  </div>
+                  <video src={result.url} controls className="mt-4 max-h-[22rem] w-auto max-w-full rounded-xl border border-border" />
+                  <button type="button" onClick={download} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
+                    <Download size={16} aria-hidden="true" /> Download compressed video
+                  </button>
+                  <p className="mt-2 text-[11px] text-muted-foreground">Saved as {meta.name.replace(/\.[^.]+$/, "")}-compressed.{result.mime.includes("mp4") ? "mp4" : "webm"}</p>
+                </>
+              ) : (
+                <>
+                  {objectUrl ? <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" /> : null}
+                  <p className="mt-3 text-xs text-muted-foreground">{busy ? "Compressing — the result will appear here." : "Adjust the settings, then press Compress video."}</p>
+                </>
+              )
+            ) : (
+              <>
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Film size={22} aria-hidden="true" /></div>
+                <p className="mt-4 text-sm font-medium text-accent-ivory">Add a video to begin</p>
+                <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The preview, output size estimate and download button will show up here.</p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+  if (layout === "panel") return panel;
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+      <header className="mx-auto max-w-7xl pt-8 text-left">
+        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Compress videos online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Compress videos online</h2>}
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Shrink MP4 and WebM files to a target size or quality, right in your browser. Free, private and no sign-up.</p>
+      </header>
+      {panel}
+    </div>
+  );
+}
