@@ -20,6 +20,8 @@ const articles = [
   { href: "/guides/image-to-3d-voxel-stl-glb", category: "3D exporting", title: "Convert an image to a 3D voxel model", description: "Turn a converted image into a rotatable block-style model and choose GLB, OBJ or STL for your next tool." },
   { href: "/guides/photo-to-minecraft-pixel-art-obj", category: "Game-art workflow", title: "Photo to Minecraft-style pixel art and OBJ", description: "Create a block-art reference and OBJ mesh, with clear notes on what the export does and does not generate." },
   { href: "/guides/image-to-css-pixel-art-generator", category: "Web exporting", title: "Image to CSS pixel art generator", description: "Create a CSS snippet for displaying a converted pixel-art image on the web." },
+  { href: "/guides/photo-and-signature-size", category: "Files & forms", title: "Photo and signature size for online applications", description: "Common size rules for application forms, and a crop–compress–check workflow that avoids rejections." },
+  { href: "/guides/compress-image-for-forms", category: "Files & forms", title: "How to compress an image for an online form", description: "Fit a photo into a form's KB limit with target-size compression — and fix the errors that block uploads." },
 ];
 
 export default function GuidesIndexPage() {
