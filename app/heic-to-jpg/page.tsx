@@ -6,11 +6,11 @@ import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
   title: "HEIC to JPG — Convert iPhone Photos Online, Free & Private",
-  description: "Turn iPhone HEIC photos into JPGs that every website, form and printer accepts. Free, batch-friendly and processed in your browser — your photos never upload.",
+  description: "Convert iPhone HEIC photos to JPG in your browser — no upload, no software. Batch up to 10 files from iCloud, AirDrop or a camera roll and keep the originals untouched.",
   alternates: { canonical: "/heic-to-jpg" },
   openGraph: {
     title: "HEIC to JPG — Convert iPhone Photos Online, Free & Private",
-    description: "Turn iPhone HEIC photos into JPGs every website accepts. Free and processed in your browser — photos never upload.",
+    description: "iPhone HEIC photos, converted to JPG right in your browser. Private, batch-friendly, nothing to install.",
     url: "/heic-to-jpg",
     type: "website",
   },
