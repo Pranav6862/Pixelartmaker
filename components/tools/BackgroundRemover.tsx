@@ -163,7 +163,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
             <div className="checkerboard flex min-h-72 flex-1 flex-col items-center justify-center rounded-lg border border-white/10 p-4 text-center">
               {resultUrl ? (
                 <>
-                  <img src={resultUrl} alt="Background-removed transparent PNG preview" className="max-h-64 max-w-full object-contain" />
+                  <img key={resultUrl} src={resultUrl} alt="Background-removed transparent PNG preview" className="pf-reveal max-h-64 max-w-full object-contain" />
                   <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><Download size={16} aria-hidden="true" />Download PNG</a>
                   <p className="mt-2 text-[11px] text-muted-foreground">Saved as {fileName}-no-background.png</p>
                 </>

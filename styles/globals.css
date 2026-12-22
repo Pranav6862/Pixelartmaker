@@ -400,3 +400,13 @@ html[data-theme="light"] .hero-vignette {
   outline-offset: 3px;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--pf-cyan) 22%, transparent);
 }
+
+/* Clip-path reveal for finished previews (CSS only, no animation library). */
+@keyframes pf-clip-reveal {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.pf-reveal { animation: pf-clip-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .pf-reveal { animation: none; }
+}
