@@ -30,7 +30,7 @@ export default function ImageCompressorPage() {
   return (
     <>
       <Navbar />
-      <main>
+      <main className="pf-tool-page">
         <ImageToolSwitcher initialMode="compress" />
         <section className="border-t border-border bg-charcoal-900/40 px-4 py-12 sm:px-6">
           <div className="prose-pixel mx-auto max-w-3xl">
