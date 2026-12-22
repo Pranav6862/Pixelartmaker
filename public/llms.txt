@@ -24,9 +24,19 @@
 
 ## Image and PDF utilities
 
-- [Image tools workspace](./image-compressor): compress, resize, convert, crop and flip images, or generate a favicon icon pack. Files are processed in the browser. Some formats depend on browser decoder/encoder support.
+- [Image tools workspace](./image-compressor): compress, resize, convert, crop and flip images, stamp text watermarks, or generate a favicon icon pack. Files are processed in the browser. Some formats depend on browser decoder/encoder support.
 - [Image compressor](./image-compressor): compress batches of static images with output size estimates based on the selected settings. Animated GIF inputs are rejected rather than silently flattened.
 - [Image resizer](./image-resizer): resize static images by dimensions or percentage and download the result.
+- [Watermark image](./image-watermark): stamp text over a photo with position, size, opacity, rotation and color controls; export PNG or JPEG.
+- [QR code generator](./qr-code-generator): generate QR codes from links or text, customize size, error correction and colors, download PNG or SVG.
+- [Compress image to 50KB](./compress-image-to-50kb) / [100KB](./compress-image-to-100kb) / [200KB](./compress-image-to-200kb) / [500KB](./compress-image-to-500kb): target-size presets for forms and uploads that cap file size.
+- [HEIC to JPG](./heic-to-jpg): convert iPhone HEIC photos to universally accepted JPGs in the browser.
+- [WebP to PNG](./webp-to-png) · [JPG to PNG](./jpg-to-png) · [PNG to WebP](./png-to-webp): format-pair conversions with transparency preserved where the target format supports it.
 - [PDF tools](./image-compressor): select the PDF tab for image-to-PDF, PDF compression/optimization, merging, page extraction and PDF-to-image rendering. Processing is local in the browser.
+
+## Forms and files guides
+
+- [Photo and signature size for online applications](./guides/photo-and-signature-size): common upload-size rules for application forms and a crop–compress–check workflow that avoids rejections.
+- [How to compress an image for an online form](./guides/compress-image-for-forms): fit a photo into a form's KB limit with target-size compression and fix common upload errors.
 - Crop and favicon tools are available in the shared [image workspace](./image-compressor); they do not have separate standalone routes. PDF tools share the [image and PDF workspace](./image-compressor), with a focused [PDF compressor route](./pdf-compressor) that opens directly on that task.
 - [PDF compressor](./pdf-compressor): a focused entry to the PDF workspace’s local, lossless structural optimizer. It does not resample page images, and keeps the original bytes if optimization would increase the file size. PDF tools still run in the shared workspace; this route opens that workspace directly on PDF compression. Crop and favicon tools remain available from the image tools tab.

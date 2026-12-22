@@ -11,15 +11,26 @@ const groups = [
     ],
   },
   {
-    heading: "Image & PDF",
+    heading: "Image tools",
     links: [
       { href: "/image-compressor", label: "Image Compressor" },
       { href: "/image-resizer", label: "Image Resizer" },
       { href: "/image-converter", label: "Image Converter" },
       { href: "/image-cropper", label: "Image Cropper" },
+      { href: "/image-watermark", label: "Watermark Image" },
       { href: "/favicon-maker", label: "Favicon Maker" },
       { href: "/background-remover", label: "Background Remover" },
-      { href: "/pdf-compressor", label: "PDF Compressor" },
+    ],
+  },
+  {
+    heading: "Convert & generate",
+    links: [
+      { href: "/heic-to-jpg", label: "HEIC to JPG" },
+      { href: "/webp-to-png", label: "WebP to PNG" },
+      { href: "/png-to-webp", label: "PNG to WebP" },
+      { href: "/jpg-to-png", label: "JPG to PNG" },
+      { href: "/qr-code-generator", label: "QR Code Generator" },
+      { href: "/pdf-compressor", label: "PDF tools" },
     ],
   },
   {
@@ -49,7 +60,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {groups.map((group) => (
             <div key={group.heading}>
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-ivory">{group.heading}</p>

@@ -2,11 +2,13 @@
 export type UsageTool =
   | "pixel_art" | "pixel_art_3d" | "image_compression" | "image_resize"
   | "image_conversion" | "image_crop" | "favicon_generation"
+  | "image_watermark" | "qr_generation"
   | "pdf_conversion" | "pdf_compression" | "pdf_merge" | "pdf_extraction";
 
 const allowedTools = new Set<UsageTool>([
   "pixel_art", "pixel_art_3d", "image_compression", "image_resize",
-  "image_conversion", "image_crop", "favicon_generation", "pdf_conversion",
+  "image_conversion", "image_crop", "favicon_generation",
+  "image_watermark", "qr_generation", "pdf_conversion",
   "pdf_compression", "pdf_merge", "pdf_extraction",
 ]);
 

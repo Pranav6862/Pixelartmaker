@@ -86,14 +86,14 @@ function revokeResult(job: Job) {
   if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
 }
 
-export default function ImageCompressor({ compact = false, variant = "compress", headingLevel = "h1" }: { compact?: boolean; variant?: "compress" | "convert"; headingLevel?: "h1" | "h2" } = {}) {
+export default function ImageCompressor({ compact = false, variant = "compress", headingLevel = "h1", initialTargetKB, initialFormat }: { compact?: boolean; variant?: "compress" | "convert"; headingLevel?: "h1" | "h2"; initialTargetKB?: number; initialFormat?: OutputMime } = {}) {
   const formatSelectId = variant === "convert" ? "convert-format" : "compress-format";
   const [jobs, setJobs] = useState<Job[]>([]);
   const [availableFormats, setAvailableFormats] = useState<OutputMime[]>([]);
-  const [format, setFormat] = useState<OutputMime | null>(null);
-  const [mode, setMode] = useState<CompressionMode>("quality");
+  const [format, setFormat] = useState<OutputMime | null>(initialFormat ?? null);
+  const [mode, setMode] = useState<CompressionMode>(initialTargetKB ? "target" : "quality");
   const [quality, setQuality] = useState(variant === "convert" ? 92 : 82);
-  const [targetKB, setTargetKB] = useState(200);
+  const [targetKB, setTargetKB] = useState(initialTargetKB ?? 200);
   const [resize, setResize] = useState<ResizeSettings>(emptyResize);
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState("");
@@ -126,7 +126,7 @@ export default function ImageCompressor({ compact = false, variant = "compress",
       if (cancelled) return;
       const choices = variant === "convert" ? [...formats, "image/svg+xml" as OutputMime] : formats;
       setAvailableFormats(choices);
-      setFormat(formats.includes("image/webp") ? "image/webp" : formats[0] ?? null);
+      setFormat(initialFormat && choices.includes(initialFormat) ? initialFormat : formats.includes("image/webp") ? "image/webp" : formats[0] ?? null);
     }).catch(() => {
       if (!cancelled) setNotice("Could not check this browser’s image encoders. Try a current version of Chrome, Safari, Firefox, or Edge.");
     });
