@@ -115,7 +115,7 @@ export default function HomePage() {
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Everything the toolkit includes.</h2>
               <p className="mt-4 max-w-xl leading-7 text-muted-foreground">More than a converter: tune the grid and palette, remove backgrounds, spin the result in 3D, and export in the format your project needs.</p>
             </div>
-            <div className="scroll-reveal mt-8 overflow-hidden rounded-2xl border border-white/5 bg-charcoal-800/45">
+            <div className="scroll-reveal glass-surface mt-8 overflow-hidden rounded-2xl">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">Pixel Art Maker features, settings and export formats</caption>
                 <thead>
@@ -146,8 +146,8 @@ export default function HomePage() {
             </div>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, text }, index) => (
-                <article key={title} className="scroll-reveal rounded-2xl border border-white/5 bg-charcoal-800 p-6 transition hover:-translate-y-0.5 hover:border-accent-cyan/25" data-reveal-delay={index * 80}>
-                  <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Icon size={19} /></span>
+                <article key={title} className="scroll-reveal glass-surface group rounded-2xl p-6 transition duration-300 hover:-translate-y-1 hover:border-accent-cyan/35 hover:shadow-[0_20px_50px_rgba(0,0,0,0.28),0_0_0_1px_rgba(56,199,213,0.12)]" data-reveal-delay={index * 80}>
+                  <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-accent-cyan/20 to-accent-emerald/15 text-accent-cyan shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-300 group-hover:scale-105"><Icon size={19} /></span>
                   <h3 className="text-base font-semibold text-accent-ivory">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
                 </article>
@@ -183,8 +183,8 @@ export default function HomePage() {
                 ["02", "Tune the pixel look", "Adjust pixel size, palette limit and palette preset. Use dithering when a gradient needs a little more texture."],
                 ["03", "Compare and export", "Check the original against the result, then download a PNG, palette sheet, SVG or code snippet."],
               ].map(([number, title, text]) => (
-                <li key={number} className="flex gap-4 rounded-2xl border border-white/8 bg-charcoal-800/70 p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-white/15 sm:p-6">
-                  <span className="h-fit rounded-lg border border-accent-cyan/25 bg-accent-cyan/10 px-2.5 py-1 font-mono text-xs text-accent-cyan">{number}</span>
+                <li key={number} className="glass-surface flex gap-4 rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent-cyan/25 sm:p-6">
+                  <span className="h-fit rounded-lg border border-accent-cyan/30 bg-gradient-to-br from-accent-cyan/15 to-accent-emerald/10 px-2.5 py-1 font-mono text-xs font-semibold text-accent-cyan">{number}</span>
                   <div><h3 className="font-semibold text-accent-ivory">{title}</h3><p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p></div>
                 </li>
               ))}
@@ -202,8 +202,8 @@ export default function HomePage() {
             </div>
             <div className="space-y-2">
               {faqs.map((faq, index) => (
-                <details key={faq.question} className="group scroll-reveal rounded-xl border border-white/5 bg-charcoal-800 px-5 py-4" data-reveal-delay={index * 60}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-accent-ivory marker:hidden">{faq.question}<span className="text-accent-cyan transition group-open:rotate-45">+</span></summary>
+                <details key={faq.question} className="group scroll-reveal glass-surface rounded-xl px-5 py-4 transition hover:border-accent-cyan/25" data-reveal-delay={index * 60}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-accent-ivory marker:hidden">{faq.question}<span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-cyan/10 text-accent-cyan transition duration-200 group-open:rotate-45">+</span></summary>
                   <p className="max-w-3xl pt-3 text-sm leading-6 text-muted-foreground">{faq.answer}</p>
                 </details>
               ))}
@@ -212,11 +212,12 @@ export default function HomePage() {
         </section>
 
         <section className="px-4 pb-20 sm:px-6">
-          <div className="scroll-reveal mx-auto max-w-7xl overflow-hidden rounded-3xl border border-accent-cyan/20 bg-charcoal-800 px-6 py-12 text-center sm:px-10 sm:py-16">
+          <div className="scroll-reveal glass-surface relative mx-auto max-w-7xl overflow-hidden rounded-3xl border-accent-cyan/25 px-6 py-12 text-center sm:px-10 sm:py-16">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(56,199,213,0.14),transparent_65%),radial-gradient(50%_60%_at_80%_100%,rgba(64,195,148,0.09),transparent_65%)]" />
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan">Your next idea, in pixels</p>
-            <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Transform images into stunning pixel art</h2>
+            <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Transform images into stunning pixel art</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-muted-foreground">Use the free editor to try a few settings and export the artwork you want to keep.</p>
-            <Link href="/pixel-art-editor" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-5 text-sm font-semibold text-charcoal-900 transition hover:brightness-110">Start creating <ArrowRight size={16} /></Link>
+            <Link href="/pixel-art-editor" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-6 text-sm font-semibold text-charcoal-900 shadow-[0_0_28px_rgba(46,230,214,0.22),inset_0_1px_0_rgba(255,255,255,0.35)] transition hover:-translate-y-0.5 hover:brightness-110">Start creating <ArrowRight size={16} /></Link>
           </div>
         </section>
         </ScrollAnimations>

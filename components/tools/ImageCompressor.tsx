@@ -168,14 +168,15 @@ export default function ImageCompressor({ compact = false, variant = "compress",
         for (const job of eligible) {
           const result = await previewReduceImage(job.file, settings);
           if (cancelled) return;
+          const estimatedBytes = Math.min(job.file.size, result.blob.size * result.estimateScale);
           input += job.file.size;
-          output += Math.min(job.file.size, result.blob.size * result.estimateScale);
+          output += estimatedBytes;
           if (mode === "target" && result.targetMet === false) targetMisses += 1;
           const url = URL.createObjectURL(result.blob);
           setPreviewResults((current) => {
             const previous = current[job.id];
             if (previous) URL.revokeObjectURL(previous.url);
-            return { ...current, [job.id]: { url, bytes: result.blob.size * result.estimateScale, width: result.width, height: result.height, targetMet: result.targetMet } };
+            return { ...current, [job.id]: { url, bytes: estimatedBytes, width: result.width, height: result.height, targetMet: result.targetMet } };
           });
         }
         if (!cancelled) setSizeEstimate({ input, output, targetMisses });
@@ -324,7 +325,7 @@ export default function ImageCompressor({ compact = false, variant = "compress",
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{variant === "convert" ? "Convert HEIC, WebP, PNG, JPG and AVIF in your browser. Create a true traced SVG vector when needed; files stay on your device." : "Choose your quality or target size, compare the result, then download."}</p>
       </header>
 
-      <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="mt-10 rounded-2xl border border-border bg-charcoal-800">
+      <section aria-label={variant === "convert" ? "Image format converter" : "Image compressor"} aria-busy={busy} className="glass-surface mt-10 rounded-2xl">
         <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
           {[
             { label: "Add images", state: jobs.length ? "done" : "current" },
@@ -339,7 +340,7 @@ export default function ImageCompressor({ compact = false, variant = "compress",
           ))}
         </ol>
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
-          <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
+          <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:self-start" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
             {jobs.length > 0 ? <label className="relative mb-3 flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-dashed border-white/10 bg-charcoal-900/40 px-4 text-sm text-accent-ivory hover:border-accent-cyan/60"><span>+ Add more images</span><span className="text-xs text-muted-foreground">{jobs.length} / {MAX_BATCH_FILES} queued</span><input type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.heic,.heif,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif" multiple disabled={busy || jobs.length >= MAX_BATCH_FILES} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" onChange={onChoose} aria-label="Add more images" /></label> : <div
               onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
@@ -358,7 +359,7 @@ export default function ImageCompressor({ compact = false, variant = "compress",
 
             {notice && <p role="status" className="mt-3 flex items-start gap-2 text-xs text-accent-orange"><AlertCircle size={15} className="mt-0.5 shrink-0" />{notice}</p>}
 
-            {jobs.length > 0 && <div className="mt-3 min-h-0 space-y-4 rounded-2xl border border-white/10 bg-charcoal-900/35 p-4 sm:p-5 lg:flex-1 lg:overflow-y-auto pf-thin-scrollbar">
+            {jobs.length > 0 && <div className="mt-3 space-y-4 rounded-2xl border border-white/10 bg-charcoal-900/45 p-4 sm:p-5">
               {variant === "convert" && <p className="text-xs leading-5 text-muted-foreground">Choose the format you need. Your original image stays unchanged; common inputs are detected automatically.</p>}
               <div>
                 <label htmlFor={formatSelectId} className="text-sm font-semibold text-accent-ivory">Output format</label>
@@ -374,6 +375,8 @@ export default function ImageCompressor({ compact = false, variant = "compress",
                   <div className="flex items-center justify-between gap-2"><label htmlFor="compress-quality" className="text-xs font-medium text-muted-foreground">Compression quality</label><output htmlFor="compress-quality" className="font-semibold tabular-nums text-xs text-accent-ivory">{quality}%</output></div>
                   <input id="compress-quality" aria-valuetext={`${quality}% quality; higher values keep more detail and produce larger files`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="mt-1 h-2 w-full cursor-pointer accent-accent-cyan disabled:cursor-not-allowed disabled:opacity-50"/>
                   <span className="flex justify-between text-[10px] text-muted-foreground"><span>Smaller file</span><span>Higher quality</span></span>
+                  <input id="compress-quality" dir="rtl" aria-valuetext={`${quality}% quality; higher values keep more detail and produce larger files`} type="range" min="30" max="96" step="1" value={quality} disabled={busy || !format} onChange={(event) => updateQuality(Number(event.target.value))} className="pf-slider mt-1"/>
+                  <span className="flex justify-between text-[10px] text-muted-foreground"><span>Higher quality</span><span>Smaller file</span></span>
                   {variant === "compress" && <div role="group" aria-label="Compression quality presets" className="grid grid-cols-3 gap-2 pt-1">{QUALITY_PRESETS.map((preset) => <button key={preset.value} type="button" disabled={busy} aria-label={`${preset.description}, ${preset.value}% quality`} aria-pressed={quality === preset.value} onClick={() => updateQuality(preset.value)} className={`flex min-h-[4.5rem] flex-col items-center justify-between rounded-lg border px-2 py-2.5 text-center transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan active:scale-[0.98] disabled:opacity-50 ${quality === preset.value ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 bg-charcoal-900/40 text-muted-foreground hover:border-accent-cyan/40 hover:bg-charcoal-800/60 hover:text-accent-ivory"}`}><span className="flex min-h-8 items-center justify-center text-balance text-xs font-medium leading-tight">{preset.label}</span><span className="mt-1.5 block text-sm font-semibold tabular-nums leading-none">{preset.value}%</span></button>)}</div>}
                   <p className="text-pretty text-[10px] leading-4 text-muted-foreground">Choose a preset, then fine-tune with the slider.</p>
                 </div>}
@@ -381,8 +384,8 @@ export default function ImageCompressor({ compact = false, variant = "compress",
                 {format === "image/bmp" && <p className="text-xs leading-5 text-muted-foreground">BMP is lossless and uncompressed. Choose WebP or JPEG for smaller files.</p>}
                 {format === "image/gif" && <p className="text-xs leading-5 text-muted-foreground">GIF is saved as one still image with a limited color palette.</p>}
                 <div className="space-y-3 rounded-xl border border-white/10 bg-charcoal-800/55 p-4">
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5">
-                    <label htmlFor="target-output-kb" className="text-sm font-medium leading-snug text-accent-ivory">Target output size</label>
+                  <div className="flex items-center justify-between gap-3">
+                    <label htmlFor="target-output-kb" className="text-sm font-medium leading-snug text-accent-ivory whitespace-nowrap">Target size</label>
                     <div className="flex items-center gap-2">
                       <input id="target-output-kb" aria-label="Target output size in kilobytes" type="number" min="5" max="20000" value={targetKB} disabled={!canTarget || busy} onFocus={() => { if (mode !== "target" && canTarget) updateMode("target"); }} onChange={(event) => updateTarget(Number(event.target.value))} className="h-9 w-24 rounded-lg border border-white/10 bg-charcoal-900/70 px-2.5 text-right text-sm tabular-nums text-accent-ivory disabled:opacity-45" />
                       <span className="text-xs text-muted-foreground">KB</span>
