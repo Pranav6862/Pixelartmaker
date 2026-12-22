@@ -11,9 +11,10 @@ export type ResizeSettings = {
   /**
    * How the image meets the target box in dimensions mode: "contain" fits
    * inside the bounds without cropping (default), "cover" fills the bounds and
-   * center-crops the overflow. Ignored in percent mode and with widthOnly.
+   * center-crops the overflow, "pad" fits the whole image and pads the output
+   * to the exact bounds on white. Ignored in percent mode and with widthOnly.
    */
-  fit?: "contain" | "cover";
+  fit?: "contain" | "cover" | "pad";
 };
 export type ReductionSettings = {
   format: OutputMime;
@@ -200,6 +201,11 @@ export function resizedDimensions(width: number, height: number, settings: Resiz
     // Cover fills the box exactly (upscaling if needed); drawAt center-crops.
     return { width: requestedWidth, height: requestedHeight };
   }
+  if ((settings.fit === "cover" || settings.fit === "pad") && !settings.widthOnly) {
+    // Cover fills the box exactly (drawAt center-crops); pad outputs the exact
+    // box with the image fitted inside on white. Both may upscale.
+    return { width: requestedWidth, height: requestedHeight };
+  }
   if (settings.maintainAspectRatio) {
     const scale = Math.min(1, requestedWidth / width, settings.widthOnly ? 1 : requestedHeight / height);
     return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
@@ -295,8 +301,16 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, w, h);
       }
-      const cover = settings.resize.fit === "cover" && settings.resize.mode === "dimensions" && settings.resize.maintainAspectRatio && !settings.resize.widthOnly;
-      if (cover) {
+      const resizeFit = settings.resize.fit;
+      const exactBox = resizeFit !== undefined && settings.resize.mode === "dimensions" && settings.resize.maintainAspectRatio && !settings.resize.widthOnly;
+      if (exactBox && resizeFit === "pad") {
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, w, h);
+        const padScale = Math.min(w / bitmap.width, h / bitmap.height);
+        const dw = bitmap.width * padScale;
+        const dh = bitmap.height * padScale;
+        context.drawImage(bitmap, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else if (exactBox && resizeFit === "cover") {
         const coverScale = Math.max(w / bitmap.width, h / bitmap.height);
         const sw = w / coverScale;
         const sh = h / coverScale;
