@@ -15,6 +15,7 @@ const groups = [
     links: [
       { href: "/image-compressor", label: "Image Compressor" },
       { href: "/image-resizer", label: "Image Resizer" },
+      { href: "/photo-signature-resizer", label: "Photo & Signature Resizer" },
       { href: "/image-converter", label: "Image Converter" },
       { href: "/image-cropper", label: "Image Cropper" },
       { href: "/image-watermark", label: "Watermark Image" },

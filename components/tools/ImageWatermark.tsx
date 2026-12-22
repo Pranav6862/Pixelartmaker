@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CheckCircle2, Download, Stamp, X } from "lucide-react";
+import { CheckCircle2, Download, Eye, EyeOff, Stamp, X } from "lucide-react";
 import { countUsage } from "@/lib/usage-counter";
 import ImageFilePicker from "@/components/tools/ImageFilePicker";
 
@@ -26,6 +26,7 @@ const inputClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal
 
 export default function ImageWatermark({ headingLevel = "h1", layout = "full" }: { headingLevel?: "h1" | "h2"; layout?: "full" | "panel" } = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const detailRef = useRef<HTMLCanvasElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const previewUrlsRef = useRef<string[]>([]);
 
@@ -38,6 +39,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
   const [rotation, setRotation] = useState(0);
   const [color, setColor] = useState("#ffffff");
   const [outputMime, setOutputMime] = useState<"image/png" | "image/jpeg">("image/png");
+  const [compareOriginal, setCompareOriginal] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -47,9 +49,9 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
     };
   }, []);
 
-  const draw = () => {
+  const draw = (options?: { target?: HTMLCanvasElement; forceWatermark?: boolean }) => {
     const source = imageRef.current;
-    const canvas = canvasRef.current;
+    const canvas = options?.target ?? canvasRef.current;
     if (!source || !canvas) return;
     canvas.width = source.naturalWidth;
     canvas.height = source.naturalHeight;
@@ -60,30 +62,50 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     ctx.drawImage(source, 0, 0);
+
     const label = text.trim();
-    if (!label) return;
-    ctx.save();
-    ctx.globalAlpha = Math.min(Math.max(opacity, 0), 100) / 100;
-    ctx.fillStyle = color;
     const fontSize = Math.max((sizePct / 100) * canvas.width, 8);
-    ctx.font = `600 ${fontSize}px "Inter Variable", Inter, system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
     const pad = canvas.width * 0.04;
-    const half = ctx.measureText(label).width / 2;
-    const x = anchor.col === "l" ? half + pad : anchor.col === "r" ? canvas.width - half - pad : canvas.width / 2;
-    const y = anchor.row === "t" ? fontSize / 2 + pad : anchor.row === "b" ? canvas.height - fontSize / 2 - pad : canvas.height / 2;
-    ctx.translate(x, y);
-    ctx.rotate((rotation * Math.PI) / 180);
-    ctx.fillText(label, 0, 0);
-    ctx.restore();
+    let x = canvas.width / 2;
+    let y = anchor.row === "t" ? fontSize / 2 + pad : anchor.row === "b" ? canvas.height - fontSize / 2 - pad : canvas.height / 2;
+    if (label) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(Math.max(opacity, 0), 100) / 100;
+      ctx.fillStyle = color;
+      ctx.font = `600 ${fontSize}px "Inter Variable", Inter, system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const half = ctx.measureText(label).width / 2;
+      x = anchor.col === "l" ? half + pad : anchor.col === "r" ? canvas.width - half - pad : canvas.width / 2;
+      if (!compareOriginal || options?.forceWatermark) {
+        ctx.translate(x, y);
+        ctx.rotate((rotation * Math.PI) / 180);
+        ctx.fillText(label, 0, 0);
+      }
+      ctx.restore();
+    }
+
+    // Detail inset: a 1:1 crop around the watermark so the result is legible
+    // even when the full preview scales a large photo down. Skipped when
+    // drawing to a temporary export canvas.
+    const detail = options?.target ? null : detailRef.current;
+    if (detail) {
+      const sw = Math.min(canvas.width, Math.max(Math.round(fontSize * 5.5), 200));
+      const sh = Math.min(canvas.height, Math.max(Math.round(fontSize * 2.4), 90));
+      const sx = Math.max(0, Math.min(canvas.width - sw, Math.round(x - sw / 2)));
+      const sy = Math.max(0, Math.min(canvas.height - sh, Math.round(y - sh / 2)));
+      detail.width = sw;
+      detail.height = sh;
+      const dctx = detail.getContext("2d");
+      if (dctx) dctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+    }
   };
 
   useEffect(() => {
     draw();
     // Redraw whenever a control changes; `image` tracks readiness via ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image, text, anchor, sizePct, opacity, rotation, color, outputMime]);
+  }, [image, text, anchor, sizePct, opacity, rotation, color, outputMime, compareOriginal]);
 
   const handleFile = (file: File) => {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
@@ -110,7 +132,11 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
     const canvas = canvasRef.current;
     if (!canvas || !image) return;
     setBusy(true);
-    canvas.toBlob((blob) => {
+    // Export always carries the watermark — even while "Show original" is on,
+    // which draws to a temporary canvas so the compare view stays put.
+    const exportCanvas = compareOriginal ? document.createElement("canvas") : canvas;
+    if (compareOriginal) draw({ target: exportCanvas, forceWatermark: true });
+    exportCanvas.toBlob((blob) => {
       setBusy(false);
       if (!blob) {
         setNotice("The export could not be created. Try again.");
@@ -131,6 +157,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
     imageRef.current = null;
     setImage(null);
     setNotice("");
+    setCompareOriginal(false);
     const canvas = canvasRef.current;
     if (canvas) {
       canvas.width = 0;
@@ -158,7 +185,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
           })}
         </ol>
 
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
           <div className="space-y-5">
             <div>
               <p className="text-sm font-semibold text-accent-ivory">1. Add an image</p>
@@ -238,11 +265,24 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
           </div>
 
           <div className="flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/40 p-5 text-center sm:min-h-[24rem] sm:p-7">
-            <p className="self-start text-sm font-semibold text-accent-ivory">3. Preview and download</p>
+            <div className="flex w-full items-center justify-between gap-3">
+              <p className="text-sm font-semibold text-accent-ivory">3. Preview and download</p>
+              {image ? (
+                <button type="button" onClick={() => setCompareOriginal((value) => !value)} aria-pressed={compareOriginal}
+                  className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${compareOriginal ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-border text-muted-foreground hover:text-accent-ivory"}`}>
+                  {compareOriginal ? <Eye size={13} aria-hidden="true" /> : <EyeOff size={13} aria-hidden="true" />}
+                  {compareOriginal ? "Show watermark" : "Show original"}
+                </button>
+              ) : null}
+            </div>
             <div className="flex flex-1 flex-col items-center justify-center">
               {image ? (
                 <>
-                  <canvas ref={canvasRef} className="max-h-[24rem] w-auto max-w-full object-contain" aria-label="Watermarked preview" />
+                  <canvas ref={canvasRef} className="max-h-[26rem] w-auto max-w-full object-contain" aria-label={compareOriginal ? "Original preview" : "Watermarked preview"} />
+                  <div className="mt-4 w-full">
+                    <p className="text-left text-[11px] font-medium text-muted-foreground">{compareOriginal ? "Original at 100%" : "Watermark at 100%"}</p>
+                    <canvas ref={detailRef} className="mt-1.5 max-h-24 w-auto max-w-full rounded-lg border border-border bg-charcoal-900/60" aria-label="Zoomed detail preview" />
+                  </div>
                   <button type="button" onClick={download} disabled={busy} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-wait disabled:opacity-60">
                     {busy ? "Exporting…" : <><Download size={16} aria-hidden="true" /> Download watermarked image</>}
                   </button>
@@ -252,7 +292,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
                 <>
                   <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Stamp size={22} aria-hidden="true" /></div>
                   <p className="mt-4 text-sm font-medium text-accent-ivory">Add an image to begin</p>
-                  <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The watermarked preview will show up here.</p>
+                  <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The watermarked preview and a 100% detail view will show up here.</p>
                 </>
               )}
             </div>
