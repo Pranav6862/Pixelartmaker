@@ -7,7 +7,7 @@ import { Sparkles } from "lucide-react";
 /** Navbar call-to-action. Hidden inside the editor — the tool is already open. */
 export default function NavbarCta() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/pixel-art-editor") || pathname?.startsWith("/dashboard") || pathname === "/image-compressor") return null;
+  if (pathname?.startsWith("/pixel-art-editor") || pathname?.startsWith("/dashboard")) return null;
   return (
     <Link
       href="/pixel-art-editor"
