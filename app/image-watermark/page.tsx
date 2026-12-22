@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -7,8 +8,8 @@ import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 const description = "Add a text watermark to an image online — position, size, opacity and color controls with a live preview. Free and processed in your browser.";
 
 export const metadata: Metadata = {
-  title: "Watermark Image – Add Text Watermarks Online",
-  description,
+  title: "Watermark Image - Add Text Watermarks Online",
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/image-watermark" } : undefined,
 };
 

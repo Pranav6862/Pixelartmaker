@@ -6,8 +6,8 @@ import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
-  title: "Floyd–Steinberg Dithering Explained",
-  description: "Learn how Floyd–Steinberg error diffusion works, when it helps a pixel-art conversion and how to avoid a noisy result.",
+  title: "Floyd-Steinberg Dithering Explained",
+  description: "Learn how Floyd-Steinberg error diffusion works, when it helps a pixel-art conversion and how to avoid a noisy result.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/floyd-steinberg-dithering" } : undefined,
 };
 

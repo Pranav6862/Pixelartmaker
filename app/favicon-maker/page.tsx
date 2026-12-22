@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -7,8 +8,8 @@ import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 const description = "Generate a favicon ICO and a ZIP of multi-size PNG app icons from a logo or image. Preview and process the files locally in your browser.";
 
 export const metadata: Metadata = {
-  title: "Favicon Generator – Create ICO and PNG Icons",
-  description,
+  title: "Favicon Generator - Create ICO and PNG Icons",
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/favicon-maker" } : undefined,
 };
 

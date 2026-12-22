@@ -5,11 +5,11 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import PhotoSignatureResizer from "@/components/tools/PhotoSignatureResizer";
 
 export const metadata: Metadata = {
-  title: "Photo & Signature Resizer — Exact Pixel Sizes for Exam Forms",
-  description: "Resize photos and signatures to the exact pixels Indian application forms ask for — passport, exam photo and signature presets, white padding, and photo.jpg / signature.jpg naming. Free and private.",
+  title: "Photo & Signature Resizer - Exact Pixel Sizes for Exam Forms",
+  description: "Resize photos and signatures to the exact pixels Indian application forms ask for - passport, exam photo and signature presets, white padding, and photo.jpg / signature.jpg naming. Free and private.",
   alternates: { canonical: "/photo-signature-resizer" },
   openGraph: {
-    title: "Photo & Signature Resizer — Exact Pixel Sizes for Exam Forms",
+    title: "Photo & Signature Resizer - Exact Pixel Sizes for Exam Forms",
     description: "Resize photos and signatures to the exact pixels application forms ask for. Free and processed in your browser.",
     url: "/photo-signature-resizer",
     type: "website",

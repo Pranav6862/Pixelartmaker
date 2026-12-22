@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -7,21 +8,21 @@ import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 const description = "Reduce JPEG, PNG, WebP, AVIF, GIF, and BMP image sizes online with browser-supported compression, resizing, and previews. Files stay on your device.";
 
 export const metadata: Metadata = {
-  title: "Image Compressor – Reduce Image Size Online",
-  description,
+  title: "Image Compressor - Reduce Image Size Online",
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/image-compressor" } : undefined,
   openGraph: {
     type: "website",
     url: "/image-compressor",
     siteName: "Pixel Art Maker",
-    title: "Image Compressor – Reduce Image Size Online",
-    description,
+    title: "Image Compressor - Reduce Image Size Online",
+    description: asciiMeta(description),
     images: [{ url: "/open-graph.png", width: 1440, height: 920, alt: "Pixel Art Maker image tools" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Image Compressor – Reduce Image Size Online",
-    description,
+    title: "Image Compressor - Reduce Image Size Online",
+    description: asciiMeta(description),
     images: ["/open-graph.png"],
   },
 };

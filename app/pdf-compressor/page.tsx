@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -7,8 +8,8 @@ import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 const description = "Optimize PDF files for free in your browser. This local, lossless structural optimization keeps original bytes when optimization would increase file size.";
 
 export const metadata: Metadata = {
-  title: "PDF Compressor – Optimize PDF Files in Your Browser",
-  description,
+  title: "PDF Compressor - Optimize PDF Files in Your Browser",
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/pdf-compressor" } : undefined,
 };
 

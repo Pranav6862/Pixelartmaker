@@ -8,7 +8,7 @@ import AdSlot from "@/components/ads/AdSlot";
 
 export const metadata: Metadata = {
   title: "How to Compress an Image for an Online Form",
-  description: "A step-by-step workflow for fitting a photo into an online form's file-size limit — target-size compression, format choices, and how to avoid the rejection loop.",
+  description: "A step-by-step workflow for fitting a photo into an online form's file-size limit - target-size compression, format choices, and how to avoid the rejection loop.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/compress-image-for-forms" } : undefined,
 };
 

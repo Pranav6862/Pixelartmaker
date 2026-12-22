@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "PNG to JPG — Convert PNG Images Online, Free & Private",
-  description: "Turn PNG files into JPGs for forms, printers and tools that only accept JPG. Free, batch-friendly and processed in your browser — your images never upload.",
+  title: "PNG to JPG - Convert PNG Images Online, Free & Private",
+  description: "Turn PNG files into JPGs for forms, printers and tools that only accept JPG. Free, batch-friendly and processed in your browser - your images never upload.",
   alternates: { canonical: "/png-to-jpg" },
   openGraph: {
-    title: "PNG to JPG — Convert PNG Images Online, Free & Private",
-    description: "Turn PNG files into JPGs every form and printer accepts. Processed in your browser — images never upload.",
+    title: "PNG to JPG - Convert PNG Images Online, Free & Private",
+    description: "Turn PNG files into JPGs every form and printer accepts. Processed in your browser - images never upload.",
     url: "/png-to-jpg",
     type: "website",
   },

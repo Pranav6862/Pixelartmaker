@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -7,8 +8,8 @@ import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 const description = "Remove an image background and download a transparent PNG. Choose a fast local cutout or a higher-quality AI model that runs in your browser — your images stay on your device.";
 
 export const metadata: Metadata = {
-  title: "Background Remover – Make a Transparent PNG",
-  description,
+  title: "Background Remover - Make a Transparent PNG",
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/background-remover" } : undefined,
 };
 

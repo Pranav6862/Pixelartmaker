@@ -5,11 +5,11 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "HEIC to JPG — Convert iPhone Photos Online, Free & Private",
-  description: "Convert iPhone HEIC photos to JPG in your browser — no upload, no software. Batch up to 10 files from iCloud, AirDrop or a camera roll and keep the originals untouched.",
+  title: "HEIC to JPG - Convert iPhone Photos Online, Free & Private",
+  description: "Convert iPhone HEIC photos to JPG in your browser - no upload, no software. Batch up to 10 files from iCloud, AirDrop or a camera roll and keep the originals untouched.",
   alternates: { canonical: "/heic-to-jpg" },
   openGraph: {
-    title: "HEIC to JPG — Convert iPhone Photos Online, Free & Private",
+    title: "HEIC to JPG - Convert iPhone Photos Online, Free & Private",
     description: "iPhone HEIC photos, converted to JPG right in your browser. Private, batch-friendly, nothing to install.",
     url: "/heic-to-jpg",
     type: "website",

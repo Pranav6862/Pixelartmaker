@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "Compress Image to 50KB Online — Free, Private & Fast",
-  description: "Shrink a photo or scan to 50KB for email attachments and the smallest upload limits. Target-size compression runs in your browser — no uploads, no watermarks.",
+  title: "Compress Image to 50KB Online - Free, Private & Fast",
+  description: "Shrink a photo or scan to 50KB for email attachments and the smallest upload limits. Target-size compression runs in your browser - no uploads, no watermarks.",
   alternates: { canonical: "/compress-image-to-50kb" },
   openGraph: {
-    title: "Compress Image to 50KB Online — Free, Private & Fast",
-    description: "Shrink a photo or scan to 50KB for email attachments and the smallest upload limits. Runs in your browser — no uploads.",
+    title: "Compress Image to 50KB Online - Free, Private & Fast",
+    description: "Shrink a photo or scan to 50KB for email attachments and the smallest upload limits. Runs in your browser - no uploads.",
     url: "/compress-image-to-50kb",
     type: "website",
   },
