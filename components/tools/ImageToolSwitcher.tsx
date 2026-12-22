@@ -30,7 +30,7 @@ export default function ImageToolSwitcher({ initialMode = "compress", initialCat
   return (
     <>
       <div className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-24">
-        <div role="tablist" aria-label="Converter categories" className="mx-auto grid max-w-sm grid-cols-2 rounded-xl border border-border bg-charcoal-900/50 p-1">
+        <div role="tablist" aria-label="Converter categories" className="mx-auto grid max-w-sm grid-cols-2 rounded-xl border border-white/10 bg-charcoal-800/70 p-1 shadow-soft backdrop-blur-md">
           <button ref={(node) => { tabs.current.images = node; }} type="button" role="tab" id="category-images-tab" aria-selected={category === "images"} aria-controls="category-images-panel" tabIndex={category === "images" ? 0 : -1} onClick={() => select("images")} onKeyDown={onKeyDown} className={buttonClass(category === "images")}><FileImage size={16}/><span>Images</span></button>
           <button ref={(node) => { tabs.current.pdf = node; }} type="button" role="tab" id="category-pdf-tab" aria-selected={category === "pdf"} aria-controls="category-pdf-panel" tabIndex={category === "pdf" ? 0 : -1} onClick={() => select("pdf")} onKeyDown={onKeyDown} className={buttonClass(category === "pdf")}><FileText size={16}/><span>PDF</span></button>
         </div>

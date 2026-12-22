@@ -40,7 +40,7 @@ export default function ImageWorkflows({ initialMode = "compress", headingLevel 
   const tabClass = (selected: boolean) => `flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-center text-[11px] font-semibold leading-tight transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-3 sm:text-xs lg:text-sm ${selected ? "bg-charcoal-700 text-accent-cyan shadow-sm" : "text-muted-foreground hover:bg-charcoal-800 hover:text-accent-ivory"}`;
   return <>
     <nav aria-label="Image tools" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-10">
-      <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-1 rounded-xl border border-border bg-charcoal-900/60 p-1.5 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-1 rounded-xl border border-white/10 bg-charcoal-800/70 p-1.5 shadow-soft backdrop-blur-md sm:grid-cols-3 lg:grid-cols-6">
         {modes.map(({ id, label, href, icon: Icon }) => (
           <li key={id}>
             <Link id={`${id}-tab`} href={href} aria-current={mode === id ? "page" : undefined} className={tabClass(mode === id)}>
