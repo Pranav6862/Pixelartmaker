@@ -2,7 +2,7 @@
 
 import { countUsage } from "@/lib/usage-counter";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { AlertCircle, ArrowDownToLine, FileImage, LoaderCircle, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, ArrowDownToLine, CheckCircle2, FileImage, LoaderCircle, Trash2, Upload, X } from "lucide-react";
 import {
   inputMime, MAX_BATCH_FILES, MAX_FILE_BYTES, outputExtension, outputLabel,
   reduceImage, supportedOutputMimes, type OutputMime, type ResizeSettings,
@@ -183,6 +183,19 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
       </header>
 
       <section aria-label="Image resizer" className="mt-10 rounded-2xl border border-border bg-charcoal-800">
+        <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
+          {[
+            { label: "Add images", state: jobs.length ? "done" : "current" },
+            { label: "Set size", state: finished.length > 0 ? "done" : jobs.length ? "current" : "todo" },
+            { label: "Download", state: finished.length > 0 ? "current" : "todo" },
+          ].map((step, index) => (
+            <li key={step.label} aria-current={step.state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${step.state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : step.state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+              {step.state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+              <span>{step.label}</span>
+              <span className="sr-only">{step.state === "done" ? "(done)" : step.state === "current" ? "(current step)" : ""}</span>
+            </li>
+          ))}
+        </ol>
         <div className={`grid ${jobs.length ? "lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start" : "lg:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]"}`}>
           <div className={`min-w-0 p-5 sm:p-8 xl:p-9 ${jobs.length ? "lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)] lg:flex-col lg:overflow-hidden" : ""}`}>
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-accent-ivory"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-cyan/15 text-[10px] text-accent-cyan">1</span><span>{jobs.length ? "Add images" : "Choose images"}</span></div>
