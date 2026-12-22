@@ -8,6 +8,12 @@ export type ResizeSettings = {
   maintainAspectRatio: boolean;
   /** When enabled in dimensions mode, use width as the sole bound and derive height per image. */
   widthOnly?: boolean;
+  /**
+   * How the image meets the target box in dimensions mode: "contain" fits
+   * inside the bounds without cropping (default), "cover" fills the bounds and
+   * center-crops the overflow. Ignored in percent mode and with widthOnly.
+   */
+  fit?: "contain" | "cover";
 };
 export type ReductionSettings = {
   format: OutputMime;
@@ -190,6 +196,10 @@ export function resizedDimensions(width: number, height: number, settings: Resiz
   }
   const requestedWidth = Math.max(1, Math.round(settings.width || width));
   const requestedHeight = Math.max(1, Math.round(settings.height || height));
+  if (settings.fit === "cover" && !settings.widthOnly) {
+    // Cover fills the box exactly (upscaling if needed); drawAt center-crops.
+    return { width: requestedWidth, height: requestedHeight };
+  }
   if (settings.maintainAspectRatio) {
     const scale = Math.min(1, requestedWidth / width, settings.widthOnly ? 1 : requestedHeight / height);
     return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
@@ -285,7 +295,15 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, w, h);
       }
-      context.drawImage(bitmap, 0, 0, w, h);
+      const cover = settings.resize.fit === "cover" && settings.resize.mode === "dimensions" && settings.resize.maintainAspectRatio && !settings.resize.widthOnly;
+      if (cover) {
+        const coverScale = Math.max(w / bitmap.width, h / bitmap.height);
+        const sw = w / coverScale;
+        const sh = h / coverScale;
+        context.drawImage(bitmap, (bitmap.width - sw) / 2, (bitmap.height - sh) / 2, sw, sh, 0, 0, w, h);
+      } else {
+        context.drawImage(bitmap, 0, 0, w, h);
+      }
     };
 
     if (settings.mode === "target") {
