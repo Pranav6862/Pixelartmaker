@@ -211,7 +211,7 @@ async function browserDecodableBlob(file: File): Promise<Blob> {
 export async function previewReduceImage(file: File, settings: ReductionSettings, maxEdge = 384): Promise<ReductionResult & { estimateScale: number }> {
   if (!INPUT_MIMES.has(inputMime(file))) throw new Error("Unsupported file type. Choose JPEG, PNG, WebP, AVIF, GIF, or BMP.");
   if (file.size > MAX_FILE_BYTES) throw new Error("This file is over the 20 MB limit.");
-  const bitmap = await createImageBitmap(await browserDecodableBlob(file));
+  const bitmap = await createImageBitmap(await browserDecodableBlob(file), { imageOrientation: "from-image" });
   try {
     if (bitmap.width * bitmap.height > 100_000_000) throw new Error("This image has too many pixels for safe browser processing.");
     const ratio = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
@@ -257,7 +257,7 @@ export async function reduceImage(file: File, settings: ReductionSettings): Prom
 
   let bitmap: ImageBitmap;
   try {
-    bitmap = await createImageBitmap(await browserDecodableBlob(file));
+    bitmap = await createImageBitmap(await browserDecodableBlob(file), { imageOrientation: "from-image" });
   } catch {
     throw new Error("This browser could not decode the file. It may be damaged or this image format may not be supported here.");
   }

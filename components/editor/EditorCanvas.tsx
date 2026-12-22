@@ -246,10 +246,11 @@ export default function EditorCanvas({
 
         {!image ? (
           <div
-            className={`pf-panel m-4 flex flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center transition sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 bg-charcoal-800/55 hover:border-accent-cyan/50"}`}
+            className={`pf-panel relative m-4 flex flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed p-8 text-center transition duration-200 sm:m-8 ${dragging ? "border-accent-cyan bg-accent-cyan/10 shadow-[0_0_0_4px_rgba(56,199,213,0.12)]" : "border-white/15 bg-gradient-to-b from-charcoal-800/75 to-charcoal-900/60 hover:border-accent-cyan/50 hover:from-charcoal-800/90"}`}
             onClick={() => document.getElementById("pixel-upload-input")?.click()}
           >
-            <span className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-charcoal-700 text-accent-cyan shadow-soft">
+            <div aria-hidden="true" className="pointer-events-none absolute h-44 w-44 rounded-full bg-accent-cyan/10 blur-3xl" />
+            <span className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-accent-cyan/20 to-accent-emerald/15 text-accent-cyan shadow-[0_12px_32px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.16)]">
               {dragging ? <ImagePlus size={28} /> : <Upload size={27} />}
             </span>
             <h2 className="mb-2 text-xl font-semibold text-accent-ivory sm:text-2xl">Drop an image to start</h2>

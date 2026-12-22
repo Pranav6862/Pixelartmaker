@@ -45,6 +45,28 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     setBusy(false);
   }
 
+  // Support Ctrl+V / Cmd+V image paste as advertised in the drop zone.
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            event.preventDefault();
+            choose(file);
+            return;
+          }
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
+
   async function removeBackground() {
     const image = imageRef.current;
     if (!image || !sourceUrl || busy) return;
