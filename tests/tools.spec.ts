@@ -37,7 +37,7 @@ test("image compressor processes a batch and downloads valid PNG outputs", async
   await page.getByRole("button", { name: "Compress 2 images" }).click();
   const downloads = page.getByRole("link", { name: "Download" });
   await expect(downloads).toHaveCount(2, { timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: "4 Review and download" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Review and download" })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
   await downloads.first().click();
   const download = await downloadPromise;
