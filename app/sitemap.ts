@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Do not publish localhost/example URLs as canonical search-engine entries.
   if (!configuredUrl) return [];
 
+  // Index-worthy routes only. About/contact/privacy/terms stay linked in the
+  // footer for users and reviewers but do not belong in the sitemap.
   const pages = [
     "",
     "/3d-pixel-art",
@@ -45,42 +47,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/guides/image-to-css-pixel-art-generator",
     "/guides/photo-and-signature-size",
     "/guides/compress-image-for-forms",
-    "/about",
-    "/contact",
-    "/privacy",
-    "/terms",
   ];
-  const now = new Date();
-  const coreTools = new Set([
-    "/3d-pixel-art",
-    "/pixel-art-editor",
-    "/image-compressor",
-    "/image-resizer",
-    "/photo-signature-resizer",
-    "/image-converter",
-    "/image-cropper",
-    "/image-watermark",
-    "/watermark-remover",
-    "/favicon-maker",
-    "/background-remover",
-    "/pdf-compressor",
-    "/qr-code-generator",
-    "/compress-image-to-50kb",
-    "/compress-image-to-100kb",
-    "/compress-image-to-200kb",
-    "/compress-image-to-500kb",
-    "/heic-to-jpg",
-    "/webp-to-png",
-    "/jpg-to-png",
-    "/png-to-jpg",
-    "/png-to-webp",
-    "/avif-to-jpg",
-  ]);
-  const infoPages = new Set(["/about", "/contact", "/privacy", "/terms"]);
-  return pages.map((path) => ({
-    url: `${configuredUrl}${path}`,
-    lastModified: now,
-    changeFrequency: path === "" || coreTools.has(path) ? "weekly" : infoPages.has(path) ? "yearly" : "monthly",
-    priority: path === "" ? 1 : coreTools.has(path) ? 0.9 : path.startsWith("/guides") ? 0.7 : 0.3,
-  }));
+
+  // No <lastmod> and no changefreq/priority: search engines ignore the latter,
+  // and a blanket build-time lastmod on every URL is noise they learn to
+  // distrust. Emitting only the URL is the honest option.
+  return pages.map((path) => ({ url: `${configuredUrl}${path}` }));
 }
