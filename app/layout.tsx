@@ -57,9 +57,12 @@ export const metadata: Metadata = {
   manifest: `${basePath}/manifest.webmanifest`,
   verification: {
     google: "BKksVBBYr7ZMlvDWkKBeFJ3Z04OtOhlb6hEq7tHnY14",
-    ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT
-      ? { other: { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT } }
-      : {}),
+    other: {
+      "msvalidate.01": "6F9DCE5A13473CEF00354C3A3564C51A",
+      ...(process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+        ? { "google-adsense-account": process.env.NEXT_PUBLIC_ADSENSE_CLIENT }
+        : {}),
+    },
   },
   // Preview builds are intentionally noindex until a real public domain is configured.
   robots: siteUrl ? { index: true, follow: true } : { index: false, follow: false },
