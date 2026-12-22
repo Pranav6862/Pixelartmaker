@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Eraser, FileImage, RotateCcw, Upload } from "lucide-react";
+import { CheckCircle2, Download, Eraser, FileImage, LoaderCircle, RotateCcw, Upload } from "lucide-react";
 
 export default function BackgroundRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" }) {
   const [sourceUrl, setSourceUrl] = useState("");
@@ -98,13 +98,26 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
           <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Remove image background</h2>
         )}
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Make a transparent PNG cutout, privately in your browser.</p>
+        <ol aria-label="Progress" className="mt-5 flex flex-wrap items-center gap-2 text-xs font-medium">
+          {[
+            { label: "Add image", state: sourceUrl ? "done" : "current" },
+            { label: "Remove background", state: resultUrl ? "done" : sourceUrl ? "current" : "todo" },
+            { label: "Download PNG", state: resultUrl ? "current" : "todo" },
+          ].map((step, index) => (
+            <li key={step.label} aria-current={step.state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${step.state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : step.state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+              {step.state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+              <span>{step.label}</span>
+              <span className="sr-only">{step.state === "done" ? "(done)" : step.state === "current" ? "(current step)" : ""}</span>
+            </li>
+          ))}
+        </ol>
       </header>
 
       <section aria-label="Background removal tool" className="mt-7 rounded-2xl border border-white/10 bg-charcoal-800/70 p-4 shadow-soft backdrop-blur-md sm:p-6">
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-charcoal-900/50 p-4 sm:p-5">
             <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-accent-ivory">1. Source image</h3>
+              <h3 className="text-sm font-semibold text-accent-ivory">Your image</h3>
               <div className="flex items-center gap-2">
                 {sourceUrl && imageReady && <span className="text-xs text-muted-foreground">{imageRef.current?.naturalWidth} × {imageRef.current?.naturalHeight}</span>}
                 {sourceUrl && (
@@ -137,26 +150,27 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
               </label>
             )}
 
-            <button type="button" onClick={removeBackground} disabled={busy || !imageReady} className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${busy || !imageReady ? "cursor-not-allowed border border-white/10 bg-white/5 font-medium text-muted-foreground opacity-70" : "bg-accent-cyan font-bold text-charcoal-900 hover:brightness-110 active:scale-[0.99]"}`}>
-              <Eraser size={16}/>{busy ? "Removing…" : "Remove background"}
+            <button type="button" onClick={removeBackground} disabled={busy || !imageReady} aria-busy={busy} className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${busy || !imageReady ? "cursor-not-allowed border border-white/10 bg-white/5 font-medium text-muted-foreground opacity-70" : "bg-accent-cyan font-bold text-charcoal-900 hover:brightness-110 active:scale-[0.99]"}`}>
+              {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Eraser size={16} aria-hidden="true" />}{busy ? "Removing background…" : "Remove background"}
             </button>
           </div>
 
           <div className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-charcoal-900/50 p-4 sm:p-5">
             <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-accent-ivory">2. Transparent result</h3>
+              <h3 className="text-sm font-semibold text-accent-ivory">Transparent result</h3>
               {resultUrl && <span className="text-xs text-accent-emerald">Ready to download</span>}
             </div>
             <div className="checkerboard flex min-h-72 flex-1 flex-col items-center justify-center rounded-lg border border-white/10 p-4 text-center">
               {resultUrl ? (
                 <>
                   <img src={resultUrl} alt="Background-removed transparent PNG preview" className="max-h-64 max-w-full object-contain" />
-                  <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><Download size={16}/>Download PNG</a>
+                  <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><Download size={16} aria-hidden="true" />Download PNG</a>
+                  <p className="mt-2 text-[11px] text-muted-foreground">Saved as {fileName}-no-background.png</p>
                 </>
               ) : (
                 <>
                   <FileImage size={24} className="text-muted-foreground opacity-70" />
-                  <p className="mt-2 text-xs text-muted-foreground">Your cutout preview will appear here.</p>
+                  <p className="mt-2 max-w-xs text-xs leading-5 text-muted-foreground">{sourceUrl ? "Click Remove background to create your transparent cutout here." : "Add an image, then your transparent cutout appears here."}</p>
                 </>
               )}
               {notice && <p role="status" className="mt-3 text-xs text-accent-emerald">{notice}</p>}
