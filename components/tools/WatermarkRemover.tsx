@@ -163,7 +163,7 @@ async function inpaint(
 
 const toggleClass = (active: boolean) => `min-h-10 rounded-lg border px-3 text-xs transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${active ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-accent-ivory hover:border-white/25 hover:bg-charcoal-800"}`;
 
-export default function WatermarkRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
+export default function WatermarkRemover({ headingLevel = "h1", layout = "full" }: { headingLevel?: "h1" | "h2"; layout?: "full" | "panel" } = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -443,13 +443,7 @@ export default function WatermarkRemover({ headingLevel = "h1" }: { headingLevel
     return resultReady ? "current" : "todo";
   };
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-      <header className="mx-auto max-w-7xl pt-8 text-left">
-        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Remove watermarks online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Remove watermarks online</h2>}
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Brush over an unwanted watermark, stamp or text overlay — the marked area is rebuilt from the pixels around it, right in your browser.</p>
-      </header>
-
+  const panel = (
       <section id="watermark-remover-tool" aria-label="Watermark remover" className="glass-surface mt-10 rounded-2xl border border-border">
         <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
           {["Choose image", "Mark watermark", "Download"].map((label, index) => {
@@ -551,6 +545,15 @@ export default function WatermarkRemover({ headingLevel = "h1" }: { headingLevel
           </div>
         </div>
       </section>
+  );
+  if (layout === "panel") return panel;
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+      <header className="mx-auto max-w-7xl pt-8 text-left">
+        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Remove watermarks online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Remove watermarks online</h2>}
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Brush over an unwanted watermark, stamp or text overlay — the marked area is rebuilt from the pixels around it, right in your browser.</p>
+      </header>
+      {panel}
     </div>
   );
 }

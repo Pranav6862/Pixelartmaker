@@ -24,7 +24,7 @@ const toggleClass = (active: boolean) => `min-h-10 rounded-lg border px-2 text-x
 const swatchClass = (active: boolean) => `h-7 w-7 rounded-full border transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${active ? "border-accent-cyan ring-2 ring-accent-cyan/50" : "border-white/20 hover:border-white/45"}`;
 const inputClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory placeholder:text-muted-foreground/60 focus:border-accent-cyan/60 focus:outline-none";
 
-export default function ImageWatermark({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
+export default function ImageWatermark({ headingLevel = "h1", layout = "full" }: { headingLevel?: "h1" | "h2"; layout?: "full" | "panel" } = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const previewUrlsRef = useRef<string[]>([]);
@@ -143,13 +143,7 @@ export default function ImageWatermark({ headingLevel = "h1" }: { headingLevel?:
     return image ? "current" : "todo";
   };
 
-  return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-      <header className="mx-auto max-w-7xl pt-8 text-left">
-        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Watermark images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Watermark images online</h2>}
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Stamp text over a photo, adjust the look with a live preview, and download the result. Everything stays in your browser.</p>
-      </header>
-
+  const panel = (
       <section id="image-watermark-tool" aria-label="Image watermark" className="glass-surface mt-10 rounded-2xl border border-border">
         <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
           {["Choose image", "Style watermark", "Download"].map((label, index) => {
@@ -265,6 +259,15 @@ export default function ImageWatermark({ headingLevel = "h1" }: { headingLevel?:
           </div>
         </div>
       </section>
+  );
+  if (layout === "panel") return panel;
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+      <header className="mx-auto max-w-7xl pt-8 text-left">
+        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Watermark images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Watermark images online</h2>}
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Stamp text over a photo, adjust the look with a live preview, and download the result. Everything stays in your browser.</p>
+      </header>
+      {panel}
     </div>
   );
 }
