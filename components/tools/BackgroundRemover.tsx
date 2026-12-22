@@ -6,9 +6,11 @@ import type { Config as ImgLyConfig } from "@imgly/background-removal";
 
 type Engine = "fast" | "ai";
 type AiStage = "prepare" | "download" | "segment";
+type AiFileProgress = { current: number; total: number };
 
 function formatMb(bytes: number): string {
-  return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
+  const mb = bytes / (1024 * 1024);
+  return `${mb >= 10 ? Math.round(mb) : Math.max(0.1, Number(mb.toFixed(1)))} MB`;
 }
 
 export default function BackgroundRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" }) {
@@ -22,9 +24,10 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
   const [dragging, setDragging] = useState(false);
   const [engine, setEngine] = useState<Engine>("fast");
   const [aiStage, setAiStage] = useState<AiStage | null>(null);
-  const [aiProgress, setAiProgress] = useState<{ current: number; total: number } | null>(null);
+  const [aiFiles, setAiFiles] = useState<{ model: AiFileProgress | null; engine: AiFileProgress | null }>({ model: null, engine: null });
   const imageRef = useRef<HTMLImageElement>(null);
   const fileRef = useRef<File | null>(null);
+  const aiFetches = useRef(new Map<string, AiFileProgress>());
   const urls = useRef({ source: "", result: "" });
   const selection = useRef(0);
   const mounted = useRef(false);
@@ -57,7 +60,8 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     setNotice("");
     setBusy(false);
     setAiStage(null);
-    setAiProgress(null);
+    aiFetches.current.clear();
+    setAiFiles({ model: null, engine: null });
   }
 
   // Support Ctrl+V / Cmd+V image paste as advertised in the drop zone.
@@ -90,37 +94,70 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     setError("");
     setNotice("");
     setAiStage(engine === "ai" ? "prepare" : null);
-    setAiProgress(null);
+    aiFetches.current.clear();
+    setAiFiles({ model: null, engine: null });
     try {
       const { naturalWidth, naturalHeight } = image;
       if (naturalWidth * naturalHeight > 40_000_000) {
         throw new Error("This image has too many pixels to process safely. Resize it to 40 megapixels or less, then try again.");
       }
-      let blob: Blob;
+      let blob: Blob | null = null;
       if (engine === "ai") {
         // High quality: on-device neural segmentation (ISNet). The model and
         // runtime files download once and are cached; the image never uploads.
         const file = fileRef.current;
         if (!file) throw new Error("Add an image first, then run the cutout again.");
         const { removeBackground: removeBackgroundAi } = await import("@imgly/background-removal");
-        const config: ImgLyConfig = {
+        const fetches = aiFetches.current;
+        const reportProgress = (key: string, current: number, total: number) => {
+          if (!mounted.current || requestId !== selection.current) return;
+          if (key.startsWith("compute:")) { setAiStage("segment"); return; }
+          if (!key.startsWith("fetch:") || total <= 0) return;
+          fetches.set(key, { current: Math.min(current, total), total });
+          const buckets: { model?: AiFileProgress; engine?: AiFileProgress } = {};
+          let allDone = true;
+          for (const [fetchKey, value] of fetches) {
+            const kind = /isnet|\.onnx/i.test(fetchKey) ? "model" : "engine";
+            const bucket = buckets[kind] ?? { current: 0, total: 0 };
+            bucket.current += value.current;
+            bucket.total += value.total;
+            buckets[kind] = bucket;
+            if (value.current < value.total) allDone = false;
+          }
+          setAiFiles({ model: buckets.model ?? null, engine: buckets.engine ?? null });
+          setAiStage(allDone ? "segment" : "download");
+        };
+        const base: ImgLyConfig = {
           model: "isnet_fp16",
           output: { format: "image/png" },
-          progress: (key: string, current: number, total: number) => {
-            if (!mounted.current || requestId !== selection.current) return;
-            setAiProgress({ current, total });
-            if (total > 0 && current >= total && key.toLowerCase().includes("onnx")) {
-              setAiStage("segment");
-            } else {
-              setAiStage((stage) => (stage === "segment" ? stage : "download"));
-            }
-          },
+          progress: reportProgress,
         };
-        try {
-          blob = await removeBackgroundAi(file, { ...config, device: "gpu" });
-        } catch {
-          // WebGPU can fail after detection; the CPU path is equally accurate.
-          blob = await removeBackgroundAi(file, { ...config, device: "cpu" });
+        // WebGPU when available (the library falls back internally), then CPU,
+        // then one fresh-network attempt for flaky or partial downloads.
+        const attempts: ImgLyConfig[] = [
+          { ...base, device: "gpu" },
+          { ...base, device: "cpu" },
+          { ...base, device: "cpu", fetchArgs: { cache: "reload" } },
+        ];
+        const downloadIssue = /size|fetch|resource|network|download|load|terminated|aborted/i;
+        let lastError: unknown = null;
+        for (const config of attempts) {
+          fetches.clear();
+          setAiFiles({ model: null, engine: null });
+          setAiStage("prepare");
+          try {
+            blob = await removeBackgroundAi(file, config);
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
+            if (!(error instanceof Error && downloadIssue.test(error.message))) break;
+          }
+        }
+        if (!blob) {
+          throw lastError instanceof Error && downloadIssue.test(lastError.message)
+            ? new Error("The AI model download was interrupted. Check your connection and try again — already-downloaded files stay cached.")
+            : lastError instanceof Error && lastError.message ? lastError : new Error("The AI cutout failed. Try again, or use Fast mode.");
         }
       } else {
         // Fast: the existing classical color-and-edge cutout, unchanged.
@@ -135,6 +172,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
         blob = fastBlob;
       }
       if (!mounted.current || requestId !== selection.current) return;
+      if (!blob) throw new Error("The cutout did not produce an image.");
       if (urls.current.result) URL.revokeObjectURL(urls.current.result);
       const url = URL.createObjectURL(blob);
       urls.current.result = url;
@@ -153,7 +191,6 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
       if (mounted.current && requestId === selection.current) {
         setBusy(false);
         setAiStage(null);
-        setAiProgress(null);
       }
     }
   }
@@ -165,7 +202,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     urls.current = { source: "", result: "" };
     fileRef.current = null;
     setSourceUrl(""); setResultUrl(""); setImageReady(false); setBusy(false); setError(""); setNotice("");
-    setAiStage(null); setAiProgress(null);
+    setAiStage(null); aiFetches.current.clear(); setAiFiles({ model: null, engine: null });
   }
 
   return (
@@ -253,19 +290,32 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
             </div>
 
             <button type="button" onClick={removeBackground} disabled={busy || !imageReady} aria-busy={busy} className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${busy || !imageReady ? "cursor-not-allowed border border-white/10 bg-white/5 font-medium text-muted-foreground opacity-70" : "bg-accent-cyan font-bold text-charcoal-900 hover:brightness-110 active:scale-[0.99]"}`}>
-              {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Eraser size={16} aria-hidden="true" />}{busy ? (engine === "ai" && aiStage === "download" ? "Downloading AI model…" : "Removing background…") : "Remove background"}
+              {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> : <Eraser size={16} aria-hidden="true" />}{busy ? (engine === "ai" && aiStage === "download" ? "Downloading AI files…" : "Removing background…") : "Remove background"}
             </button>
             {busy && engine === "ai" && (() => {
-              const width = aiStage === "prepare" ? 6 : aiStage === "segment" ? 94 : aiProgress && aiProgress.total > 0 ? 8 + Math.round((84 * aiProgress.current) / aiProgress.total) : 30;
-              const status = aiStage === "download" && aiProgress && aiProgress.total > 0
-                ? `Downloading AI model · ${formatMb(aiProgress.current)} / ${formatMb(aiProgress.total)}`
-                : aiStage === "segment" ? "Cutting out the subject…" : "Preparing the AI engine…";
+              const rows: { label: string; value: AiFileProgress }[] = [];
+              if (aiFiles.engine) rows.push({ label: "AI engine", value: aiFiles.engine });
+              if (aiFiles.model) rows.push({ label: "AI model", value: aiFiles.model });
+              const status = aiStage === "segment" ? "Cutting out the subject…" : aiStage === "download" ? "Downloading AI files…" : "Preparing the AI engine…";
               return (
-                <div role="status" aria-live="polite" className="mt-3">
-                  <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-accent-cyan/70 transition-all duration-300" style={{ width: `${width}%` }} />
-                  </div>
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">{status}</p>
+                <div role="status" aria-live="polite" className="mt-3 space-y-2">
+                  {rows.map(({ label, value }) => (
+                    <div key={label}>
+                      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>{label}</span>
+                        <span className="tabular-nums">{formatMb(value.current)} / {formatMb(value.total)}</span>
+                      </div>
+                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10">
+                        <div className="h-full rounded-full bg-accent-cyan/70 transition-all duration-300" style={{ width: `${Math.min(100, Math.round((100 * value.current) / value.total))}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                  {rows.length === 0 && (
+                    <div className="h-1 overflow-hidden rounded-full bg-white/10">
+                      <div className="h-full rounded-full bg-accent-cyan/70 transition-all duration-300" style={{ width: aiStage === "prepare" ? "6%" : "35%" }} />
+                    </div>
+                  )}
+                  <p className="text-[11px] text-muted-foreground">{status}</p>
                 </div>
               );
             })()}
