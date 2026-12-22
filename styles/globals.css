@@ -223,6 +223,53 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: rgba(255, 255, 255, 0.1);
 }
 
+/* Deeper Apple-style glass for the floating tool decks (switcher + tool tabs):
+   stronger blur and saturation so the ambient gradients behind them read as
+   liquid glass, with a brighter specular top edge. */
+.glass-deck {
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+html[data-theme="light"] .glass-deck {
+  box-shadow: 0 10px 28px rgba(20, 38, 30, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Segmented tabs (Images/PDF switcher and the image tool bar): the active item
+   is a lifted translucent glass pill with a specular highlight; the rest stay
+   quiet. Neutral by design — no accent glow. */
+.glass-seg {
+  border: 1px solid transparent;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.2s ease;
+}
+.glass-seg:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.glass-seg[aria-selected="true"],
+.glass-seg[aria-current="page"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+html[data-theme="light"] .glass-seg:hover {
+  background: rgba(20, 38, 30, 0.05);
+}
+html[data-theme="light"] .glass-seg[aria-selected="true"],
+html[data-theme="light"] .glass-seg[aria-current="page"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.82) 100%);
+  border-color: rgba(20, 38, 30, 0.16);
+  box-shadow:
+    0 4px 14px rgba(20, 38, 30, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
 /* Static glass chips: the shortcut/hint pills in the editor status bar. */
 .glass-chip {
   display: inline-flex;
