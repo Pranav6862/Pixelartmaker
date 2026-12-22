@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Eraser, FileImage, RotateCcw } from "lucide-react";
-import ImageFilePicker from "@/components/tools/ImageFilePicker";
+import { Download, Eraser, FileImage, RotateCcw, Upload } from "lucide-react";
 
 export default function BackgroundRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" }) {
   const [sourceUrl, setSourceUrl] = useState("");
@@ -12,6 +11,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
   const [imageReady, setImageReady] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [dragging, setDragging] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
   const urls = useRef({ source: "", result: "" });
   const selection = useRef(0);
@@ -100,38 +100,54 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Make a transparent PNG cutout, privately in your browser.</p>
       </header>
 
-      <section aria-label="Background removal tool" className="mt-7 overflow-hidden rounded-2xl border border-border bg-charcoal-800">
-        <div className="grid grid-cols-1 gap-4 p-4 sm:gap-5 sm:p-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-border bg-charcoal-900/45 p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
+      <section aria-label="Background removal tool" className="mt-7 rounded-2xl border border-white/10 bg-charcoal-800/70 p-4 shadow-soft backdrop-blur-md sm:p-6">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-charcoal-900/50 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
               <h3 className="text-sm font-semibold text-accent-ivory">1. Source image</h3>
-              {sourceUrl && imageReady && <span className="text-xs text-muted-foreground">{imageRef.current?.naturalWidth} × {imageRef.current?.naturalHeight}</span>}
+              <div className="flex items-center gap-2">
+                {sourceUrl && imageReady && <span className="text-xs text-muted-foreground">{imageRef.current?.naturalWidth} × {imageRef.current?.naturalHeight}</span>}
+                {sourceUrl && (
+                  <>
+                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 px-2.5 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-cyan">
+                      <Upload size={14} aria-hidden="true" /> Replace
+                      <input className="sr-only" type="file" accept="image/*" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) choose(file); }} />
+                    </label>
+                    <button type="button" onClick={reset} aria-label="Clear selected image" className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-white/10 text-muted-foreground transition hover:text-accent-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><RotateCcw size={14}/></button>
+                  </>
+                )}
+              </div>
             </div>
-            <ImageFilePicker compact accept="image/*" title={sourceUrl ? "Choose a different image" : "Choose an image"} description="Common image formats · max 20 MB" onFile={choose} />
+
             {sourceUrl ? (
-              <div className="mt-4 flex min-h-52 items-center justify-center rounded-lg border border-border bg-charcoal-900 p-3 sm:min-h-60">
-                <img ref={imageRef} src={sourceUrl} onLoad={() => setImageReady(true)} onError={() => setError("This image could not be opened in your browser.")} alt="Original image selected for background removal" className="max-h-56 max-w-full object-contain" />
+              <div className="flex min-h-56 flex-1 items-center justify-center rounded-lg border border-white/10 bg-charcoal-900 p-3 sm:min-h-72">
+                <img ref={imageRef} src={sourceUrl} onLoad={() => setImageReady(true)} onError={() => setError("This image could not be opened in your browser.")} alt="Original image selected for background removal" className="max-h-64 max-w-full object-contain" />
               </div>
             ) : (
-              <div className="mt-4 flex min-h-52 flex-col items-center justify-center rounded-lg border border-border bg-charcoal-900/70 px-4 text-center sm:min-h-60">
-                <FileImage size={24} className="text-muted-foreground" />
-                <p className="mt-2 text-xs text-muted-foreground">Your selected image will appear here.</p>
-              </div>
+              <label
+                onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(event) => { event.preventDefault(); setDragging(false); const file = event.dataTransfer.files[0]; if (file) choose(file); }}
+                className={`flex min-h-56 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 text-center transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-cyan sm:min-h-72 ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-white/15 hover:border-accent-cyan/50 hover:bg-accent-cyan/[0.03]"}`}
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Upload size={20} aria-hidden="true" /></span>
+                <span className="text-sm font-semibold text-accent-ivory">{dragging ? "Drop image here" : "Drop an image here or click to browse"}</span>
+                <span className="text-xs text-muted-foreground">PNG, JPG, WebP · max 20 MB · Ctrl+V to paste</span>
+                <input className="sr-only" type="file" accept="image/*" onChange={(event) => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ""; if (file) choose(file); }} />
+              </label>
             )}
-            <div className="mt-4 flex gap-2">
-              <button type="button" onClick={removeBackground} disabled={busy || !imageReady} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-50">
-                <Eraser size={16}/>{busy ? "Removing…" : "Remove background"}
-              </button>
-              {sourceUrl && <button type="button" onClick={reset} aria-label="Clear selected image" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-muted-foreground transition hover:text-accent-ivory"><RotateCcw size={15}/></button>}
-            </div>
+
+            <button type="button" onClick={removeBackground} disabled={busy || !imageReady} className={`mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${busy || !imageReady ? "cursor-not-allowed border border-white/10 bg-white/5 font-medium text-muted-foreground opacity-70" : "bg-accent-cyan font-bold text-charcoal-900 hover:brightness-110 active:scale-[0.99]"}`}>
+              <Eraser size={16}/>{busy ? "Removing…" : "Remove background"}
+            </button>
           </div>
 
-          <div className="rounded-xl border border-border bg-charcoal-900/45 p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-col rounded-xl border border-white/10 bg-charcoal-900/50 p-4 sm:p-5">
+            <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
               <h3 className="text-sm font-semibold text-accent-ivory">2. Transparent result</h3>
-              {resultUrl && <span className="text-xs text-emerald-300">Ready to download</span>}
+              {resultUrl && <span className="text-xs text-accent-emerald">Ready to download</span>}
             </div>
-            <div className="checkerboard flex min-h-[19rem] flex-col items-center justify-center rounded-lg border border-border p-4 text-center sm:min-h-[21rem]">
+            <div className="checkerboard flex min-h-72 flex-1 flex-col items-center justify-center rounded-lg border border-white/10 p-4 text-center">
               {resultUrl ? (
                 <>
                   <img src={resultUrl} alt="Background-removed transparent PNG preview" className="max-h-64 max-w-full object-contain" />
@@ -139,21 +155,21 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
                 </>
               ) : (
                 <>
-                  <FileImage size={24} className="text-muted-foreground" />
+                  <FileImage size={24} className="text-muted-foreground opacity-70" />
                   <p className="mt-2 text-xs text-muted-foreground">Your cutout preview will appear here.</p>
                 </>
               )}
-              {notice && <p role="status" className="mt-3 text-xs text-emerald-300">{notice}</p>}
+              {notice && <p role="status" className="mt-3 text-xs text-accent-emerald">{notice}</p>}
               {error && <p role="alert" className="mt-3 text-xs text-red-400">{error}</p>}
             </div>
-            <details className="mt-3 rounded-lg border border-border/70 px-3 py-2 text-xs text-muted-foreground">
-              <summary className="cursor-pointer font-medium text-accent-ivory">About the result</summary>
+            <details className="mt-4 border-t border-white/10 pt-3 text-xs text-muted-foreground">
+              <summary className="cursor-pointer rounded font-medium text-muted-foreground transition hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">About the result</summary>
               <p className="mt-2 leading-5">This browser-based cutout estimates the subject from image colors and edges; it is not an AI cloud service. Simple, contrasting backgrounds work best. Inspect the edges—complex scenes and fine details may need touch-up in another editor.</p>
             </details>
           </div>
         </div>
-        <p className="border-t border-border px-4 py-3 text-center text-[11px] text-muted-foreground sm:px-6">Files stay on your device; processing is done locally in your browser.</p>
       </section>
+      <p className="mt-4 text-center text-xs text-muted-foreground">Files stay on your device; processing is done locally in your browser.</p>
     </div>
   );
 }
