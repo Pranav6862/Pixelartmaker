@@ -182,7 +182,7 @@ function canvasBlob(canvas: HTMLCanvasElement, mime: OutputMime, quality: number
   });
 }
 
-function resizedDimensions(width: number, height: number, settings: ResizeSettings): { width: number; height: number } {
+export function resizedDimensions(width: number, height: number, settings: ResizeSettings): { width: number; height: number } {
   if (!settings.enabled) return { width, height };
   if (settings.mode === "percent") {
     const scale = Math.max(0.01, Math.min(5, settings.percent / 100));
