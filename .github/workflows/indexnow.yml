@@ -1,0 +1,16 @@
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify search engines via IndexNow
+        run: |
+          curl -sS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{"host":"pixelartmaker.pages.dev","key":"5ad5b2d182692ef7bfd60a6effab617e","keyLocation":"https://pixelartmaker.pages.dev/indexnow-5ad5b2d182692ef7bfd60a6effab617e.txt","urlList":["https://pixelartmaker.pages.dev/"]}'

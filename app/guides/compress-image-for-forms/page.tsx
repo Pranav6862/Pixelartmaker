@@ -30,7 +30,7 @@ export default function CompressForFormsGuide() {
           <p className="eyebrow">Pixel Art Maker guide · 5 minute read</p>
           <h1>How to compress an image for an online form</h1>
           <p className="lead">The form says “JPG under 200KB” and your phone photo is 4MB. Re-saving it a few times is a guessing game — target-size compression ends it: set the limit once and download a file that fits.</p>
-          <p>This guide is the practical companion to our <Link href="/guides/photo-and-signature-size">photo and signature size guide</Link>: it covers the compression step in detail — which mode to use, what quality actually means, and what to do when a form keeps rejecting the upload.</p>
+          <p>This guide is the practical companion to our <Link href="/guides/photo-and-signature-size">photo and signature size guide</Link>: it covers the compression step in detail — which mode to use, what quality actually means, and what to do when a form keeps rejecting the upload. If the form also demands exact pixels and specific file names, the <Link href="/photo-signature-resizer">photo &amp; signature resizer</Link> handles the whole job in one pass.</p>
 
           <div className="my-8 rounded-2xl border border-accent-cyan/20 bg-charcoal-800 p-5 sm:p-6">
             <p className="!m-0 text-sm font-semibold text-accent-ivory">Quick start</p>

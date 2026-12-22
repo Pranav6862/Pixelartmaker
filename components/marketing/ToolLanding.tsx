@@ -45,10 +45,23 @@ export default function ToolLanding({
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
   };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const pagePath = breadcrumb[breadcrumb.length - 1]?.url ?? "/";
+  const appSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: title,
+    description: lead,
+    url: siteUrl ? `${siteUrl}${pagePath}` : pagePath,
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  };
   return (
     <>
       <BreadcrumbSchema items={breadcrumb} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <section className="mx-auto max-w-7xl px-4 pt-28 sm:px-6 sm:pt-32">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">{eyebrow}</p>
         <h1 className="mt-3 max-w-3xl text-4xl font-semibold tracking-tight text-accent-ivory sm:text-5xl">{title}</h1>
