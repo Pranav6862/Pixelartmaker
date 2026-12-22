@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { Download, Eraser, Paintbrush, Undo2, Upload, Wand2, X } from "lucide-react";
+import { CheckCircle2, Download, Eraser, Paintbrush, Undo2, Wand2, X } from "lucide-react";
 import { countUsage } from "@/lib/usage-counter";
+import ImageFilePicker from "@/components/tools/ImageFilePicker";
 
 type Point = { x: number; y: number };
 type Stroke = { points: Point[]; size: number; erase: boolean };
@@ -160,9 +161,9 @@ async function inpaint(
   onProgress(1);
 }
 
+const toggleClass = (active: boolean) => `min-h-10 rounded-lg border px-3 text-xs transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan ${active ? "border-accent-cyan/70 bg-accent-cyan/10 text-accent-ivory" : "border-white/10 bg-charcoal-900 text-accent-ivory hover:border-white/25 hover:bg-charcoal-800"}`;
+
 export default function WatermarkRemover({ headingLevel = "h1" }: { headingLevel?: "h1" | "h2" } = {}) {
-  const Heading = headingLevel;
-  const fileRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -253,8 +254,7 @@ export default function WatermarkRemover({ headingLevel = "h1" }: { headingLevel
     setStrokeCount(strokesRef.current.length);
   };
 
-  const handleFile = (file: File | undefined) => {
-    if (!file) return;
+  const handleFile = (file: File) => {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
       setNotice("Choose a PNG, JPEG or WebP image.");
       return;
@@ -431,116 +431,126 @@ export default function WatermarkRemover({ headingLevel = "h1" }: { headingLevel
     setResultReady(false);
     setStrokeCount(0);
     setNotice("");
-    if (fileRef.current) fileRef.current.value = "";
     const canvas = canvasRef.current;
     const overlay = overlayRef.current;
     if (canvas) { canvas.width = 0; canvas.height = 0; }
     if (overlay) { overlay.width = 0; overlay.height = 0; }
   };
 
+  const stepState = (index: number): "done" | "current" | "todo" => {
+    if (index === 0) return image ? "done" : "current";
+    if (index === 1) return resultReady ? "done" : image ? "current" : "todo";
+    return resultReady ? "current" : "todo";
+  };
+
   return (
-    <section id="watermark-remover-tool" aria-label="Watermark remover" className="mt-2">
-      <div className="mb-4 grid gap-2">
-        <Heading id="watermark-remover-heading" className="text-3xl font-semibold tracking-tight text-accent-ivory">Brush over the watermark</Heading>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Mark the watermark, stamp or text you want gone — the marked area is rebuilt from the surrounding pixels. Everything stays in your browser.</p>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+      <header className="mx-auto max-w-7xl pt-8 text-left">
+        {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Remove watermarks online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Remove watermarks online</h2>}
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Brush over an unwanted watermark, stamp or text overlay — the marked area is rebuilt from the pixels around it, right in your browser.</p>
+      </header>
 
-      {notice ? (
-        <div className="mb-4 rounded-xl border border-red-300/40 bg-red-950/30 px-3.5 py-2.5 text-sm leading-6 text-red-100" role="alert">{notice}</div>
-      ) : null}
+      <section id="watermark-remover-tool" aria-label="Watermark remover" className="glass-surface mt-10 rounded-2xl border border-border">
+        <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
+          {["Choose image", "Mark watermark", "Download"].map((label, index) => {
+            const state = stepState(index);
+            return (
+              <li key={label} aria-current={state === "current" ? "step" : undefined} className={`inline-flex min-h-8 items-center gap-2 rounded-full border px-3 ${state === "done" ? "border-accent-emerald/40 bg-accent-emerald/10 text-accent-emerald" : state === "current" ? "border-accent-cyan/50 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground"}`}>
+                {state === "done" ? <CheckCircle2 size={13} aria-hidden="true" /> : <span aria-hidden="true" className="tabular-nums">{index + 1}</span>}
+                <span>{label}</span>
+                <span className="sr-only">{state === "done" ? "(done)" : state === "current" ? "(current step)" : ""}</span>
+              </li>
+            );
+          })}
+        </ol>
 
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <div className="glass-surface flex flex-col gap-7 rounded-2xl p-6">
-          <div>
-            <h2 className="text-sm font-semibold text-accent-ivory">1. Choose an image</h2>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl bg-accent-cyan px-4 py-2 text-sm font-semibold text-ink transition hover:bg-accent-cyan/85">
-                <Upload size={16} aria-hidden="true" /> Choose image
-              </button>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 p-5 sm:gap-7 sm:p-8 lg:grid-cols-2 lg:gap-8">
+          <div className="space-y-5">
+            <div>
+              <p className="text-sm font-semibold text-accent-ivory">1. Choose an image</p>
+              <p className="mt-1 text-xs text-muted-foreground">The original stays untouched — you download a cleaned copy.</p>
+            </div>
+            <ImageFilePicker accept="image/png,image/jpeg,image/webp" title={image ? "Choose a different image" : "Choose an image"} description="PNG, JPEG or WebP · up to 20 MB" onFile={handleFile} />
+            {notice ? <p role="alert" className="text-xs text-red-400">{notice}</p> : null}
+            {image ? (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="min-w-0 truncate text-xs text-muted-foreground">{image.name} · {image.width} × {image.height}</p>
+                  <button type="button" onClick={clearImage} className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-medium text-muted-foreground transition hover:text-accent-orange"><X size={13} aria-hidden="true" /> Clear image</button>
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-accent-ivory">2. Mark the watermark</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Paint over the whole mark with a little margin — the preview shows the marked area.</p>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                    <label htmlFor="wmr-brush">Brush size</label>
+                    <span className="tabular-nums">{brushSize} px</span>
+                  </div>
+                  <input id="wmr-brush" type="range" min={6} max={140} step={2} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="pf-slider mt-1.5 w-full" />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => setEraseMode(false)} aria-pressed={!eraseMode} className={`inline-flex items-center gap-2 ${toggleClass(!eraseMode)}`}><Paintbrush size={15} aria-hidden="true" /> Mark</button>
+                  <button type="button" onClick={() => setEraseMode(true)} aria-pressed={eraseMode} className={`inline-flex items-center gap-2 ${toggleClass(eraseMode)}`}><Eraser size={15} aria-hidden="true" /> Unmark</button>
+                  <button type="button" onClick={undo} disabled={!strokeCount} className={`inline-flex items-center gap-2 ${toggleClass(false)} disabled:cursor-not-allowed disabled:opacity-40`}><Undo2 size={15} aria-hidden="true" /> Undo</button>
+                  <button type="button" onClick={clearMarks} disabled={!strokeCount} className={`inline-flex items-center gap-2 ${toggleClass(false)} disabled:cursor-not-allowed disabled:opacity-40`}><X size={15} aria-hidden="true" /> Clear marks</button>
+                </div>
+
+                <button type="button" onClick={removeWatermark} disabled={busy} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-wait disabled:opacity-60">
+                  {busy ? `Removing… ${Math.round(progress * 100)}%` : "Remove watermark"}
+                </button>
+              </>
+            ) : null}
+          </div>
+
+          <div className="flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/40 p-5 text-center sm:min-h-[24rem] sm:p-7">
+            <p className="self-start text-sm font-semibold text-accent-ivory">3. Preview and download</p>
+            <div className="flex flex-1 flex-col items-center justify-center">
               {image ? (
-                <span className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-charcoal-800/70 px-3 py-2 text-xs font-medium text-muted-foreground">
-                  {image.name} · {image.width} × {image.height}
-                  <button type="button" onClick={clearImage} aria-label="Remove image" className="rounded-full p-0.5 transition hover:bg-white/10 hover:text-accent-ivory"><X size={13} aria-hidden="true" /></button>
-                </span>
+                <>
+                  <canvas
+                    ref={canvasRef}
+                    onPointerDown={onPointerDown}
+                    onPointerMove={onPointerMove}
+                    onPointerUp={onPointerUp}
+                    onPointerCancel={onPointerUp}
+                    className="max-h-[22rem] w-auto max-w-full cursor-crosshair touch-none object-contain"
+                    aria-label="Watermark marking canvas"
+                  />
+                  {resultReady ? (
+                    <>
+                      <button type="button" onClick={download} disabled={busy} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-wait disabled:opacity-60">
+                        <Download size={16} aria-hidden="true" /> Download cleaned image
+                      </button>
+                      <p className="mt-2 text-[11px] text-muted-foreground">Saved as cleaned-{image.name.replace(/\.[^.]+$/, "")}.{outputMime === "image/jpeg" ? "jpg" : "png"} · re-mark to refine</p>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-xs text-muted-foreground">Brush over the watermark, then press Remove watermark.</p>
+                  )}
+                </>
               ) : (
-                <span className="text-xs text-muted-foreground">PNG, JPEG or WebP · up to 20 MB</span>
+                <>
+                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Wand2 size={22} aria-hidden="true" /></div>
+                  <p className="mt-4 text-sm font-medium text-accent-ivory">Add an image to begin</p>
+                  <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">Brush over the watermark to remove it — the preview will show up here.</p>
+                </>
               )}
             </div>
-            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => handleFile(event.target.files?.[0])} />
-          </div>
-
-          <div>
-            <h2 className="text-sm font-semibold text-accent-ivory">2. Mark the watermark</h2>
-            <div className="mt-3 space-y-4">
-              <div>
-                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                  <label htmlFor="wmr-brush">Brush size</label>
-                  <span className="tabular-nums">{brushSize} px</span>
-                </div>
-                <input id="wmr-brush" type="range" min={6} max={140} step={2} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="pf-slider mt-1.5 w-full" />
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => setEraseMode(false)} aria-pressed={!eraseMode}
-                  className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition ${!eraseMode ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}>
-                  <Paintbrush size={15} aria-hidden="true" /> Mark
-                </button>
-                <button type="button" onClick={() => setEraseMode(true)} aria-pressed={eraseMode}
-                  className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition ${eraseMode ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-white/25 hover:text-accent-ivory"}`}>
-                  <Eraser size={15} aria-hidden="true" /> Unmark
-                </button>
-                <button type="button" onClick={undo} disabled={!strokeCount} className="glass-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold">
-                  <Undo2 size={15} aria-hidden="true" /> Undo
-                </button>
-                <button type="button" onClick={clearMarks} disabled={!strokeCount} className="glass-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold">
-                  <X size={15} aria-hidden="true" /> Clear marks
-                </button>
-              </div>
-              <p className="text-xs leading-5 text-muted-foreground">Paint over the whole watermark with a little margin around it. Works best on plain or smooth backgrounds — cover the mark completely for a clean fill.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="glass-surface flex flex-col rounded-2xl p-6">
-          <h2 className="text-sm font-semibold text-accent-ivory">3. Preview and download</h2>
-          <div className="mt-4 flex min-h-64 flex-1 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-charcoal-800/70">
             {image ? (
-              <canvas
-                ref={canvasRef}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
-                className="max-h-[26rem] w-auto max-w-full cursor-crosshair touch-none object-contain"
-                aria-label="Watermark marking canvas"
-              />
-            ) : (
-              <div className="px-6 py-10 text-center">
-                <Wand2 size={34} className="mx-auto text-muted-foreground/50" aria-hidden="true" />
-                <p className="mt-3 text-sm text-muted-foreground">Choose an image, then brush over the watermark to remove it.</p>
+              <div className="mt-4 flex items-center justify-center gap-3 border-t border-white/10 pt-4">
+                <label htmlFor="wmr-output" className="text-xs font-medium text-muted-foreground">Output</label>
+                <select id="wmr-output" value={outputMime} onChange={(event) => setOutputMime(event.target.value as "image/png" | "image/jpeg")} className="h-9 rounded-lg border border-border bg-charcoal-900 px-2.5 text-xs text-accent-ivory focus:border-accent-cyan/60 focus:outline-none">
+                  <option value="image/png">PNG</option>
+                  <option value="image/jpeg">JPEG</option>
+                </select>
               </div>
-            )}
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={removeWatermark} disabled={!image || busy}
-                className={`glass-btn inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold ${!image || busy ? "pointer-events-none opacity-40" : ""}`}>
-                <Wand2 size={15} aria-hidden="true" /> {busy ? `Removing… ${Math.round(progress * 100)}%` : "Remove watermark"}
-              </button>
-              <button type="button" onClick={download} disabled={!resultReady || busy}
-                className={`glass-btn inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold ${!resultReady || busy ? "pointer-events-none opacity-40" : ""}`}>
-                <Download size={15} aria-hidden="true" /> Download
-              </button>
-            </div>
-            <div className="flex items-center gap-3">
-              <select value={outputMime} onChange={(event) => setOutputMime(event.target.value as "image/png" | "image/jpeg")} aria-label="Output format" className="rounded-xl border border-white/10 bg-charcoal-800/60 px-3 py-2 text-xs text-accent-ivory focus:border-accent-cyan/60 focus:outline-none">
-                <option value="image/png">PNG</option>
-                <option value="image/jpeg">JPEG</option>
-              </select>
-              <p className="text-xs text-muted-foreground">{resultReady ? "Result ready — re-mark to refine." : "Marks stay editable until you download."}</p>
-            </div>
+            ) : null}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
