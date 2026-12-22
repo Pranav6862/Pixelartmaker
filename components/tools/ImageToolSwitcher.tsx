@@ -26,7 +26,7 @@ export default function ImageToolSwitcher({ initialMode = "compress", initialCat
     } else if (event.key === "Home") { event.preventDefault(); select("images", true); }
     else if (event.key === "End") { event.preventDefault(); select("pdf", true); }
   }
-  const buttonClass = (active: boolean) => `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-5 ${active ? "border-accent-cyan/35 bg-gradient-to-b from-accent-cyan/20 via-accent-cyan/10 to-accent-cyan/[0.05] text-accent-cyan shadow-[0_6px_22px_rgba(88,230,224,0.16),inset_0_1px_0_rgba(255,255,255,0.18)]" : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-accent-ivory"}`;
+  const buttonClass = (active: boolean) => `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan sm:px-5 ${active ? "border-white/10 bg-charcoal-700 text-accent-ivory shadow-sm" : "border-transparent text-muted-foreground hover:text-accent-ivory"}`;
   return (
     <>
       <div className="mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-24">
