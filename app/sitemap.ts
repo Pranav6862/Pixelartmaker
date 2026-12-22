@@ -29,7 +29,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/heic-to-jpg",
     "/webp-to-png",
     "/jpg-to-png",
+    "/png-to-jpg",
     "/png-to-webp",
+    "/avif-to-jpg",
     "/guides",
     "/guides/draw-animate-or-convert",
     "/guides/photo-to-pixel-art",
@@ -68,7 +70,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/heic-to-jpg",
     "/webp-to-png",
     "/jpg-to-png",
+    "/png-to-jpg",
     "/png-to-webp",
+    "/avif-to-jpg",
   ]);
   const infoPages = new Set(["/about", "/contact", "/privacy", "/terms"]);
   return pages.map((path) => ({

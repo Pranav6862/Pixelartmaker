@@ -49,7 +49,7 @@ export default function HeicToJpgPage() {
           related={[
             { href: "/compress-image-to-100kb", label: "Compress image to 100KB", text: "The usual next step: fit the converted JPG to a form's size limit." },
             { href: "/image-converter", label: "Image converter", text: "The full converter — JPG, PNG, WebP and more in both directions." },
-            { href: "/webp-to-png", label: "WebP to PNG", text: "Convert WebP downloads into PNGs that editors and forms accept." },
+            { href: "/avif-to-jpg", label: "AVIF to JPG", text: "Another modern format that often needs converting to JPG." },
           ]}
         >
           <ImageWorkflows initialMode="convert" headingLevel="h2" initialFormat="image/jpeg" />
