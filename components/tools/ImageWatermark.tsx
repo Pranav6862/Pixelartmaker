@@ -31,7 +31,6 @@ const inputClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal
 
 export default function ImageWatermark({ headingLevel = "h1", layout = "full" }: { headingLevel?: "h1" | "h2"; layout?: "full" | "panel" } = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const detailRef = useRef<HTMLCanvasElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const previewUrlsRef = useRef<string[]>([]);
 
@@ -104,21 +103,6 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
         ctx.fillText(label, 0, 0);
       }
       ctx.restore();
-    }
-
-    // Detail inset: a 1:1 crop around the watermark so the result is legible
-    // even when the full preview scales a large photo down. Skipped when
-    // drawing to a temporary export canvas.
-    const detail = options?.target ? null : detailRef.current;
-    if (detail) {
-      const sw = Math.min(canvas.width, Math.max(Math.round(fontSize * 5.5), 200));
-      const sh = Math.min(canvas.height, Math.max(Math.round(fontSize * 2.4), 90));
-      const sx = Math.max(0, Math.min(canvas.width - sw, Math.round(x - sw / 2)));
-      const sy = Math.max(0, Math.min(canvas.height - sh, Math.round(y - sh / 2)));
-      detail.width = sw;
-      detail.height = sh;
-      const dctx = detail.getContext("2d");
-      if (dctx) dctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
     }
   };
 
@@ -314,11 +298,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
             <div className="flex flex-1 flex-col items-center justify-center">
               {image ? (
                 <>
-                  <canvas ref={canvasRef} className="max-h-[28rem] w-auto max-w-full object-contain" aria-label={compareOriginal ? "Original preview" : "Watermarked preview"} />
-                  <div className="mt-4 w-full">
-                    <p className="text-left text-[11px] font-medium text-muted-foreground">{compareOriginal ? "Original at 100%" : "Watermark at 100%"}</p>
-                    <canvas ref={detailRef} className="mt-1.5 max-h-28 w-auto max-w-full rounded-lg border border-border bg-charcoal-900/60" aria-label="Zoomed detail preview" />
-                  </div>
+                  <canvas ref={canvasRef} className="max-h-[32rem] w-auto max-w-full object-contain" aria-label={compareOriginal ? "Original preview" : "Watermarked preview"} />
                   <button type="button" onClick={download} disabled={busy} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-wait disabled:opacity-60">
                     {busy ? "Exporting…" : <><Download size={16} aria-hidden="true" /> Download watermarked image</>}
                   </button>
@@ -328,7 +308,7 @@ export default function ImageWatermark({ headingLevel = "h1", layout = "full" }:
                 <>
                   <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Stamp size={22} aria-hidden="true" /></div>
                   <p className="mt-4 text-sm font-medium text-accent-ivory">Add an image to begin</p>
-                  <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The watermarked preview and a 100% detail view will show up here.</p>
+                  <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">The watermarked preview will show up here.</p>
                 </>
               )}
             </div>

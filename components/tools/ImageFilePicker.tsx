@@ -92,6 +92,11 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
       <Upload size={compact ? 16 : 24} className="shrink-0 text-accent-cyan" aria-hidden="true" />
       <span className="text-sm font-semibold text-accent-ivory">{dragging ? "Drop image here" : title}</span>
       {!compact && <span className="max-w-sm text-xs leading-5 text-muted-foreground">{description}</span>}
+      {!compact && (
+        <span aria-hidden="true" className="pointer-events-none mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-xs font-semibold text-charcoal-900 transition group-hover:brightness-110">
+          <Upload size={14} /> Add image
+        </span>
+      )}
       {compact && <span className="basis-full text-center text-[11px] text-muted-foreground">{description}</span>}
       <input className="sr-only" type="file" accept={accept} disabled={disabled} onChange={choose} />
     </label>

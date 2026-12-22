@@ -519,6 +519,10 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
 
           <div className="flex min-h-[18rem] flex-col rounded-2xl border border-border bg-charcoal-900/40 p-5 text-center sm:min-h-[24rem] sm:p-7">
             <p className="self-start text-sm font-semibold text-accent-ivory">3. Preview and download</p>
+            {/* Offscreen scratch canvas: brush strokes paint here, then redraw()
+                composites it into the visible canvas. It must exist in the DOM
+                for the refs to resolve — hiding it is intentional. */}
+            <canvas ref={overlayRef} className="hidden" aria-hidden="true" />
             <div className="flex flex-1 flex-col items-center justify-center">
               {image ? (
                 <>
