@@ -34,8 +34,8 @@ export default function PhotoSignatureSizeGuide() {
 
           <div className="my-8 rounded-2xl border border-accent-cyan/20 bg-charcoal-800 p-5 sm:p-6">
             <p className="!m-0 text-sm font-semibold text-accent-ivory">Quick start</p>
-            <p className="!mb-4 !mt-2 text-sm leading-6 text-muted-foreground">Crop the photo first, then compress it to a target inside the form's range — for example, 100KB for a 20–200KB limit. Never upload the camera original.</p>
-            <Link href="/compress-image-to-100kb" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900"><ImagePlus size={15} /> Compress a photo to 100KB</Link>
+            <p className="!mb-4 !mt-2 text-sm leading-6 text-muted-foreground">Resize to the exact pixels with the Photo &amp; Signature Resizer first, then compress to a target inside the form&apos;s range — for example, 100KB for a 20–200KB limit. Never upload the camera original.</p>
+            <Link href="/photo-signature-resizer" className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-semibold text-charcoal-900"><ImagePlus size={15} /> Resize photo &amp; signature</Link>
           </div>
 
           <h2>What application forms typically ask for</h2>
@@ -60,7 +60,7 @@ export default function PhotoSignatureSizeGuide() {
           <p>A worked example: the UPSC Civil Services 2026 instructions ask for a colour JPG photo of 20–200KB named <em>photo</em> with your face covering at least three quarters of the frame on a plain white background, and a signature scanned as one JPG of 20–100KB at 350–500 pixels per side, written three times in black ink, one below the other. Other commissions publish different ranges — a different exam may allow 20–300KB or require 550×550 pixel minimums. Read yours.</p>
 
           <h2>1. Prepare the photo before touching file size</h2>
-          <p>Start from the clearest original you have — not a copy that was already compressed, and not a photo of a photo. Crop first so the face fills the frame the form expects; many rejections happen because a normal passport crop has too much empty space above the head. The <Link href="/image-cropper">image cropper</Link> sets exact pixel bounds, and the <Link href="/image-resizer">image resizer</Link> lands on the required dimensions.</p>
+          <p>Start from the clearest original you have — not a copy that was already compressed, and not a photo of a photo. Crop first so the face fills the frame the form expects; many rejections happen because a normal passport crop has too much empty space above the head. The <Link href="/photo-signature-resizer">photo &amp; signature resizer</Link> handles the whole job for form uploads — exact presets, white padding and the file name the form expects. The <Link href="/image-cropper">image cropper</Link> sets free-form pixel bounds, and the <Link href="/image-resizer">image resizer</Link> lands on any custom dimensions.</p>
           <p>For signatures: sign three times on plain white paper with black ink (when the form asks for the triple-signature sheet), scan or photograph it in good light with no rotation, and crop it to a clean rectangle. Don't write your name and date on the photo — most instructions forbid it.</p>
 
           <h2>2. Compress to a target inside the range</h2>

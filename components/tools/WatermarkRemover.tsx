@@ -372,7 +372,10 @@ export default function WatermarkRemover({ headingLevel = "h1", layout = "full" 
     const mask = maskRef.current;
     const img = imageRef.current;
     const canvas = canvasRef.current;
-    if (!mask || !img || !canvas) return;
+    if (!mask || !img || !canvas) {
+      setNotice("Choose an image first, then brush over the watermark.");
+      return;
+    }
     let marked = 0;
     for (let i = 0; i < mask.length; i++) if (mask[i]) marked++;
     if (!marked) {

@@ -27,6 +27,7 @@
 - [Image tools workspace](./image-compressor): compress, resize, convert, crop and flip images, stamp text watermarks, or generate a favicon icon pack. Files are processed in the browser. Some formats depend on browser decoder/encoder support.
 - [Image compressor](./image-compressor): compress batches of static images with output size estimates based on the selected settings. Animated GIF inputs are rejected rather than silently flattened.
 - [Image resizer](./image-resizer): resize static images by dimensions or percentage and download the result.
+- [Photo & signature resizer](./photo-signature-resizer): resize photos and signatures to the exact pixels exam and application forms require — presets for passport photos (413×531), exam photos (550×550) and signatures (350×350), white padding, and photo.jpg / signature.jpg naming.
 - [Watermark image](./image-watermark): stamp text over a photo with position, size, opacity, rotation and color controls; export PNG or JPEG.
 - [Watermark remover](./watermark-remover): brush over an unwanted watermark, date stamp or text overlay and fill the area from the surrounding pixels.
 - [QR code generator](./qr-code-generator): generate QR codes from links or text, customize size, error correction and colors, download PNG or SVG.
