@@ -86,6 +86,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     box-shadow: -3px 0 0 currentColor, 3px 0 0 currentColor, 0 -3px 0 currentColor, 0 3px 0 currentColor;
   }
   .glass-panel { @apply bg-charcoal-800/90 backdrop-blur-md border border-white/10; }
+  .glass-surface {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%), rgb(var(--pf-panel-rgb) / 0.82);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
   .pf-thin-scrollbar { scrollbar-width: thin; scrollbar-color: var(--pf-border) transparent; }
   .pf-thin-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
   .pf-thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -270,6 +277,11 @@ html[data-theme="light"] .text-white { color: #18211e; }
 
 /* Glass surfaces and switches: dark-mode glass is white-on-dark, so the light
    theme flips it to dark-on-white instead of white-on-white. */
+html[data-theme="light"] .glass-surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+  border-color: rgba(20, 38, 30, 0.13);
+  box-shadow: 0 14px 36px rgba(20, 38, 30, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
 html[data-theme="light"] .glass-btn {
   background: rgba(255, 255, 255, 0.78);
   border-color: rgba(20, 38, 30, 0.14);
@@ -409,4 +421,84 @@ html[data-theme="light"] .hero-vignette {
 .pf-reveal { animation: pf-clip-reveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .pf-reveal { animation: none; }
+}
+
+/* Custom precision range slider: crisp circular thumb (never stretches on RTL
+   or high-DPI), subtle glass track, and tactile hover/active micro-interactions. */
+.pf-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.pf-slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.pf-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(56, 199, 213, 0.32));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(56, 199, 213, 0.32));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.pf-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  border: 2px solid var(--pf-cyan);
+  background: linear-gradient(180deg, #ffffff 0%, #e6f6f7 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(56, 199, 213, 0.14);
+  transition: transform 0.16s var(--ease-spring), box-shadow 0.16s ease;
+}
+.pf-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid var(--pf-cyan);
+  background: linear-gradient(180deg, #ffffff 0%, #e6f6f7 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(56, 199, 213, 0.14);
+  transition: transform 0.16s var(--ease-spring), box-shadow 0.16s ease;
+}
+.pf-slider:not(:disabled):hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(56, 199, 213, 0.22);
+}
+.pf-slider:not(:disabled):hover::-moz-range-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(56, 199, 213, 0.22);
+}
+.pf-slider:not(:disabled):active::-webkit-slider-thumb {
+  transform: scale(1.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(56, 199, 213, 0.28);
+}
+.pf-slider:not(:disabled):active::-moz-range-thumb {
+  transform: scale(1.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 6px rgba(56, 199, 213, 0.28);
+}
+html[data-theme="light"] .pf-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, rgba(20, 38, 30, 0.12), rgba(7, 114, 130, 0.28));
+  box-shadow: inset 0 1px 2px rgba(20, 38, 30, 0.12);
+}
+html[data-theme="light"] .pf-slider::-moz-range-track {
+  background: linear-gradient(90deg, rgba(20, 38, 30, 0.12), rgba(7, 114, 130, 0.28));
+  box-shadow: inset 0 1px 2px rgba(20, 38, 30, 0.12);
+}
+html[data-theme="light"] .pf-slider::-webkit-slider-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 38, 30, 0.2), 0 0 0 3px rgba(7, 114, 130, 0.12);
+}
+html[data-theme="light"] .pf-slider::-moz-range-thumb {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(20, 38, 30, 0.2), 0 0 0 3px rgba(7, 114, 130, 0.12);
 }

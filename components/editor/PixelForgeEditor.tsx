@@ -253,7 +253,7 @@ export default function PixelForgeEditor() {
   const canRedo = redoStack.current.length > 0;
 
   const sourceControls = (
-    <section className="pf-panel rounded-2xl border border-white/10 bg-charcoal-800 p-4">
+    <section className="pf-panel glass-surface rounded-2xl p-4">
       <div className="flex items-center gap-3">
         <div className="checkerboard h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-white/10">
           {project.imageData ? (

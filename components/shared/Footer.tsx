@@ -1,30 +1,75 @@
 import Link from "next/link";
+import { LayoutGrid } from "lucide-react";
+
+const groups = [
+  {
+    heading: "Pixel tools",
+    links: [
+      { href: "/pixel-art-editor", label: "Editor" },
+      { href: "/3d-pixel-art", label: "3D Pixel Art" },
+      { href: "/guides", label: "Guides" },
+    ],
+  },
+  {
+    heading: "Image & PDF",
+    links: [
+      { href: "/image-compressor", label: "Image Compressor" },
+      { href: "/image-resizer", label: "Image Resizer" },
+      { href: "/image-converter", label: "Image Converter" },
+      { href: "/image-cropper", label: "Image Cropper" },
+      { href: "/favicon-maker", label: "Favicon Maker" },
+      { href: "/background-remover", label: "Background Remover" },
+      { href: "/pdf-compressor", label: "PDF Compressor" },
+    ],
+  },
+  {
+    heading: "Company",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
+];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/5 px-4 py-8 sm:px-6">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Link href="/" className="text-sm font-semibold tracking-tight text-accent-ivory">Pixel Art Maker</Link>
-          <span className="text-xs text-muted-foreground">A small, browser-based tool for making pixel art.</span>
+    <footer className="relative border-t border-white/10 bg-charcoal-900/60 px-4 py-12 backdrop-blur-sm sm:px-6">
+      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.2fr_2fr]">
+        <div className="space-y-3">
+          <Link href="/" className="inline-flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent-cyan to-accent-emerald text-charcoal-900 shadow-[0_4px_12px_rgba(56,199,213,0.22)]">
+              <LayoutGrid size={16} strokeWidth={2.4} aria-hidden="true" />
+            </span>
+            <span className="text-base font-bold tracking-tight text-accent-ivory">Pixel Art Maker</span>
+          </Link>
+          <p className="max-w-xs text-xs leading-5 text-muted-foreground">
+            A privacy-first, browser-based toolkit for turning images into crisp pixel art, compressing files, and more. Everything runs locally on your device.
+          </p>
         </div>
-        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-          <Link href="/pixel-art-editor" className="transition hover:text-accent-cyan">Editor</Link>
-          <Link href="/image-compressor" className="transition hover:text-accent-cyan">Image Compressor</Link>
-          <Link href="/pdf-compressor" className="transition hover:text-accent-cyan">PDF Compressor</Link>
-          <Link href="/image-resizer" className="transition hover:text-accent-cyan">Image Resizer</Link>
-          <Link href="/image-converter" className="transition hover:text-accent-cyan">Image Converter</Link>
-          <Link href="/image-cropper" className="transition hover:text-accent-cyan">Image Cropper</Link>
-          <Link href="/favicon-maker" className="transition hover:text-accent-cyan">Favicon Maker</Link>
-          <Link href="/background-remover" className="transition hover:text-accent-cyan">Background Remover</Link>
-          <Link href="/guides" className="transition hover:text-accent-cyan">Guides</Link>
-          <Link href="/about" className="transition hover:text-accent-cyan">About</Link>
-          <Link href="/contact" className="transition hover:text-accent-cyan">Contact</Link>
-          <Link href="/privacy" className="transition hover:text-accent-cyan">Privacy</Link>
-          <Link href="/terms" className="transition hover:text-accent-cyan">Terms</Link>
+
+        <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {groups.map((group) => (
+            <div key={group.heading}>
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-ivory">{group.heading}</p>
+              <ul className="space-y-2 text-xs text-muted-foreground">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="inline-block py-0.5 transition hover:text-accent-cyan">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
-      <p className="mx-auto mt-6 max-w-7xl text-[11px] text-muted-foreground">© {new Date().getFullYear()} Pixel Art Maker. Built for playful pixels.</p>
+      <div className="mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-6 text-[11px] text-muted-foreground">
+        <p>© {new Date().getFullYear()} Pixel Art Maker. Built for playful pixels.</p>
+        <p>No uploads · No sign-up required</p>
+      </div>
     </footer>
   );
 }

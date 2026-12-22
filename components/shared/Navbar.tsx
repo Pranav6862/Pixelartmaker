@@ -2,34 +2,79 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
-import { ChevronDown, LayoutGrid } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, LayoutGrid, Menu, X } from "lucide-react";
 import NavbarCta from "@/components/shared/NavbarCta";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
+const toolLinks = [
+  { href: "/image-compressor", label: "Image Compressor" },
+  { href: "/image-resizer", label: "Image Resizer" },
+  { href: "/image-converter", label: "Image Converter" },
+  { href: "/image-cropper", label: "Image Cropper" },
+  { href: "/favicon-maker", label: "Favicon Maker" },
+  { href: "/background-remover", label: "Background Remover" },
+  { href: "/pdf-compressor", label: "PDF tools" },
+];
+
 export default function Navbar() {
   const pathname = usePathname() ?? "/";
   const toolsMenuRef = useRef<HTMLDetailsElement>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const closeToolsMenu = () => {
     if (toolsMenuRef.current) toolsMenuRef.current.open = false;
   };
+
   const routePath = basePath && pathname.startsWith(basePath) ? pathname.slice(basePath.length) : pathname;
   const isHome = routePath === "/" || routePath === "";
   const isEditor = routePath.startsWith("/pixel-art-editor") || routePath.startsWith("/dashboard");
-  const isToolsRoute = routePath.startsWith("/image-") || routePath.startsWith("/pdf-");
+  const isToolsRoute =
+    routePath.startsWith("/image-") ||
+    routePath.startsWith("/pdf-") ||
+    routePath.startsWith("/favicon-") ||
+    routePath.startsWith("/background-");
   // In-page section links must skip the router: a soft navigation to the same
   // route re-renders the home tree and blanks every reveal element, which reads
   // as a freeze. A plain anchor is a same-document scroll on the home page and
   // a normal, correct load from any other page.
   const sectionTarget = (hash: string) => (isHome ? hash : `${basePath}/${hash}`);
 
+  // Close menus when navigating to another route.
+  useEffect(() => {
+    setMobileOpen(false);
+    closeToolsMenu();
+  }, [pathname]);
+
+  // Close desktop dropdown on outside click and close both menus on Escape.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeToolsMenu();
+        setMobileOpen(false);
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const details = toolsMenuRef.current;
+      if (details?.open && !details.contains(event.target as Node)) {
+        details.open = false;
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
+
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-charcoal-900/90 px-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:px-6">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-charcoal-900/85 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl sm:px-6">
       <nav aria-label="Main navigation" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4">
         <a href={isHome ? "#top" : `${basePath}/`} className="flex shrink-0 items-center gap-2.5" aria-label="Pixel Art Maker home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-cyan text-charcoal-900 shadow-xs">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-accent-cyan to-accent-emerald text-charcoal-900 shadow-[0_4px_16px_rgba(56,199,213,0.28)]">
             <LayoutGrid size={19} strokeWidth={2.4} />
           </span>
           <span className="text-lg font-bold tracking-tight text-accent-ivory">Pixel Art Maker</span>
@@ -39,28 +84,83 @@ export default function Navbar() {
           <div className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
             <a href={sectionTarget("#features")} className="transition hover:text-accent-ivory">Features</a>
             <a href={sectionTarget("#how-it-works")} className="transition hover:text-accent-ivory">How it works</a>
-            <Link href="/guides" className="transition hover:text-accent-ivory">Guides</Link>
+            <Link href="/guides" className={`transition ${routePath.startsWith("/guides") ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>Guides</Link>
             <details ref={toolsMenuRef} className="group relative">
-              <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${isToolsRoute ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>Image tools <ChevronDown size={14} aria-hidden="true" /></summary>
-              <div onClick={closeToolsMenu} className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-white/10 bg-charcoal-800 p-1.5 shadow-soft">
-                <Link href="/image-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Compressor</Link>
-                <Link href="/image-resizer" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Resizer</Link>
-                <Link href="/image-converter" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Converter</Link>
-                <Link href="/image-cropper" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Image Cropper</Link>
-                <Link href="/favicon-maker" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Favicon Maker</Link>
-                <Link href="/background-remover" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">Background Remover</Link>
-                <Link href="/pdf-compressor" className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-charcoal-900 hover:text-accent-ivory">PDF tools</Link>
+              <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${isToolsRoute ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>
+                Image tools <ChevronDown size={14} className="transition group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div onClick={closeToolsMenu} className="absolute left-0 top-full mt-3 w-56 rounded-2xl border border-white/10 bg-charcoal-800/95 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
+                {toolLinks.map((tool) => {
+                  const active = routePath === tool.href;
+                  return (
+                    <Link
+                      key={tool.href}
+                      href={tool.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`block rounded-xl px-3 py-2.5 text-sm transition ${active ? "bg-accent-cyan/12 font-medium text-accent-cyan" : "text-muted-foreground hover:bg-charcoal-900/80 hover:text-accent-ivory"}`}
+                    >
+                      {tool.label}
+                    </Link>
+                  );
+                })}
               </div>
             </details>
-            <Link href="/about" className="transition hover:text-accent-ivory">About</Link>
+            <Link href="/about" className={`transition ${routePath === "/about" ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>About</Link>
           </div>
         )}
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <NavbarCta />
+          {!isEditor && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-charcoal-800 text-muted-foreground transition hover:text-accent-ivory md:hidden"
+            >
+              {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
+          )}
         </div>
       </nav>
+
+      {!isEditor && mobileOpen && (
+        <div
+          id="mobile-nav-menu"
+          className="border-t border-white/10 bg-charcoal-900/95 pb-5 pt-3 shadow-[0_24px_48px_rgba(0,0,0,0.45)] backdrop-blur-xl md:hidden"
+        >
+          <div className="mx-auto max-w-7xl space-y-4">
+            <div className="grid grid-cols-2 gap-1.5">
+              <a href={sectionTarget("#features")} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-accent-ivory transition hover:bg-charcoal-800">Features</a>
+              <a href={sectionTarget("#how-it-works")} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-accent-ivory transition hover:bg-charcoal-800">How it works</a>
+              <Link href="/guides" onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition hover:bg-charcoal-800 ${routePath.startsWith("/guides") ? "bg-accent-cyan/10 text-accent-cyan" : "text-accent-ivory"}`}>Guides</Link>
+              <Link href="/about" onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition hover:bg-charcoal-800 ${routePath === "/about" ? "bg-accent-cyan/10 text-accent-cyan" : "text-accent-ivory"}`}>About</Link>
+            </div>
+            <div className="border-t border-white/10 pt-3">
+              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Image &amp; PDF tools</p>
+              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+                {toolLinks.map((tool) => {
+                  const active = routePath === tool.href;
+                  return (
+                    <Link
+                      key={tool.href}
+                      href={tool.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-11 items-center rounded-xl px-3 text-sm transition ${active ? "bg-accent-cyan/12 font-semibold text-accent-cyan" : "text-muted-foreground hover:bg-charcoal-800 hover:text-accent-ivory"}`}
+                    >
+                      {tool.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

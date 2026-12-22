@@ -75,7 +75,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
   };
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-white/10 bg-charcoal-800 shadow-soft">
+    <section className="glass-surface flex h-full flex-col rounded-2xl">
       <div className="border-b border-white/5 p-5">
         <div className="mb-1 flex items-center gap-2 text-accent-cyan">
           <Settings2 size={17} />
@@ -198,7 +198,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
             step={1}
             value={localSettings.colorCount}
             onChange={(event) => handleLocalChange("colorCount", Number(event.target.value))}
-            className="w-full cursor-pointer accent-accent-emerald"
+            className="pf-slider"
           />
           <p className="text-[11px] leading-relaxed text-muted-foreground">Caps how many colors your pixel version uses — Original samples your image, presets use up to their available colors.</p>
         </div>
