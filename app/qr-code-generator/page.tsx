@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
-import QrCodeGenerator from "@/components/tools/QrCodeGenerator";
+import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 
 const description = "Generate QR codes from any link or text, free. Choose size, error correction and colors, then download PNG or SVG. Created in your browser — nothing is uploaded.";
 
@@ -16,7 +16,7 @@ export default function QrCodeGeneratorPage() {
   return <>
     <Navbar />
     <main className="pf-tool-page">
-      <QrCodeGenerator />
+      <ImageToolSwitcher initialCategory="qr" />
       <section className="border-t border-border bg-charcoal-900/40 px-4 py-12 sm:px-6">
         <article className="prose-pixel mx-auto max-w-3xl">
           <h2>Make a QR code for a link, text or contact</h2>
