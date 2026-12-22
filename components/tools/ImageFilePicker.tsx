@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type DragEvent } from "react";
-import { Upload, X } from "lucide-react";
+import { ImagePlus, Upload, X } from "lucide-react";
 
 type ImageFilePickerProps = {
   accept: string;
@@ -59,21 +59,23 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
           <p className="truncate text-xs font-medium text-accent-ivory">{fileInfo.name}</p>
           {fileInfo.meta ? <p className="truncate text-[11px] text-muted-foreground">{fileInfo.meta}</p> : null}
         </div>
-        <label
-          className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-charcoal-900 px-3 text-xs font-medium text-accent-ivory transition hover:border-accent-cyan/50 focus-within:outline focus-within:outline-2 focus-within:outline-accent-cyan ${disabled ? "cursor-not-allowed" : ""}`}
-        >
-          <Upload size={13} aria-hidden="true" /> Replace image
-          <input className="sr-only" type="file" accept={accept} disabled={disabled} onChange={choose} />
-        </label>
-        {onClear ? (
-          <button
-            type="button"
-            onClick={onClear}
-            className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-xs text-muted-foreground transition hover:text-accent-orange"
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-charcoal-800 px-3.5 text-xs font-semibold text-accent-ivory transition hover:border-accent-cyan/60 hover:bg-charcoal-800/80 active:scale-[0.98] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-cyan ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
           >
-            <X size={13} aria-hidden="true" /> Clear
-          </button>
-        ) : null}
+            <Upload size={14} aria-hidden="true" /> Replace image
+            <input className="sr-only" type="file" accept={accept} disabled={disabled} onChange={choose} />
+          </label>
+          {onClear ? (
+            <button
+              type="button"
+              onClick={onClear}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-transparent px-3 text-xs font-medium text-muted-foreground transition hover:border-border hover:text-accent-orange active:scale-[0.98]"
+            >
+              <X size={14} aria-hidden="true" /> Clear
+            </button>
+          ) : null}
+        </div>
       </div>
     );
   }
@@ -87,16 +89,18 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
       onDragOver={dragOver}
       onDragLeave={() => setDragging(false)}
       onDrop={drop}
-      className={`flex cursor-pointer items-center justify-center rounded-xl border border-dashed px-3 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-accent-cyan ${layout} ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+      className={`group flex cursor-pointer items-center justify-center rounded-xl border border-dashed px-3 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-cyan ${layout} ${dragging ? "border-accent-cyan bg-accent-cyan/10" : "border-border bg-charcoal-900/40 hover:border-accent-cyan/60"} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
     >
-      <Upload size={compact ? 16 : 24} className="shrink-0 text-accent-cyan" aria-hidden="true" />
+      <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-accent-cyan/10 text-accent-cyan ${compact ? "h-8 w-8" : "h-14 w-14"}`}>
+        <Upload size={compact ? 15 : 22} />
+      </span>
       <span className="text-sm font-semibold text-accent-ivory">{dragging ? "Drop image here" : title}</span>
-      {!compact && <span className="max-w-sm text-xs leading-5 text-muted-foreground">{description}</span>}
       {!compact && (
-        <span aria-hidden="true" className="pointer-events-none mt-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-xs font-semibold text-charcoal-900 transition group-hover:brightness-110">
-          <Upload size={14} /> Add image
+        <span aria-hidden="true" className="pointer-events-none inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition group-hover:brightness-110 active:scale-[0.99]">
+          <ImagePlus size={16} /> Add image
         </span>
       )}
+      {!compact && <span className="max-w-sm text-xs leading-5 text-muted-foreground">{description}</span>}
       {compact && <span className="basis-full text-center text-[11px] text-muted-foreground">{description}</span>}
       <input className="sr-only" type="file" accept={accept} disabled={disabled} onChange={choose} />
     </label>
