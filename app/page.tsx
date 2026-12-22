@@ -71,7 +71,7 @@ const glanceRows: Array<[string, string]> = [
   ["Pixel size", "Block size from 2 to 48 px, scaled to your image"],
   ["Palette", "Limit of 4–32 colors · Original, Game Boy, SNES-inspired, Cyberpunk, Warm, Pastel, Neon Sunset"],
   ["Dithering", "Off, Floyd–Steinberg or Bayer pattern"],
-  ["Extras", "Background removal (beta) · text watermarks · QR code generator · rotatable 3D with PNG, GLB, OBJ and STL downloads"],
+  ["Extras", "Background removal (beta) · text watermarks · watermark remover · QR code generator · rotatable 3D with PNG, GLB, OBJ and STL downloads"],
   ["Image & PDF tools", "Compress, resize, convert, crop, watermark and favicon tools · target-size presets (50–500KB) · HEIC to JPG · PDF tools — all in-browser"],
   ["Exports", "PNG, transparent PNG, four-palette sheet, SVG artwork, device share, and code (CSS, HTML, JavaScript, SVG, Python/Pillow, p5.js)"],
 ];

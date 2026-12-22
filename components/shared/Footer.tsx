@@ -18,6 +18,7 @@ const groups = [
       { href: "/image-converter", label: "Image Converter" },
       { href: "/image-cropper", label: "Image Cropper" },
       { href: "/image-watermark", label: "Watermark Image" },
+      { href: "/watermark-remover", label: "Watermark Remover" },
       { href: "/favicon-maker", label: "Favicon Maker" },
       { href: "/background-remover", label: "Background Remover" },
     ],

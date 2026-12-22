@@ -28,6 +28,7 @@
 - [Image compressor](./image-compressor): compress batches of static images with output size estimates based on the selected settings. Animated GIF inputs are rejected rather than silently flattened.
 - [Image resizer](./image-resizer): resize static images by dimensions or percentage and download the result.
 - [Watermark image](./image-watermark): stamp text over a photo with position, size, opacity, rotation and color controls; export PNG or JPEG.
+- [Watermark remover](./watermark-remover): brush over an unwanted watermark, date stamp or text overlay and fill the area from the surrounding pixels.
 - [QR code generator](./qr-code-generator): generate QR codes from links or text, customize size, error correction and colors, download PNG or SVG.
 - [Compress image to 50KB](./compress-image-to-50kb) / [100KB](./compress-image-to-100kb) / [200KB](./compress-image-to-200kb) / [500KB](./compress-image-to-500kb): target-size presets for forms and uploads that cap file size.
 - [HEIC to JPG](./heic-to-jpg): convert iPhone HEIC photos to universally accepted JPGs in the browser.
