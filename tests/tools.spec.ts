@@ -112,7 +112,7 @@ test("image resizer honors a target maximum without changing requested dimension
   await page.getByRole("checkbox", { name: /Lock aspect ratio/ }).uncheck();
   await page.getByLabel("Output width").fill("200");
   await page.getByLabel("Output height").fill("150");
-  await page.getByLabel(/Target maximum file size/).fill("50");
+  await page.getByLabel(/Max file size/).fill("50");
   await page.getByLabel("Target file size unit").selectOption("KB");
   await page.locator("#resizer-format").selectOption("image/webp");
   await page.getByRole("button", { name: "Resize 1 image" }).click();
