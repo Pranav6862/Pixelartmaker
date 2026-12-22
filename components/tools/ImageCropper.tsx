@@ -101,7 +101,7 @@ export default function ImageCropper({ headingLevel = "h1" }: { headingLevel?: "
   const numberClass = "mt-1 h-10 w-full rounded-lg border border-border bg-charcoal-900 px-3 text-sm text-accent-ivory";
   return <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
     <header className="mx-auto max-w-7xl pt-8 text-left">{headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Crop images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Crop images online</h2>}<p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Adjust the crop, check the preview, then download a copy.</p></header>
-    <section aria-label="Image crop and rotate" className="glass-surface mt-10 rounded-2xl">
+    <section aria-label="Image crop and rotate" className="glass-surface mt-10 rounded-2xl border border-border">
       <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
         {[
           { label: "Choose image", state: file ? "done" : "current" },

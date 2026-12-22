@@ -182,7 +182,7 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Set exact dimensions or resize by percentage, then compare the output before downloading.</p>
       </header>
 
-      <section aria-label="Image resizer" className="glass-surface mt-10 rounded-2xl">
+      <section aria-label="Image resizer" className="glass-surface mt-10 rounded-2xl border border-border">
         <ol aria-label="Progress" className="flex flex-wrap items-center gap-2 border-b border-white/10 px-5 pb-4 pt-5 text-xs font-medium sm:px-8 xl:px-9">
           {[
             { label: "Add images", state: jobs.length ? "done" : "current" },
