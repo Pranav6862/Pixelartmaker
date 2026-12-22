@@ -30,7 +30,7 @@ export default function PhotoSignatureSizeGuide() {
           <p className="eyebrow">Pixel Art Maker guide · 7 minute read</p>
           <h1>Photo and signature size for online application forms</h1>
           <p className="lead">Job portals, exam registrations and government services rarely accept a photo as-is: they want a JPG “between 20KB and 200KB”, a signature “10–100KB”, and sometimes exact pixel dimensions. This guide explains the common rules, and the three-step workflow that gets a file accepted the first time.</p>
-          <p>The limits below come from real 2026 application instructions — but your form's notification is always the final word. Rules vary between exams and portals, so open the official instructions first, then follow the workflow.</p>
+          <p>The limits below come from real 2026 application instructions — but your form's own instructions always take priority. Rules vary between exams and portals, so open the official notice first, then follow the workflow.</p>
 
           <div className="my-8 rounded-2xl border border-accent-cyan/20 bg-charcoal-800 p-5 sm:p-6">
             <p className="!m-0 text-sm font-semibold text-accent-ivory">Quick start</p>
