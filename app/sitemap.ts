@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/background-remover",
     "/pdf-compressor",
     "/qr-code-generator",
+    "/video-compressor",
     "/compress-image-to-50kb",
     "/compress-image-to-100kb",
     "/compress-image-to-200kb",

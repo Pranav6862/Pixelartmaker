@@ -14,9 +14,13 @@ type ImageFilePickerProps = {
   fileInfo?: { name: string; meta?: string; thumbUrl?: string };
   /** Enables the loaded row's Clear button. */
   onClear?: () => void;
+  /** Primary action label in the dropzone (default "Add image"). */
+  actionLabel?: string;
+  /** Replace action label in the loaded row (default "Replace image"). */
+  replaceLabel?: string;
 };
 
-export default function ImageFilePicker({ accept, title, description, onFile, compact = false, disabled = false, fileInfo, onClear }: ImageFilePickerProps) {
+export default function ImageFilePicker({ accept, title, description, onFile, compact = false, disabled = false, fileInfo, onClear, actionLabel = "Add image", replaceLabel = "Replace image" }: ImageFilePickerProps) {
   const [dragging, setDragging] = useState(false);
 
   function choose(event: ChangeEvent<HTMLInputElement>) {
@@ -63,7 +67,7 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
           <label
             className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-charcoal-800 px-3.5 text-xs font-semibold text-accent-ivory transition hover:border-accent-cyan/60 hover:bg-charcoal-800/80 active:scale-[0.98] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-cyan ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
           >
-            <Upload size={14} aria-hidden="true" /> Replace image
+            <Upload size={14} aria-hidden="true" /> {replaceLabel}
             <input className="sr-only" type="file" accept={accept} disabled={disabled} onChange={choose} />
           </label>
           {onClear ? (
@@ -97,7 +101,7 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
       <span className="text-sm font-semibold text-accent-ivory">{dragging ? "Drop image here" : title}</span>
       {!compact && (
         <span aria-hidden="true" className="pointer-events-none inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent-cyan px-5 text-sm font-bold text-charcoal-900 transition group-hover:brightness-110 active:scale-[0.99]">
-          <ImagePlus size={16} /> Add image
+          <ImagePlus size={16} /> {actionLabel}
         </span>
       )}
       {!compact && <span className="max-w-sm text-xs leading-5 text-muted-foreground">{description}</span>}

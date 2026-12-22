@@ -34,6 +34,7 @@ const groups = [
       { href: "/png-to-jpg", label: "PNG to JPG" },
       { href: "/png-to-webp", label: "PNG to WebP" },
       { href: "/qr-code-generator", label: "QR Code Generator" },
+      { href: "/video-compressor", label: "Video Compressor (Beta)" },
       { href: "/pdf-compressor", label: "PDF tools" },
     ],
   },
