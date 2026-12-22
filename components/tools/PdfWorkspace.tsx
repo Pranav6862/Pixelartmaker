@@ -192,7 +192,7 @@ export default function PdfWorkspace({ compact = false, initialOperation = "imag
           </li>
         ))}
       </ol>
-      <div className="glass-surface mt-8 overflow-hidden rounded-2xl">
+      <div className="glass-surface mt-8 overflow-hidden rounded-2xl border border-border">
         <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
           <div className="min-w-0 p-4 sm:p-7">
             <label className="text-sm font-semibold text-accent-ivory" htmlFor="pdf-task">Choose a PDF task</label>
