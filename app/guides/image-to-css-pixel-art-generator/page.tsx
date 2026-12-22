@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import SeoGuidePage from "@/components/marketing/SeoGuidePage";
 
 const path = "/guides/image-to-css-pixel-art-generator";
@@ -6,7 +7,7 @@ const description = "Convert an image to pixel art and export a CSS snippet that
 
 export const metadata: Metadata = {
   title: "Image to CSS Pixel Art Generator",
-  description,
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: path } : undefined,
 };
 

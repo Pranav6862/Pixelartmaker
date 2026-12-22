@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -7,8 +8,8 @@ import ImageToolSwitcher from "@/components/tools/ImageToolSwitcher";
 const description = "Convert JPEG, PNG, WebP, AVIF and HEIC images online in your browser. Compare format compatibility, transparency and quality before downloading.";
 
 export const metadata: Metadata = {
-  title: "Image Converter – Convert JPG, PNG, WebP & AVIF",
-  description,
+  title: "Image Converter - Convert JPG, PNG, WebP & AVIF",
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/image-converter" } : undefined,
 };
 

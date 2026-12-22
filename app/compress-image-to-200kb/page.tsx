@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "Compress Image to 200KB Online — Free, Private & Fast",
-  description: "Bring a photo, scan or certificate down to 200KB for admission forms, listings and portal uploads. Target-size compression runs in your browser — no uploads, no watermarks.",
+  title: "Compress Image to 200KB Online - Free, Private & Fast",
+  description: "Bring a photo, scan or certificate down to 200KB for admission forms, listings and portal uploads. Target-size compression runs in your browser - no uploads, no watermarks.",
   alternates: { canonical: "/compress-image-to-200kb" },
   openGraph: {
-    title: "Compress Image to 200KB Online — Free, Private & Fast",
-    description: "Bring a photo, scan or certificate down to 200KB for admission forms and portal uploads. Runs in your browser — no uploads.",
+    title: "Compress Image to 200KB Online - Free, Private & Fast",
+    description: "Bring a photo, scan or certificate down to 200KB for admission forms and portal uploads. Runs in your browser - no uploads.",
     url: "/compress-image-to-200kb",
     type: "website",
   },

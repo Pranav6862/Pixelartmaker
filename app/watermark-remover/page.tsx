@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import WatermarkStudio from "@/components/tools/WatermarkStudio";
 
 export const metadata: Metadata = {
-  title: "Watermark Remover — Remove Watermarks from Photos Online, Free",
-  description: "Brush over an unwanted watermark, date stamp or text overlay and remove it from your photo. Free, precise and processed in your browser — your image never uploads.",
+  title: "Watermark Remover - Remove Watermarks from Photos Online, Free",
+  description: "Brush over an unwanted watermark, date stamp or text overlay and remove it from your photo. Free, precise and processed in your browser - your image never uploads.",
   alternates: { canonical: "/watermark-remover" },
   openGraph: {
-    title: "Watermark Remover — Remove Watermarks from Photos Online, Free",
-    description: "Brush over an unwanted watermark or text overlay and remove it from your photo. Runs in your browser — image never uploads.",
+    title: "Watermark Remover - Remove Watermarks from Photos Online, Free",
+    description: "Brush over an unwanted watermark or text overlay and remove it from your photo. Runs in your browser - image never uploads.",
     url: "/watermark-remover",
     type: "website",
   },

@@ -15,11 +15,11 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : process.env.NODE_ENV === "development" ? new URL("http://localhost:3000") : undefined,
   title: {
-    default: "Pixel Art Maker — Image to Pixel Art Converter & 3D Pixel Art",
+    default: "Pixel Art Maker - Image to Pixel Art Converter & 3D Pixel Art",
     template: "%s | Pixel Art Maker",
   },
   description:
-    "Convert images to pixel art in your browser, remove backgrounds, spin the result in 3D, and export PNG, SVG or code. No upload, no sign-up — your image stays on your device.",
+    "Convert images to pixel art in your browser, remove backgrounds, spin the result in 3D, and export PNG, SVG or code. No upload, no sign-up - your image stays on your device.",
   applicationName: "Pixel Art Maker",
   keywords: [
     "pixel art converter",

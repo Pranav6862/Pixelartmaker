@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import SeoGuidePage from "@/components/marketing/SeoGuidePage";
 
 const path = "/guides/photo-to-minecraft-pixel-art-obj";
@@ -6,7 +7,7 @@ const description = "Make a Minecraft-inspired pixel-art reference from a photo,
 
 export const metadata: Metadata = {
   title: "Photo to Minecraft Pixel Art OBJ: Browser Guide",
-  description,
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: path } : undefined,
 };
 

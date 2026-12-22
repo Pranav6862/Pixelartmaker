@@ -6,7 +6,7 @@ import AdSlot from "@/components/ads/AdSlot";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 
 export const metadata: Metadata = {
-  title: "Fix Muddy Pixel Art — Why Conversions Lose Clarity",
+  title: "Fix Muddy Pixel Art - Why Conversions Lose Clarity",
   description: "Muddy pixel art usually comes from too many colors, too fine a grid or noisy dithering. Learn the fix order that restores crisp, readable blocks.",
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: "/guides/fix-muddy-pixel-art" } : undefined,
 };

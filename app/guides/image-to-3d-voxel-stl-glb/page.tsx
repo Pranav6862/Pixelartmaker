@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asciiMeta } from "@/lib/seo";
 import SeoGuidePage from "@/components/marketing/SeoGuidePage";
 
 const path = "/guides/image-to-3d-voxel-stl-glb";
@@ -6,7 +7,7 @@ const description = "Convert an image into a rotatable voxel-style 3D model in y
 
 export const metadata: Metadata = {
   title: "Image to 3D Voxel Model: Export STL or GLB",
-  description,
+  description: asciiMeta(description),
   alternates: process.env.NEXT_PUBLIC_SITE_URL ? { canonical: path } : undefined,
 };
 

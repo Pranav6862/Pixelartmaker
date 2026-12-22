@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "AVIF to JPG — Convert AVIF Images Online, Free & Private",
-  description: "Turn AVIF files into JPGs that every device, form and printer accepts. Free, batch-friendly and processed in your browser — your images never upload.",
+  title: "AVIF to JPG - Convert AVIF Images Online, Free & Private",
+  description: "Turn AVIF files into JPGs that every device, form and printer accepts. Free, batch-friendly and processed in your browser - your images never upload.",
   alternates: { canonical: "/avif-to-jpg" },
   openGraph: {
-    title: "AVIF to JPG — Convert AVIF Images Online, Free & Private",
-    description: "Turn AVIF files into JPGs every device and form accepts. Processed in your browser — images never upload.",
+    title: "AVIF to JPG - Convert AVIF Images Online, Free & Private",
+    description: "Turn AVIF files into JPGs every device and form accepts. Processed in your browser - images never upload.",
     url: "/avif-to-jpg",
     type: "website",
   },

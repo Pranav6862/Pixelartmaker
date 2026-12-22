@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "Compress Image to 100KB Online — Free, Private & Fast",
-  description: "Shrink a photo or signature scan to 100KB for job forms, exam applications and profile uploads. Target-size compression runs in your browser — no uploads, no watermarks.",
+  title: "Compress Image to 100KB Online - Free, Private & Fast",
+  description: "Shrink a photo or signature scan to 100KB for job forms, exam applications and profile uploads. Target-size compression runs in your browser - no uploads, no watermarks.",
   alternates: { canonical: "/compress-image-to-100kb" },
   openGraph: {
-    title: "Compress Image to 100KB Online — Free, Private & Fast",
-    description: "Shrink a photo or signature scan to 100KB for job forms and exam applications. Runs in your browser — no uploads.",
+    title: "Compress Image to 100KB Online - Free, Private & Fast",
+    description: "Shrink a photo or signature scan to 100KB for job forms and exam applications. Runs in your browser - no uploads.",
     url: "/compress-image-to-100kb",
     type: "website",
   },

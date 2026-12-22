@@ -5,12 +5,12 @@ import ToolLanding from "@/components/marketing/ToolLanding";
 import ImageWorkflows from "@/components/tools/ImageWorkflows";
 
 export const metadata: Metadata = {
-  title: "WebP to PNG — Convert WebP Images Online, Free & Private",
-  description: "Turn WebP files into PNGs for editors, forms and tools that don't accept WebP. Keeps transparency, processes in your browser — no uploads, no watermarks.",
+  title: "WebP to PNG - Convert WebP Images Online, Free & Private",
+  description: "Turn WebP files into PNGs for editors, forms and tools that don't accept WebP. Keeps transparency, processes in your browser - no uploads, no watermarks.",
   alternates: { canonical: "/webp-to-png" },
   openGraph: {
-    title: "WebP to PNG — Convert WebP Images Online, Free & Private",
-    description: "Turn WebP files into PNGs for editors and forms that don't accept WebP. Processes in your browser — no uploads.",
+    title: "WebP to PNG - Convert WebP Images Online, Free & Private",
+    description: "Turn WebP files into PNGs for editors and forms that don't accept WebP. Processes in your browser - no uploads.",
     url: "/webp-to-png",
     type: "website",
   },
