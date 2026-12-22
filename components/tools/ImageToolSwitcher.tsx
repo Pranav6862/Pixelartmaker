@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
 import { FileImage, FileText, QrCode } from "lucide-react";
 import ImageWorkflows, { type ToolMode } from "@/components/tools/ImageWorkflows";
 import PdfWorkspace from "@/components/tools/PdfWorkspace";
@@ -10,13 +11,18 @@ import AdSlot from "@/components/ads/AdSlot";
 type Category = "images" | "pdf" | "qr";
 type ImageMode = ToolMode;
 const categories: Category[] = ["images", "pdf", "qr"];
+// Each category has a canonical route so switching tabs updates the URL and
+// the page copy/metadata match the visible workspace.
+const categoryRoutes: Record<Category, string> = { images: "/image-compressor", pdf: "/pdf-compressor", qr: "/qr-code-generator" };
 
 export default function ImageToolSwitcher({ initialMode = "compress", initialCategory = "images", initialPdfOperation = "images-to-pdf", initialTargetKB, initialFormat }: { initialMode?: ImageMode; initialCategory?: Category; initialPdfOperation?: "images-to-pdf" | "merge" | "split" | "to-images" | "compress"; initialTargetKB?: number; initialFormat?: "image/png" | "image/jpeg" | "image/webp" }) {
+  const router = useRouter();
   const [category, setCategory] = useState<Category>(initialCategory);
   const tabs = useRef<Record<Category, HTMLButtonElement | null>>({ images: null, pdf: null, qr: null });
   function select(next: Category, focus = false) {
     setCategory(next);
     if (focus) tabs.current[next]?.focus();
+    if (next !== category) router.push(categoryRoutes[next]);
   }
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const index = categories.indexOf(category);
