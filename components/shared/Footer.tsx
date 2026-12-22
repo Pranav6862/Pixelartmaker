@@ -27,9 +27,11 @@ const groups = [
     heading: "Convert & generate",
     links: [
       { href: "/heic-to-jpg", label: "HEIC to JPG" },
+      { href: "/avif-to-jpg", label: "AVIF to JPG" },
       { href: "/webp-to-png", label: "WebP to PNG" },
-      { href: "/png-to-webp", label: "PNG to WebP" },
       { href: "/jpg-to-png", label: "JPG to PNG" },
+      { href: "/png-to-jpg", label: "PNG to JPG" },
+      { href: "/png-to-webp", label: "PNG to WebP" },
       { href: "/qr-code-generator", label: "QR Code Generator" },
       { href: "/pdf-compressor", label: "PDF tools" },
     ],

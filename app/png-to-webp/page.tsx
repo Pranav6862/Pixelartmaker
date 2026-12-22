@@ -48,7 +48,7 @@ export default function PngToWebpPage() {
           related={[
             { href: "/webp-to-png", label: "WebP to PNG", text: "The reverse conversion when a tool demands PNG." },
             { href: "/compress-image-to-100kb", label: "Compress image to 100KB", text: "Hit exact upload limits for forms and portals." },
-            { href: "/image-resizer", label: "Image resizer", text: "Match exact pixel dimensions for the web before converting." },
+            { href: "/png-to-jpg", label: "PNG to JPG", text: "Need JPG instead? Convert PNGs for maximum compatibility." },
           ]}
         >
           <ImageWorkflows initialMode="convert" headingLevel="h2" initialFormat="image/webp" />

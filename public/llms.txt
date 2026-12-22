@@ -32,7 +32,7 @@
 - [QR code generator](./qr-code-generator): generate QR codes from links or text, customize size, error correction and colors, download PNG or SVG.
 - [Compress image to 50KB](./compress-image-to-50kb) / [100KB](./compress-image-to-100kb) / [200KB](./compress-image-to-200kb) / [500KB](./compress-image-to-500kb): target-size presets for forms and uploads that cap file size.
 - [HEIC to JPG](./heic-to-jpg): convert iPhone HEIC photos to universally accepted JPGs in the browser.
-- [WebP to PNG](./webp-to-png) · [JPG to PNG](./jpg-to-png) · [PNG to WebP](./png-to-webp): format-pair conversions with transparency preserved where the target format supports it.
+- [WebP to PNG](./webp-to-png) · [JPG to PNG](./jpg-to-png) · [PNG to WebP](./png-to-webp) · [PNG to JPG](./png-to-jpg) · [AVIF to JPG](./avif-to-jpg): format-pair conversions with transparency preserved where the target format supports it.
 - [PDF tools](./image-compressor): select the PDF tab for image-to-PDF, PDF compression/optimization, merging, page extraction and PDF-to-image rendering. Processing is local in the browser.
 
 ## Forms and files guides
