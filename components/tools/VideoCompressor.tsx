@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CheckCircle2, Download, Film, LoaderCircle, Square, X } from "lucide-react";
 import ImageFilePicker from "@/components/tools/ImageFilePicker";
+import { compressWithFfmpeg, ffmpegLoaded, loadFfmpeg, probeVideoWithFfmpeg, terminateFfmpeg } from "@/lib/video-ffmpeg";
 
 type VideoMeta = { name: string; width: number; height: number; duration: number; size: number };
 type Format = "auto" | "mp4" | "webm";
@@ -64,6 +65,13 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<{ url: string; size: number; mime: string } | null>(null);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
+  // Set when the browser cannot decode the picked file but ffmpeg still can
+  // (e.g. iPhone HEVC .mov in Chrome) — powers the advanced compression path.
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [advancedMode, setAdvancedMode] = useState(false);
+  const [engineLoading, setEngineLoading] = useState(false);
+  const [offerAdvanced, setOfferAdvanced] = useState(false);
   const cancelRef = useRef(false);
   // The live compression run, so Cancel can genuinely stop playback + recording.
   const runRef = useRef<{ video: HTMLVideoElement; recorder: MediaRecorder; stopDrawing: () => void; finish: () => void } | null>(null);
@@ -97,6 +105,10 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       setNotice(`That file is over ${MAX_MB} MB. Choose a smaller video.`);
       return;
     }
+    setSourceFile(file);
+    setPendingFile(null);
+    setAdvancedMode(false);
+    setOfferAdvanced(false);
     const url = URL.createObjectURL(file);
     const probe = document.createElement("video");
     probe.preload = "auto";
@@ -104,12 +116,19 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
     let settled = false;
     const isMov = /\.mov$/i.test(file.name) || file.type === "video/quicktime";
     const decodeMessage = isMov
-      ? "This browser can't decode that .mov video. iPhone .mov files usually use HEVC, which Chrome and Firefox often cannot play — open this page in Safari (Mac or iPhone), or convert the video to MP4 first."
-      : "This browser can't decode that video. Try re-exporting it as MP4 (H.264) or WebM.";
+      ? "This browser can't decode that .mov video directly — iPhone .mov files usually use HEVC. Advanced compression below can still handle it, or open this page in Safari."
+      : "This browser can't decode that video directly — advanced compression below can still handle it, or try re-exporting it as MP4 (H.264).";
     const fail = (message: string) => {
       if (settled) return;
       settled = true;
       URL.revokeObjectURL(url);
+      setObjectUrl((old) => {
+        if (old) URL.revokeObjectURL(old);
+        return null;
+      });
+      setMeta(null);
+      clearResult();
+      setPendingFile(file);
       setNotice(message);
     };
     // Wait for the first decoded frame (readyState 2), not just metadata: some
@@ -127,6 +146,8 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       });
       setMeta({ name: file.name, width: probe.videoWidth, height: probe.videoHeight, duration: probe.duration, size: file.size });
       setNotice("");
+      setPendingFile(null);
+      setAdvancedMode(false);
       clearResult();
     };
     probe.onloadeddata = succeed;
@@ -149,13 +170,38 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       if (run.recorder.state !== "inactive") run.recorder.stop();
       run.finish();
     }
+    terminateFfmpeg();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     setObjectUrl(null);
     setMeta(null);
+    setSourceFile(null);
+    setPendingFile(null);
+    setAdvancedMode(false);
+    setOfferAdvanced(false);
     clearResult();
     setNotice("");
     setBusy(false);
     setProgress(0);
+  };
+
+  /** Loads the in-browser ffmpeg engine and probes the pending file with it. */
+  const enableAdvanced = async () => {
+    const file = pendingFile ?? sourceFile;
+    if (!file || engineLoading) return;
+    setEngineLoading(true);
+    setNotice("");
+    try {
+      const info = await probeVideoWithFfmpeg(file);
+      if (!info) throw new Error("probe failed");
+      setMeta({ name: file.name, width: info.width, height: info.height, duration: info.duration, size: file.size });
+      setSourceFile(file);
+      setPendingFile(null);
+      setAdvancedMode(true);
+    } catch {
+      setNotice("The advanced engine could not read this file either. It may be damaged or not a video.");
+    } finally {
+      setEngineLoading(false);
+    }
   };
 
   const targetBytes = targetMB.trim() ? Number(targetMB) * 1024 * 1024 : 0;
@@ -170,7 +216,53 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       : outWidth * outHeight * effectiveFps * (0.04 + (quality / 100) * 0.11)
     : 0;
 
-  const compress = () => {
+  const runAdvanced = async () => {
+    if (!sourceFile || busy) return;
+    setBusy(true);
+    setNotice("");
+    setOfferAdvanced(false);
+    clearResult();
+    cancelRef.current = false;
+    setProgress(0);
+    try {
+      if (!ffmpegLoaded()) {
+        setEngineLoading(true);
+        try {
+          await loadFfmpeg();
+        } finally {
+          setEngineLoading(false);
+        }
+      }
+      const { blob } = await compressWithFfmpeg(
+        sourceFile,
+        {
+          targetMB: targetMB.trim() ? Number(targetMB) : null,
+          quality,
+          scalePercent: Number(scale),
+          fps: fps === "source" ? null : Number(fps),
+          keepAudio,
+          audioKbps,
+        },
+        (fraction) => setProgress(fraction),
+      );
+      if (cancelRef.current) return;
+      const url = URL.createObjectURL(blob);
+      setResult({ url, size: blob.size, mime: "video/mp4" });
+      setProgress(1);
+    } catch {
+      if (!cancelRef.current) setNotice("Advanced compression failed for this file. It may be damaged or use an unsupported structure.");
+    } finally {
+      cancelRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const compress = (forceAdvanced = false) => {
+    if (busy) return;
+    if ((forceAdvanced || advancedMode) && sourceFile) {
+      void runAdvanced();
+      return;
+    }
     if (!meta || !objectUrl || busy) return;
     const mimeType = pickMimeType(format);
     if (!mimeType) {
@@ -292,8 +384,9 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
           if (!cancelRef.current) {
             const message = error instanceof Error && error.message === "autoplay"
               ? "The browser blocked video playback. Press Compress video again to allow it."
-              : "The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.";
+              : "The video could not be compressed in this browser natively.";
             setNotice(message);
+            if (sourceFile) setOfferAdvanced(true);
           }
         } finally {
           cancelRef.current = false;
@@ -313,12 +406,14 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       video.pause();
       video.remove();
       if (audioContext) void audioContext.close();
-      setNotice("The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.");
+      setNotice("The video could not be compressed in this browser natively.");
+      if (sourceFile) setOfferAdvanced(true);
     }
   };
 
   const cancel = () => {
     cancelRef.current = true;
+    terminateFfmpeg();
     const run = runRef.current;
     if (run) {
       run.video.pause();
@@ -378,6 +473,22 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
             onClear={clearVideo}
           />
           {notice ? <p role="alert" className="text-xs text-red-400">{notice}</p> : null}
+          {offerAdvanced && !busy ? (
+            <button type="button" onClick={() => compress(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-accent-cyan/50 bg-accent-cyan/10 px-4 text-xs font-semibold text-accent-cyan transition hover:bg-accent-cyan/20 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
+              Try advanced compression (works with any format)
+            </button>
+          ) : null}
+          {!meta && pendingFile ? (
+            <div className="rounded-xl border border-accent-orange/30 bg-accent-orange/5 p-4">
+              <p className="text-sm font-semibold text-accent-ivory">{pendingFile.name}</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{formatBytes(pendingFile.size)} · this browser can't decode it directly, but advanced compression processes any format — HEVC .mov and older codecs included — entirely on your device.</p>
+              {engineLoading ? (
+                <p className="mt-3 inline-flex items-center gap-2 text-xs text-accent-ivory"><LoaderCircle size={14} className="animate-spin" /> Downloading the compression engine (one time, ~33 MB)…</p>
+              ) : (
+                <button type="button" onClick={() => void enableAdvanced()} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent-cyan px-4 text-xs font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">Enable advanced compression</button>
+              )}
+            </div>
+          ) : null}
 
           {meta ? (
             <>
@@ -422,7 +533,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                       <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
                     ))}
                   </div>
-                  {meta && scale !== "100" ? <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</p> : null}
+                  {meta && meta.width > 0 && scale !== "100" ? <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</p> : null}
                 </div>
                 <div>
                   <span className="block text-xs font-medium text-muted-foreground">Frame rate</span>
@@ -460,16 +571,19 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
               {busy ? (
                 <div className="space-y-2 rounded-xl border border-accent-cyan/30 bg-accent-cyan/5 p-4">
                   <div className="flex items-center justify-between text-xs text-accent-ivory">
-                    <span className="inline-flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> Compressing at playback speed…</span>
+                    <span className="inline-flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> {engineLoading ? "Downloading the compression engine (one time, ~33 MB)…" : advancedMode ? "Compressing with the advanced engine…" : "Compressing at playback speed…"}</span>
                     <span className="tabular-nums">{formatTime(progress * meta.duration)} / {formatTime(meta.duration)}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-charcoal-800"><div className="h-full rounded-full bg-accent-cyan transition-all" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
                   <button type="button" onClick={cancel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-accent-orange"><Square size={12} /> Cancel</button>
                 </div>
               ) : (
-                <button type="button" onClick={compress} disabled={!meta} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
-                  Compress video
-                </button>
+                <>
+                  {advancedMode ? <p className="text-[11px] leading-4 text-muted-foreground">Advanced mode: this file is processed by the in-browser ffmpeg engine — any format works, nothing uploads.</p> : null}
+                  <button type="button" onClick={() => compress()} disabled={!meta || busy} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-60">
+                    {advancedMode ? "Compress video (advanced)" : "Compress video"}
+                  </button>
+                </>
               )}
             </>
           ) : null}
