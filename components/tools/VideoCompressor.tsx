@@ -226,6 +226,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
     ? ((estimatedVideoBps + audioBps) * meta.duration) / 8
     : 0;
   const expectedSavedPct = meta && expectedBytes > 0 ? Math.round((1 - expectedBytes / meta.size) * 100) : 0;
+  const shownVideoKbps = estimatedVideoBps > 0 ? Math.round(estimatedVideoBps / 1000) : 0;
 
   const runAdvanced = async () => {
     if (!sourceFile || busy) return;
@@ -610,7 +611,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
               ) : (
                 <div className="space-y-3 border-t border-white/5 pt-5">
                   {advancedMode ? <p className="text-[11px] leading-4 text-muted-foreground">Advanced mode · any format works, stays on your device</p> : null}
-                  {expectedBytes > 0 ? <p className="text-[11px] text-muted-foreground tabular-nums">Expected output ≈ {formatBytes(expectedBytes)}</p> : null}
+                  {expectedBytes > 0 ? <p className="text-[11px] text-muted-foreground tabular-nums">Expected output ≈ {formatBytes(expectedBytes)}{shownVideoKbps > 0 ? ` · ${shownVideoKbps} kbps video` : ""}</p> : null}
                   <button type="button" onClick={() => compress()} disabled={!meta || busy} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-60">
                     {advancedMode ? "Compress video (advanced)" : "Compress video"}
                   </button>
@@ -647,9 +648,9 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" />
                     {expectedBytes > 0 ? (
                       <p className="mt-3 text-xs text-muted-foreground tabular-nums">
-                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{" "}
+                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{shownVideoKbps > 0 ? ` at ${shownVideoKbps} kbps video` : ""}{" "}
                         <span className={expectedSavedPct > 0 ? "font-semibold text-accent-emerald" : expectedSavedPct < 0 ? "font-semibold text-accent-orange" : "text-muted-foreground"}>
-                          {expectedSavedPct > 0 ? `${expectedSavedPct}% smaller estimated` : expectedSavedPct < 0 ? `${Math.abs(expectedSavedPct)}% larger estimated` : "same size estimated"}
+                          {expectedSavedPct > 0 ? `· ${expectedSavedPct}% smaller estimated` : expectedSavedPct < 0 ? `· ${Math.abs(expectedSavedPct)}% larger estimated` : "· same size estimated"}
                         </span>
                       </p>
                     ) : null}
@@ -661,9 +662,9 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     <p className="mt-4 text-sm font-medium text-accent-ivory">Ready to compress</p>
                     {expectedBytes > 0 ? (
                       <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{" "}
+                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{shownVideoKbps > 0 ? ` at ${shownVideoKbps} kbps video` : ""}{" "}
                         <span className={expectedSavedPct > 0 ? "font-semibold text-accent-emerald" : expectedSavedPct < 0 ? "font-semibold text-accent-orange" : "text-muted-foreground"}>
-                          {expectedSavedPct > 0 ? `${expectedSavedPct}% smaller estimated` : expectedSavedPct < 0 ? `${Math.abs(expectedSavedPct)}% larger estimated` : "same size estimated"}
+                          {expectedSavedPct > 0 ? `· ${expectedSavedPct}% smaller estimated` : expectedSavedPct < 0 ? `· ${Math.abs(expectedSavedPct)}% larger estimated` : "· same size estimated"}
                         </span>
                       </p>
                     ) : null}

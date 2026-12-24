@@ -47,12 +47,13 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      // Versioned URL forces browsers to fetch the refreshed tab icon instead of reusing a cached favicon.
-      { url: `${basePath}/favicon-v4.png`, type: "image/png", sizes: "48x48" },
-      { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
-      { url: `${basePath}/icons/pwa-192.png`, type: "image/png", sizes: "192x192" },
+      // Versioned URLs force browsers to fetch the refreshed tab icon instead of reusing a cached favicon.
+      { url: `${basePath}/favicon.ico?v=5`, sizes: "48x48" },
+      { url: `${basePath}/favicon-v4.png?v=5`, type: "image/png", sizes: "48x48" },
+      { url: `${basePath}/icon.svg?v=5`, type: "image/svg+xml" },
+      { url: `${basePath}/icons/pwa-192.png?v=5`, type: "image/png", sizes: "192x192" },
     ],
-    apple: [{ url: `${basePath}/icons/apple-touch-icon.png`, sizes: "180x180", type: "image/png" }],
+    apple: [{ url: `${basePath}/icons/apple-touch-icon.png?v=5`, sizes: "180x180", type: "image/png" }],
   },
   manifest: `${basePath}/manifest.webmanifest`,
   verification: {
