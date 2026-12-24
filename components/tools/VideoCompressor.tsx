@@ -62,6 +62,11 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<{ url: string; size: number; mime: string } | null>(null);
   const cancelRef = useRef(false);
+  // The live compression run, so Cancel can genuinely stop playback + recording.
+  const runRef = useRef<{ video: HTMLVideoElement; recorder: MediaRecorder; stopDrawing: () => void; finish: () => void } | null>(null);
+  // Visible host in the preview panel where the processing video is rendered
+  // (a display:none video never presents frames, which blanks the capture).
+  const processingHostRef = useRef<HTMLDivElement | null>(null);
 
   const mp4Supported = typeof MediaRecorder !== "undefined" && pickMimeType("mp4") !== null;
   const webmSupported = typeof MediaRecorder !== "undefined" && pickMimeType("webm") !== null;
@@ -134,6 +139,13 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
 
   const clearVideo = () => {
     cancelRef.current = true;
+    const run = runRef.current;
+    if (run) {
+      run.video.pause();
+      run.stopDrawing();
+      if (run.recorder.state !== "inactive") run.recorder.stop();
+      run.finish();
+    }
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     setObjectUrl(null);
     setMeta(null);
@@ -168,11 +180,23 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
     cancelRef.current = false;
     setProgress(0);
 
+    // Let React commit the busy state so the visible host for the processing
+    // video is mounted. A display:none video never presents frames, which
+    // blanks the captured recording — so the processing video is rendered.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const host = processingHostRef.current;
+    if (!host) {
+      setBusy(false);
+      setNotice("The preview panel could not be shown. Try again.");
+      return;
+    }
+
     const video = document.createElement("video");
     video.src = objectUrl;
     video.playsInline = true;
-    video.style.display = "none";
-    document.body.appendChild(video);
+    video.preload = "auto";
+    video.className = "max-h-[22rem] w-auto max-w-full rounded-xl border border-border";
+    host.appendChild(video);
 
     let audioContext: AudioContext | null = null;
     try {
@@ -219,6 +243,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       });
 
       let drawing = true;
+      let frameHandle = 0;
       let lastProgress = -1;
       const draw = () => {
         if (!drawing) return;
@@ -228,33 +253,65 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
           lastProgress = fraction;
           setProgress(fraction);
         }
-        const rvfc = (video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback;
-        if (rvfc) rvfc.call(video, draw);
-        else requestAnimationFrame(draw);
+        // rAF always fires; requestVideoFrameCallback can stall for elements
+        // the compositor is not presenting, which blanks the recording.
+        frameHandle = requestAnimationFrame(draw);
       };
 
-      video.currentTime = 0;
-      await new Promise<void>((resolve) => {
-        video.onseeked = () => resolve();
-      });
-      recorder.start(500);
-      draw();
-      await video.play();
-      await new Promise<void>((resolve) => {
+      // Only seek when needed, with the handler attached first and a timeout
+      // fallback — assigning the position you are already at may never fire
+      // "seeked", which used to hang the run forever.
+      if (video.currentTime > 0.05) {
+        await new Promise<void>((resolve) => {
+          const timer = window.setTimeout(resolve, 1500);
+          video.onseeked = () => { window.clearTimeout(timer); resolve(); };
+          video.currentTime = 0;
+        });
+        video.onseeked = null;
+      }
+
+      let endRun: () => void = () => {};
+      const ended = new Promise<void>((resolve) => {
+        endRun = resolve;
         video.onended = () => resolve();
       });
+      runRef.current = {
+        video,
+        recorder,
+        stopDrawing: () => { drawing = false; cancelAnimationFrame(frameHandle); },
+        finish: endRun,
+      };
+
+      recorder.start(500);
+      draw();
+      try {
+        await video.play();
+      } catch (playError) {
+        if (playError instanceof DOMException && playError.name === "NotAllowedError") {
+          throw new Error("autoplay");
+        }
+        throw playError;
+      }
+      await ended;
       drawing = false;
-      recorder.stop();
+      cancelAnimationFrame(frameHandle);
+      if (recorder.state !== "inactive") recorder.stop();
       const blob = await finished;
 
       if (cancelRef.current) return;
       const url = URL.createObjectURL(blob);
       setResult({ url, size: blob.size, mime: mimeType });
       setProgress(1);
-    } catch {
-      if (!cancelRef.current) setNotice("The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.");
+    } catch (error) {
+      if (!cancelRef.current) {
+        const message = error instanceof Error && error.message === "autoplay"
+          ? "The browser blocked video playback. Press Compress video again to allow it."
+          : "The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.";
+        setNotice(message);
+      }
     } finally {
       cancelRef.current = false;
+      runRef.current = null;
       setBusy(false);
       video.onended = null;
       video.onseeked = null;
@@ -266,6 +323,13 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
 
   const cancel = () => {
     cancelRef.current = true;
+    const run = runRef.current;
+    if (run) {
+      run.video.pause();
+      run.stopDrawing();
+      if (run.recorder.state !== "inactive") run.recorder.stop();
+      run.finish();
+    }
   };
 
   const download = () => {
@@ -433,10 +497,15 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                   </button>
                   <p className="mt-2 text-[11px] text-muted-foreground">Saved as {meta.name.replace(/\.[^.]+$/, "")}-compressed.{result.mime.includes("mp4") ? "mp4" : "webm"}</p>
                 </>
+              ) : busy ? (
+                <>
+                  <div ref={processingHostRef} className="flex w-full flex-col items-center justify-center" />
+                  <p className="mt-3 text-xs text-muted-foreground">Compressing — keep this tab open; the result appears here.</p>
+                </>
               ) : (
                 <>
                   {objectUrl ? <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" /> : null}
-                  <p className="mt-3 text-xs text-muted-foreground">{busy ? "Compressing — the result will appear here." : "Adjust the settings, then press Compress video."}</p>
+                  <p className="mt-3 text-xs text-muted-foreground">Adjust the settings, then press Compress video.</p>
                 </>
               )
             ) : (
