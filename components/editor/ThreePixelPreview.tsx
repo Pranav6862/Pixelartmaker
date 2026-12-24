@@ -298,7 +298,10 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           luma[i] = solid[i] ? (0.299 * sourcePixels[p] + 0.587 * sourcePixels[p + 1] + 0.114 * sourcePixels[p + 2]) / 255 : 0;
         }
       }
-      for (let pass = 0; pass < 2; pass++) {
+      // Dithering and fine detail are high-frequency luminance. Feeding that
+      // straight into thickness corrugates the surface into thin ridges, which
+      // is what makes detailed artwork look chewed. Blur it well away first.
+      for (let pass = 0; pass < 6; pass++) {
         const blurred = new Float32Array(sampleTotal);
         for (let y = 0; y < sampleH; y++) {
           for (let x = 0; x < sampleW; x++) {
@@ -327,7 +330,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const backZ = new Float32Array(sampleTotal);
       for (let i = 0; i < sampleTotal; i++) {
         const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
-        const detail = 0.82 + 0.36 * luma[i];
+        const detail = 0.9 + 0.2 * luma[i];
         // With AI depth, thickness follows the estimated shape: a blade
         // reads thinner than its guard. Silhouette bevel and luminance
         // detail still shape the surface, so the edges stay rounded.
