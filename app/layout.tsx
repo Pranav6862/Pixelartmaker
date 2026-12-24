@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       // Versioned URL forces browsers to fetch the refreshed tab icon instead of reusing a cached favicon.
-      { url: `${basePath}/favicon-v3.png`, type: "image/png", sizes: "48x48" },
+      { url: `${basePath}/favicon-v4.png`, type: "image/png", sizes: "48x48" },
       { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
       { url: `${basePath}/icons/pwa-192.png`, type: "image/png", sizes: "192x192" },
     ],
