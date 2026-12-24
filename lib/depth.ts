@@ -32,6 +32,13 @@ export type DepthProgress = (fraction: number) => void;
 
 const MODEL_URL =
   "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx";
+/**
+ * The deploy build copies the model next to the site (scripts/fetch-depth-model.mjs)
+ * and splits it to stay under the per-file limit. Loading from our own origin
+ * avoids the third-party network entirely, which is what made this fail on
+ * networks where huggingface.co does not answer.
+ */
+const LOCAL_PARTS = ["depth-model.part0", "depth-model.part1", "depth-model.part2"];
 /** Approximate size, used only when the server omits Content-Length. */
 const MODEL_BYTES = 27_258_801;
 /** Square input the model expects (trained and exported at this size). */
@@ -41,15 +48,18 @@ const MODEL_INPUT = 518;
 const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];
 
-type OrtModule = typeof import("onnxruntime-web");
-type Session = import("onnxruntime-web").InferenceSession;
+type OrtModule = typeof import("onnxruntime-web/wasm");
+type Session = import("onnxruntime-web/wasm").InferenceSession;
 
 let ortPromise: Promise<OrtModule> | null = null;
 let sessionPromise: Promise<Session> | null = null;
 
 async function loadOrt(): Promise<OrtModule> {
   if (!ortPromise) {
-    ortPromise = import("onnxruntime-web").then((ort) => {
+    // The wasm-only build: the default entry pulls the jsep runtime, whose
+    // extra binary we do not ship, which left every session with
+    // "no available backend found". This entry uses the plain simd build.
+    ortPromise = import("onnxruntime-web/wasm").then((ort) => {
       // The runtime's WASM binaries are served with the site, so the model
       // runs from our own origin with no third-party CDN in the path.
       const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -64,6 +74,75 @@ async function loadOrt(): Promise<OrtModule> {
   return ortPromise;
 }
 
+/** Stream a response into memory, reporting progress against `total`. */
+async function readWithProgress(
+  response: Response,
+  received: number,
+  total: number,
+  onProgress?: DepthProgress,
+): Promise<Uint8Array> {
+  const body = response.body;
+  if (!body) return new Uint8Array(await response.arrayBuffer());
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let count = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      chunks.push(value);
+      count += value.byteLength;
+      onProgress?.(Math.min(0.99, (received + count) / total));
+    }
+  }
+  const out = new Uint8Array(count);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+/** Try the copy served with the site; returns null when the build did not ship one. */
+async function loadLocalModel(onProgress?: DepthProgress): Promise<ArrayBuffer | null> {
+  const base = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ort/`;
+  const first = await fetch(`${base}${LOCAL_PARTS[0]}`);
+  if (!first.ok) return null;
+  const parts: Uint8Array[] = [await readWithProgress(first, 0, MODEL_BYTES, onProgress)];
+  let received = parts[0].byteLength;
+  // Remaining parts are optional: a build may ship one big part or none.
+  for (const name of LOCAL_PARTS.slice(1)) {
+    const response = await fetch(`${base}${name}`);
+    if (!response.ok) break;
+    const part = await readWithProgress(response, received, MODEL_BYTES, onProgress);
+    parts.push(part);
+    received += part.byteLength;
+  }
+  const bytes = new Uint8Array(received);
+  let offset = 0;
+  for (const part of parts) {
+    bytes.set(part, offset);
+    offset += part.byteLength;
+  }
+  return bytes.buffer as ArrayBuffer;
+}
+
+/** Local copy first, remote host only as a fallback. */
+async function loadModelBytes(onProgress?: DepthProgress): Promise<ArrayBuffer> {
+  try {
+    const local = await loadLocalModel(onProgress);
+    if (local) return local;
+  } catch {
+    // Fall through to the remote copy.
+  }
+  const response = await fetch(MODEL_URL);
+  if (!response.ok) throw new Error(`model download failed (${response.status})`);
+  const total = Number(response.headers.get("content-length")) || MODEL_BYTES;
+  const bytes = await readWithProgress(response, 0, total, onProgress);
+  return bytes.buffer as ArrayBuffer;
+}
+
 /** Fetch the model with progress, then build the inference session once. */
 async function getSession(onProgress?: DepthProgress): Promise<Session> {
   if (sessionPromise) {
@@ -72,36 +151,7 @@ async function getSession(onProgress?: DepthProgress): Promise<Session> {
   }
   sessionPromise = (async () => {
     const ort = await loadOrt();
-    const response = await fetch(MODEL_URL);
-    if (!response.ok) throw new Error(`Depth model download failed (${response.status}).`);
-    const total = Number(response.headers.get("content-length")) || MODEL_BYTES;
-
-    let buffer: ArrayBuffer;
-    const body = response.body;
-    if (body) {
-      const reader = body.getReader();
-      const chunks: Uint8Array[] = [];
-      let received = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) {
-          chunks.push(value);
-          received += value.byteLength;
-          onProgress?.(Math.min(0.99, received / total));
-        }
-      }
-      const bytes = new Uint8Array(received);
-      let offset = 0;
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      buffer = bytes.buffer as ArrayBuffer;
-    } else {
-      buffer = await response.arrayBuffer();
-    }
-
+    const buffer = await loadModelBytes(onProgress);
     onProgress?.(1);
     return ort.InferenceSession.create(buffer, { executionProviders: ["wasm"] });
   })();
@@ -202,3 +252,4 @@ export async function estimateDepth(
   }
   return { data, width: Math.round(raw.length / height), height, spread };
 }
+
