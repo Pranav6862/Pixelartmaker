@@ -178,30 +178,78 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       }
       const bevelCells = Math.max(3, Math.round((7 * sampleW) / gridWidth));
       const sampleDist = chamferDistance(sampleW, sampleH, solid);
-      const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.07;
+      const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.13;
+
+      // Artwork luminance at sample resolution, lightly blurred: brighter
+      // areas bulge a little more, so the relief follows the picture itself
+      // (a blade thinner than its guard) instead of one uniform inflation.
+      const luma = new Float32Array(sampleTotal);
+      for (let y = 0; y < sampleH; y++) {
+        for (let x = 0; x < sampleW; x++) {
+          const i = y * sampleW + x;
+          const px = Math.min(texW - 1, Math.floor(((x + 0.5) / sampleW) * texW));
+          const py = Math.min(texH - 1, Math.floor(((y + 0.5) / sampleH) * texH));
+          const p = (py * texW + px) * 4;
+          luma[i] = solid[i] ? (0.299 * sourcePixels[p] + 0.587 * sourcePixels[p + 1] + 0.114 * sourcePixels[p + 2]) / 255 : 0;
+        }
+      }
+      for (let pass = 0; pass < 2; pass++) {
+        const blurred = new Float32Array(sampleTotal);
+        for (let y = 0; y < sampleH; y++) {
+          for (let x = 0; x < sampleW; x++) {
+            let sum = 0;
+            let n = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx < 0 || ny < 0 || nx >= sampleW || ny >= sampleH) continue;
+                sum += luma[ny * sampleW + nx];
+                n++;
+              }
+            }
+            blurred[y * sampleW + x] = sum / n;
+          }
+        }
+        luma.set(blurred);
+      }
+
+      // Each vertex bulges by its distance from the silhouette edge, shaped by
+      // a soft square-root profile and the local luminance detail. Both faces
+      // get their own bulge, so the back is a rounded surface like the front —
+      // never a flat lid.
+      const frontZ = new Float32Array(sampleTotal);
+      const backZ = new Float32Array(sampleTotal);
+      for (let i = 0; i < sampleTotal; i++) {
+        const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
+        const detail = 0.82 + 0.36 * luma[i];
+        const bulge = maxBulge * (0.22 + 0.78 * Math.sqrt(bevel)) * detail;
+        frontZ[i] = bulge / 2;
+        backZ[i] = -bulge * 0.45;
+      }
 
       const positions = new Float32Array(sampleTotal * 2 * 3);
       const uvs = new Float32Array(sampleTotal * 2 * 2);
-      const colors = new Float32Array(sampleTotal * 2 * 3);
       const indices: number[] = [];
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
           const i = y * sampleW + x;
-          const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
           const wx = (x - sampleW / 2) * cellW;
           const wy = -(y - sampleH / 2) * cellH;
           const u = sampleW > 1 ? x / (sampleW - 1) : 0;
           const v = sampleH > 1 ? 1 - y / (sampleH - 1) : 0;
           positions[i * 3] = wx;
           positions[i * 3 + 1] = wy;
-          positions[i * 3 + 2] = maxBulge * (0.3 + 0.7 * Math.sqrt(bevel)) - maxBulge / 2;
+          positions[i * 3 + 2] = frontZ[i];
           uvs[i * 2] = u;
           uvs[i * 2 + 1] = v;
           const j = (sampleTotal + i) * 3;
           positions[j] = wx;
           positions[j + 1] = wy;
-          positions[j + 2] = -maxBulge / 2;
-          uvs[(sampleTotal + i) * 2] = u;
+          positions[j + 2] = backZ[i];
+          // Mirror the back's u so the artwork reads correctly (not mirrored)
+          // when the model is turned around.
+          uvs[(sampleTotal + i) * 2] = 1 - u;
           uvs[(sampleTotal + i) * 2 + 1] = v;
         }
       }
@@ -220,38 +268,66 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           indices.push(A, B, C, B, D, C);
         }
       }
-      // Side walls stitch the front surface to the back along the silhouette
-      // so the solid is closed from every angle — no see-through at the rim.
-      const wall = (a: number, b: number) => {
-        indices.push(a, b, sampleTotal + b, a, sampleTotal + b, sampleTotal + a);
+      // Side walls stitch the front surface to the back along the silhouette so
+      // the solid is closed from every angle — no see-through at the rim. Each
+      // wall segment gets its own four vertices sharing one UV sampled at the
+      // silhouette edge, so the rim shows the edge colour cleanly instead of
+      // streaked, stretched texels.
+      const wallPositions: number[] = [];
+      const wallUvs: number[] = [];
+      const wallIndices: number[] = [];
+      const wall = (a: number, b: number, solidVertex: number) => {
+        const base = sampleTotal * 2 + wallPositions.length / 3;
+        const corners = [a, b, sampleTotal + b, sampleTotal + a];
+        for (const corner of corners) {
+          wallPositions.push(positions[corner * 3], positions[corner * 3 + 1], positions[corner * 3 + 2]);
+          wallUvs.push(uvs[solidVertex * 2], uvs[solidVertex * 2 + 1]);
+        }
+        wallIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
       };
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
           const a = y * sampleW + x;
-          if (x + 1 < sampleW && solid[a] !== solid[a + 1]) wall(a, a + 1);
-          if (y + 1 < sampleH && solid[a] !== solid[a + sampleW]) wall(a, a + sampleW);
-          if (x === 0 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW);
-          if (x === sampleW - 1 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW);
-          if (y === 0 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1);
-          if (y === sampleH - 1 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1);
+          if (x + 1 < sampleW && solid[a] !== solid[a + 1]) wall(a, a + 1, solid[a] ? a : a + 1);
+          if (y + 1 < sampleH && solid[a] !== solid[a + sampleW]) wall(a, a + sampleW, solid[a] ? a : a + sampleW);
+          if (x === 0 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW, a);
+          if (x === sampleW - 1 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW, a);
+          if (y === 0 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1, a);
+          if (y === sampleH - 1 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1, a);
         }
       }
+      const gridVertexCount = sampleTotal * 2;
+      const wallVertexCount = wallPositions.length / 3;
+      const totalVertexCount = gridVertexCount + wallVertexCount;
+      const allPositions = new Float32Array(totalVertexCount * 3);
+      allPositions.set(positions);
+      allPositions.set(wallPositions, gridVertexCount * 3);
+      const allUvs = new Float32Array(totalVertexCount * 2);
+      allUvs.set(uvs);
+      allUvs.set(wallUvs, gridVertexCount * 2);
+      for (const index of wallIndices) indices.push(index);
       const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new BufferAttribute(positions, 3));
-      geometry.setAttribute("uv", new BufferAttribute(uvs, 2));
+      geometry.setAttribute("position", new BufferAttribute(allPositions, 3));
+      geometry.setAttribute("uv", new BufferAttribute(allUvs, 2));
       geometry.setIndex(indices);
       geometry.computeVertexNormals();
-      // Bake soft shading into vertex colors so slopes and the back read as
-      // gently lit while the texture itself stays the exact artwork.
+      // Bake soft shading into vertex colors so slopes and both faces read as
+      // gently lit while the texture itself stays the exact artwork. The
+      // rounded back is lit like the front; the rim walls sit in light shadow
+      // for a clean, solid edge.
+      const allColors = new Float32Array(totalVertexCount * 3);
       const normals = geometry.getAttribute("normal");
-      for (let i = 0; i < sampleTotal * 2; i++) {
+      for (let i = 0; i < totalVertexCount; i++) {
         const lambert = Math.max(0, normals.getX(i) * 0.32 + normals.getY(i) * 0.5 + normals.getZ(i) * 0.8);
-        const shade = i < sampleTotal ? 0.78 + 0.22 * lambert : 0.66;
-        colors[i * 3] = shade;
-        colors[i * 3 + 1] = shade;
-        colors[i * 3 + 2] = shade;
+        let shade: number;
+        if (i < sampleTotal) shade = 0.78 + 0.22 * lambert;
+        else if (i < gridVertexCount) shade = 0.6 + 0.22 * lambert;
+        else shade = 0.55 + 0.2 * lambert;
+        allColors[i * 3] = shade;
+        allColors[i * 3 + 1] = shade;
+        allColors[i * 3 + 2] = shade;
       }
-      geometry.setAttribute("color", new BufferAttribute(colors, 3));
+      geometry.setAttribute("color", new BufferAttribute(allColors, 3));
       // Fill the transparent rim with its nearest opaque colors so the last
       // sliver of geometry never samples empty texels.
       for (let pass = 0; pass < 3; pass++) {
@@ -288,7 +364,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       subject = new Mesh(geometry, solidMaterial);
       disposables.push(geometry, solidMaterial, solidTexture);
       triangleCount = indices.length / 3;
-      vertexCount = sampleTotal * 2;
+      vertexCount = totalVertexCount;
     } else {
       // Voxel mode (studio): one cube per sampled pixel via InstancedMesh.
       // Note: per-instance colors (setColorAt) work without `vertexColors:
@@ -299,7 +375,6 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const capacity = Math.ceil(gridWidth / stride) * Math.ceil(gridHeight / stride);
       const instancedMesh = new InstancedMesh(boxGeometry, voxelMaterial, capacity);
       const maxDepth = Math.min(gridWidth, gridHeight) * pixelSize * 0.14;
-      const faceZ = maxDepth / 2;
       const color = new Color();
       const matrix = new Matrix4();
       const position = new Vector3();
@@ -313,11 +388,16 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           color.setRGB(gridData[offset] / 255, gridData[offset + 1] / 255, gridData[offset + 2] / 255);
           const bevel = Math.min(dist[y * gridWidth + x], BEVEL_CELLS) / BEVEL_CELLS;
           const luma = (0.299 * gridData[offset] + 0.587 * gridData[offset + 1] + 0.114 * gridData[offset + 2]) / 255;
-          const depth = maxDepth * (0.45 + 0.55 * Math.sqrt(bevel)) * (0.92 + 0.16 * luma);
+          // Quantize depth to whole cubes so the relief reads as stacked
+          // blocks, and center each cube on z = 0 so it bulges out BOTH the
+          // front and the back — previously every front face sat on one flat
+          // plane and the back was a plain wall.
+          const rawDepth = maxDepth * (0.45 + 0.55 * Math.sqrt(bevel)) * (0.92 + 0.16 * luma);
+          const depth = Math.max(1, Math.round(rawDepth / cubeEdge)) * cubeEdge;
           position.set(
             (x - gridWidth / 2) * pixelSize,
             -(y - gridHeight / 2) * pixelSize,
-            faceZ - depth / 2
+            0
           );
           scale.set(1, 1, depth / cubeEdge);
           matrix.compose(position, orientation, scale);
