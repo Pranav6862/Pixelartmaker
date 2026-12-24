@@ -38,3 +38,6 @@ image-search/
 # Local preview artifacts
 PREVIEW.html
 pixelforge-preview-*.png
+
+# Depth model copied into public/ by the CI postinstall step.
+public/ort/depth-model.part*

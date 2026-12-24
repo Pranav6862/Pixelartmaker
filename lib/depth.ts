@@ -39,6 +39,12 @@ const MODEL_URL =
  * networks where huggingface.co does not answer.
  */
 const LOCAL_PARTS = ["depth-model.part0", "depth-model.part1", "depth-model.part2"];
+/**
+ * Mirror of the same parts on the GitHub Pages deployment, which serves them
+ * with permissive CORS. Used when the current host was built without the
+ * model (the Cloudflare build does not always run the copy step).
+ */
+const MIRROR_BASE = "https://pranav6862.github.io/Pixelartmaker/ort/";
 /** Approximate size, used only when the server omits Content-Length. */
 const MODEL_BYTES = 27_258_801;
 /** Square input the model expects (trained and exported at this size). */
@@ -105,8 +111,7 @@ async function readWithProgress(
 }
 
 /** Try the copy served with the site; returns null when the build did not ship one. */
-async function loadLocalModel(onProgress?: DepthProgress): Promise<ArrayBuffer | null> {
-  const base = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ort/`;
+async function loadParts(base: string, onProgress?: DepthProgress): Promise<ArrayBuffer | null> {
   const first = await fetch(`${base}${LOCAL_PARTS[0]}`);
   if (!first.ok) return null;
   const parts: Uint8Array[] = [await readWithProgress(first, 0, MODEL_BYTES, onProgress)];
@@ -128,13 +133,16 @@ async function loadLocalModel(onProgress?: DepthProgress): Promise<ArrayBuffer |
   return bytes.buffer as ArrayBuffer;
 }
 
-/** Local copy first, remote host only as a fallback. */
+/** Same origin, then the Pages mirror, then the model host. */
 async function loadModelBytes(onProgress?: DepthProgress): Promise<ArrayBuffer> {
-  try {
-    const local = await loadLocalModel(onProgress);
-    if (local) return local;
-  } catch {
-    // Fall through to the remote copy.
+  const origin = `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/ort/`;
+  for (const base of [origin, MIRROR_BASE]) {
+    try {
+      const parts = await loadParts(base, onProgress);
+      if (parts) return parts;
+    } catch {
+      // Try the next source.
+    }
   }
   const response = await fetch(MODEL_URL);
   if (!response.ok) throw new Error(`model download failed (${response.status})`);

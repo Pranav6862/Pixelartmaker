@@ -26,7 +26,13 @@ const MODEL_URL =
 
 /** Per-file cap stays under Cloudflare Pages' 25 MiB limit. */
 const PART_SIZE = 20 * 1024 * 1024;
-const OUT_DIR = path.join(process.cwd(), "out", "ort");
+/**
+ * Two modes. `--public` runs from postinstall on CI and writes into public/, so
+ * the file reaches the export whichever build command the host uses.
+ * The default mode runs after `next build` and writes straight into out/.
+ */
+const publicMode = process.argv.includes("--public");
+const OUT_DIR = path.join(process.cwd(), publicMode ? "public" : "out", "ort");
 const PART_NAMES = ["depth-model.part0", "depth-model.part1", "depth-model.part2"];
 
 async function exists(file) {
@@ -39,8 +45,13 @@ async function exists(file) {
 }
 
 async function main() {
-  // Only run when a static export exists; `next build` creates it.
-  if (!(await exists(path.join(process.cwd(), "out", "index.html")))) {
+  if (publicMode) {
+    // Only on CI: a local `npm install` should never pull 27 MB.
+    if (!process.env.CI) {
+      console.log("[depth-model] local install; skipping (CI only).");
+      return;
+    }
+  } else if (!(await exists(path.join(process.cwd(), "out", "index.html")))) {
     console.log("[depth-model] no static export found; skipping.");
     return;
   }
