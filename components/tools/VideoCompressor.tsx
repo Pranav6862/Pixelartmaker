@@ -671,7 +671,10 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       </div>
     </section>
   );
-  if (layout === "panel") return panel;
+  // In panel layout the visible header lives outside (or is intentionally
+  // omitted), but the page still needs exactly one h1 for search engines and
+  // screen readers — rendered invisibly so the design is untouched.
+  if (layout === "panel") return headingLevel === "h1" ? <><h1 className="sr-only">Compress videos online</h1>{panel}</> : panel;
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
       <header className="mx-auto max-w-7xl pt-8 text-left">
