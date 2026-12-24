@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
+    "postinstall": "node scripts/fetch-depth-model.mjs --public",
     "build": "next build && node scripts/fetch-depth-model.mjs",
     "start": "next start --hostname 0.0.0.0",
     "lint": "tsc --noEmit",
