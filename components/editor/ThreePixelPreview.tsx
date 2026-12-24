@@ -247,9 +247,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           positions[j] = wx;
           positions[j + 1] = wy;
           positions[j + 2] = backZ[i];
-          // Mirror the back's u so the artwork reads correctly (not mirrored)
-          // when the model is turned around.
-          uvs[(sampleTotal + i) * 2] = 1 - u;
+          // Same UVs as the front: the back shows the artwork (mirrored, as
+          // any real object's back does). Mirroring the UV instead would
+          // sample the wrong texels whenever the artwork is off-centre in
+          // its image, rendering the back black.
+          uvs[(sampleTotal + i) * 2] = u;
           uvs[(sampleTotal + i) * 2 + 1] = v;
         }
       }
