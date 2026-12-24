@@ -549,3 +549,48 @@ html[data-theme="light"] .pf-slider::-moz-range-thumb {
   background: #ffffff;
   box-shadow: 0 2px 6px rgba(20, 38, 30, 0.2), 0 0 0 3px rgba(7, 114, 130, 0.12);
 }
+
+/* Animated sliding glass indicator for the category toggle (design v2 look,
+   Apple-style squash motion). New classes — glass-surface/glass-seg untouched. */
+.glass-seg-indicator {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition:
+    transform 0.46s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.46s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.2s ease;
+}
+.glass-seg-indicator-glass {
+  height: 100%;
+  width: 100%;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  will-change: transform;
+}
+html[data-theme="light"] .glass-seg-indicator-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.82) 100%);
+  border-color: rgba(20, 38, 30, 0.16);
+  box-shadow:
+    0 4px 14px rgba(20, 38, 30, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+/* When the indicator handles the active look, the button itself paints none. */
+.seg-animated .glass-seg[aria-selected="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-seg-indicator {
+    transition: none;
+  }
+}
