@@ -249,6 +249,37 @@ export async function estimateDepth(
       counted += 1;
     }
   }
+  // The raw prediction is per-pixel noisy. Editing thickness straight from it
+  // makes the surface look chewed, so smooth the map before it is used. Two
+  // box passes are cheap and keep the large shapes intact.
+  const smooth = (input: Float32Array) => {
+    const out = new Float32Array(input.length);
+    for (let y = 0; y < 518; y += 1) {
+      for (let x = 0; x < 518; x += 1) {
+        if (x >= 518 || y * 518 + x >= input.length) continue;
+        let total = 0;
+        let count = 0;
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (let dx = -1; dx <= 1; dx += 1) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= 518 || ny >= 518) continue;
+            const index = ny * 518 + nx;
+            if (index >= input.length) continue;
+            total += input[index];
+            count += 1;
+          }
+        }
+        out[y * 518 + x] = count > 0 ? total / count : input[y * 518 + x];
+      }
+    }
+    return out;
+  };
+  if (raw.length === 518 * 518) {
+    const once = smooth(data);
+    data.set(smooth(once));
+  }
+
   const mean = counted > 0 ? sum / counted : 0;
   const spread = counted > 0 ? Math.sqrt(Math.max(0, sumSquares / counted - mean * mean)) : 0;
 
