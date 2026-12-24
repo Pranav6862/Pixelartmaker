@@ -493,13 +493,13 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
 
           {meta ? (
             <>
-              <div>
+              <div className="border-t border-white/5 pt-5">
                 <p className="text-sm font-semibold text-accent-ivory">2. Adjust the output</p>
               </div>
 
               <div>
                 <span className="block text-xs font-medium text-muted-foreground">Target size (optional)</span>
-                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <div className="mt-2 flex flex-wrap items-center gap-2">
                   {TARGET_PRESETS_MB.map((preset) => (
                     <button key={preset} type="button" onClick={() => { clearResult(); setTargetMB(String(preset)); }} aria-pressed={targetMB === String(preset)} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition ${targetMB === String(preset) ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>
                       {preset} MB
@@ -535,10 +535,10 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     {targetBytes > 0 ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{`Quality drops to fit the cap — roughly ${Math.round(estimatedVideoBps / 1000)} kbps for this ${formatTime(meta.duration)} video.`}</p> : null}
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-5">
                     <div>
                       <span className="block text-xs font-medium text-muted-foreground">Resolution</span>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {SCALES.map((option) => (
                           <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
                         ))}
@@ -547,7 +547,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     </div>
                     <div>
                       <span className="block text-xs font-medium text-muted-foreground">Frame rate</span>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {FPS_OPTIONS.map((option) => (
                           <button key={option.value} type="button" onClick={() => { clearResult(); setFps(option.value); }} aria-pressed={fps === option.value} disabled={busy} className={toggleClass(fps === option.value)}>{option.label}</button>
                         ))}
@@ -555,7 +555,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     </div>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-5">
                     <div>
                       <label htmlFor="video-format" className="text-xs font-medium text-muted-foreground">Output format</label>
                       <select id="video-format" value={format} disabled={busy} onChange={(event) => { clearResult(); setFormat(event.target.value as Format); }} className={`${selectClass} mt-1.5`}>
@@ -566,7 +566,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     </div>
                     <div>
                       <span className="block text-xs font-medium text-muted-foreground">Audio</span>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         <button type="button" onClick={() => { clearResult(); setKeepAudio(true); }} aria-pressed={keepAudio} disabled={busy} className={toggleClass(keepAudio)}>Keep</button>
                         <button type="button" onClick={() => { clearResult(); setKeepAudio(false); }} aria-pressed={!keepAudio} disabled={busy} className={toggleClass(!keepAudio)}>Remove</button>
                         {keepAudio ? (
@@ -590,12 +590,12 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                   <button type="button" onClick={cancel} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-accent-orange"><Square size={12} /> Cancel</button>
                 </div>
               ) : (
-                <>
+                <div className="space-y-3 border-t border-white/5 pt-5">
                   {advancedMode ? <p className="text-[11px] leading-4 text-muted-foreground">Advanced mode · any format works, stays on your device</p> : null}
                   <button type="button" onClick={() => compress()} disabled={!meta || busy} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-60">
                     {advancedMode ? "Compress video (advanced)" : "Compress video"}
                   </button>
-                </>
+                </div>
               )}
             </>
           ) : null}
@@ -623,10 +623,16 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                   </>
                 ) : busy ? (
                   <p className="mt-3 text-xs text-muted-foreground">Compressing — keep this tab open; the result appears here.</p>
+                ) : objectUrl ? (
+                  <>
+                    <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" />
+                    <p className="mt-3 text-xs text-muted-foreground">Adjust the settings, then press Compress video.</p>
+                  </>
                 ) : (
                   <>
-                    {objectUrl ? <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" /> : null}
-                    <p className="mt-3 text-xs text-muted-foreground">Adjust the settings, then press Compress video.</p>
+                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Film size={22} aria-hidden="true" /></div>
+                    <p className="mt-4 text-sm font-medium text-accent-ivory">Ready to compress</p>
+                    <p className="mt-1 max-w-xs text-xs leading-5 text-muted-foreground">Adjust the settings, then press Compress video. The result appears here.</p>
                   </>
                 )}
               </>
