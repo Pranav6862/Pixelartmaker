@@ -35,7 +35,6 @@ const GOAL_PRESETS: Array<{
   { id: "photo", label: "Photo", hint: "Fine detail · natural tones", gridTarget: 120, colorCount: 32, palette: "Original", dithering: "floyd-steinberg" },
   { id: "avatar", label: "Avatar", hint: "Bold shapes · reads small", gridTarget: 48, colorCount: 16, palette: "Original", dithering: "off" },
   { id: "sprite", label: "Game sprite", hint: "Flat colors · crisp edges", gridTarget: 40, colorCount: 12, palette: "Original", dithering: "off" },
-  { id: "gameboy", label: "Handheld green", hint: "Four-tone Game Boy palette", gridTarget: 64, colorCount: 4, palette: "Game Boy", dithering: "off" },
   { id: "snes", label: "16-bit scene", hint: "SNES-inspired · 16 colors", gridTarget: 80, colorCount: 16, palette: "SNES-inspired", dithering: "off" },
 ];
 
@@ -127,7 +126,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
             })}
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Pixel size scales to your image. Fine-tune the sliders and palette below; choose another look anytime to start over.
+            Pixel size scales to your image. Fine-tune below, or pick another look.
           </p>
         </div>
 
@@ -177,7 +176,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
             })}
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-            {localSettings.dithering === "off" && "Clean flat color blocks — the crispest, most poster-like result."}
+            {localSettings.dithering === "off" && "Flat color blocks — the crispest result."}
             {localSettings.dithering === "floyd-steinberg" && "Smooth error diffusion softens gradients with fine texture."}
             {localSettings.dithering === "bayer" && "A regular 4×4 pattern — the classic retro console look."}
           </p>
@@ -200,7 +199,7 @@ export default function ControlPanel({ settings, onChange, imageLongSide = 0 }: 
             onChange={(event) => handleLocalChange("colorCount", Number(event.target.value))}
             className="pf-slider"
           />
-          <p className="text-[11px] leading-relaxed text-muted-foreground">Caps how many colors your pixel version uses — Original samples your image, presets use up to their available colors.</p>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">Limits how many colors the result uses. Original keeps your image's colors; presets use their own.</p>
         </div>
 
         <fieldset className="space-y-3">
