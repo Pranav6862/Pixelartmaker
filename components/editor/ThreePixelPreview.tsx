@@ -281,9 +281,14 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       // gaps stop opening the surface into a hollow shell.
       const seamRadius = Math.max(1, Math.round(sampleW * 0.02));
       const body = morphClose(solid, sampleW, sampleH, seamRadius);
-      const bevelCells = Math.max(3, Math.round((7 * sampleW) / gridWidth));
       const sampleDist = chamferDistance(sampleW, sampleH, body);
       const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.13;
+      // Ramp the dome over roughly its own thickness rather than a handful of
+      // cells. A short ramp over a deep bulge is a cliff: the artwork on that
+      // slope stretches into long streaks at an angle and the model reads as
+      // torn. A wide ramp keeps it a gentle, solid curve.
+      const cellAverage = Math.max(0.001, (cellW + cellH) / 2);
+      const bevelCells = Math.max(3, Math.round(maxBulge / cellAverage));
 
       // Artwork luminance at sample resolution, lightly blurred: brighter
       // areas bulge a little more, so the relief follows the picture itself
@@ -330,7 +335,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const backZ = new Float32Array(sampleTotal);
       for (let i = 0; i < sampleTotal; i++) {
         const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
-        const detail = 0.9 + 0.2 * luma[i];
+        const detail = 1;
         // With AI depth, thickness follows the estimated shape: a blade
         // reads thinner than its guard. Silhouette bevel and luminance
         // detail still shape the surface, so the edges stay rounded.
