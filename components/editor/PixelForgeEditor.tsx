@@ -9,6 +9,7 @@ import {
   FilePlus2,
   GitCompareArrows,
   Link2,
+  LoaderCircle,
   SlidersHorizontal,
   Sparkles,
   Upload,
@@ -244,11 +245,21 @@ export default function PixelForgeEditor() {
           if (cancelled) return;
           setDepthMap(map);
           setDepthStatus("idle");
+          setNotice(
+            map.spread < 0.06
+              ? "AI depth is applied, but this artwork reads as almost flat, so the shape barely changes."
+              : "AI depth applied — each part now has its own thickness.",
+          );
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (cancelled) return;
           setDepthMap(null);
           setDepthStatus("error");
+          setNotice(
+            error instanceof Error && error.message
+              ? `AI depth could not load (${error.message}). The standard relief is still used.`
+              : "AI depth could not load. The standard relief is still used.",
+          );
         });
     });
     return () => {
@@ -366,8 +377,16 @@ export default function PixelForgeEditor() {
                   title="Estimate real thickness for each part with a local depth model. Downloads about 80 MB once, then works offline."
                   className={`ml-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${aiDepth ? "bg-accent-emerald/15 text-accent-emerald" : "text-muted-foreground hover:text-accent-ivory"}`}
                 >
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  AI depth
+                  {depthStatus === "loading" ? (
+                    <LoaderCircle className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  {depthStatus === "loading"
+                    ? depthProgress > 0 && depthProgress < 1
+                      ? `Depth ${Math.round(depthProgress * 100)}%`
+                      : "Depth…"
+                    : "AI depth"}
                 </button>
               ) : null}
             </div>

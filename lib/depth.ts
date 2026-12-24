@@ -20,6 +20,11 @@ export interface DepthMap {
   data: Float32Array;
   width: number;
   height: number;
+  /**
+   * Standard deviation of the subject's normalized depth. Near zero means the
+   * model read the artwork as flat, so thickness can barely vary.
+   */
+  spread: number;
 }
 
 /** Called with 0..1 download progress while the model loads. */
@@ -151,25 +156,49 @@ export async function estimateDepth(
   const output = results[outputName];
   const raw = output.data as Float32Array;
 
-  // Min-max normalize to 0..1 (higher = closer to the viewer).
-  let min = Number.POSITIVE_INFINITY;
-  let max = Number.NEGATIVE_INFINITY;
-  for (let i = 0; i < raw.length; i += 1) {
-    const v = raw[i];
-    if (v < min) min = v;
-    if (v > max) max = v;
+  // Min-max normalize to 0..1 (higher = closer to the viewer). The range is
+  // measured over the artwork only: pixel art usually sits on a transparent
+  // background, and letting that empty margin set the scale squashes every
+  // part of the subject into one thickness.
+  const subject = (i: number) => i * 4 + 3 < pixels.length && pixels[i * 4 + 3] >= 128;
+  const scan = (opaqueOnly: boolean) => {
+    let lo = Number.POSITIVE_INFINITY;
+    let hi = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < raw.length; i += 1) {
+      if (opaqueOnly && !subject(i)) continue;
+      const v = raw[i];
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+    return { lo, hi };
+  };
+  let { lo: min, hi: max } = scan(true);
+  // A fully transparent read (or a mask mismatch) falls back to the whole frame.
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max - min <= 1e-6) {
+    ({ lo: min, hi: max } = scan(false));
   }
   const range = max - min || 1;
   const data = new Float32Array(raw.length);
+  let sum = 0;
+  let sumSquares = 0;
+  let counted = 0;
   for (let i = 0; i < raw.length; i += 1) {
-    data[i] = (raw[i] - min) / range;
+    const value = Math.min(1, Math.max(0, (raw[i] - min) / range));
+    data[i] = value;
+    if (subject(i)) {
+      sum += value;
+      sumSquares += value * value;
+      counted += 1;
+    }
   }
+  const mean = counted > 0 ? sum / counted : 0;
+  const spread = counted > 0 ? Math.sqrt(Math.max(0, sumSquares / counted - mean * mean)) : 0;
 
   // The map is square; derive its side from the output length so a different
   // export size still maps correctly onto the artwork.
   const side = Math.round(Math.sqrt(raw.length));
   if (side > 0 && side * side === raw.length) {
-    return { data, width: side, height: side };
+    return { data, width: side, height: side, spread };
   }
-  return { data, width: Math.round(raw.length / height), height };
+  return { data, width: Math.round(raw.length / height), height, spread };
 }
