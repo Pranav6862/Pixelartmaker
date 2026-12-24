@@ -38,6 +38,64 @@ interface ThreePixelPreviewProps {
 const MAX_INSTANCES = 20_000;
 
 /**
+ * Separate 1-D dilation then erosion (a morphological closing) on the solid
+ * mask. Artwork often carries hairline transparent seams inside its outline —
+ * anti-aliased edges, thin strokes, letter gaps. Left alone the mesh opens up
+ * along them, the side walls show through, and the model reads as hollow with
+ * streaky inner faces. Bridging gaps thinner than the radius keeps the body
+ * closed while genuine large cut-outs (a ring, a frame) stay open.
+ */
+function morphClose(mask: Uint8Array, width: number, height: number, radius: number): Uint8Array {
+  if (radius <= 0) return mask;
+  const dilate = new Uint8Array(mask.length);
+  const erode = new Uint8Array(mask.length);
+  // Horizontal pass, then vertical, for both operations.
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let on = 0;
+      for (let d = -radius; d <= radius && !on; d++) {
+        const nx = x + d;
+        if (nx >= 0 && nx < width && mask[y * width + nx]) on = 1;
+      }
+      dilate[y * width + x] = on;
+    }
+  }
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let on = 0;
+      for (let d = -radius; d <= radius && !on; d++) {
+        const ny = y + d;
+        if (ny >= 0 && ny < height && dilate[ny * width + x]) on = 1;
+      }
+      erode[y * width + x] = on;
+    }
+  }
+  const closed = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let off = 0;
+      for (let d = -radius; d <= radius && !off; d++) {
+        const nx = x + d;
+        if (nx >= 0 && nx < width && !erode[y * width + nx]) off = 1;
+      }
+      closed[y * width + x] = off ? 0 : 1;
+    }
+  }
+  const result = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      let off = 0;
+      for (let d = -radius; d <= radius && !off; d++) {
+        const ny = y + d;
+        if (ny >= 0 && ny < height && !closed[ny * width + x]) off = 1;
+      }
+      result[y * width + x] = off ? 0 : 1;
+    }
+  }
+  return result;
+}
+
+/**
  * Bilinear read of an AI depth map at a normalized (u, v) position.
  * The map is stretched to the full artwork box when it is produced, so
  * normalized coordinates line up with the art without extra transforms.
@@ -219,8 +277,12 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           solid[y * sampleW + x] = sourcePixels[(py * texW + px) * 4 + 3] >= 128 ? 1 : 0;
         }
       }
+      // Bridge hairline seams before measuring the bevel, so thin transparent
+      // gaps stop opening the surface into a hollow shell.
+      const seamRadius = Math.max(1, Math.round(sampleW * 0.02));
+      const body = morphClose(solid, sampleW, sampleH, seamRadius);
       const bevelCells = Math.max(3, Math.round((7 * sampleW) / gridWidth));
-      const sampleDist = chamferDistance(sampleW, sampleH, solid);
+      const sampleDist = chamferDistance(sampleW, sampleH, body);
       const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.13;
 
       // Artwork luminance at sample resolution, lightly blurred: brighter
@@ -274,7 +336,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const sx = i % sampleW;
           const sy = (i - sx) / sampleW;
           const d = sampleDepth(depth, (sx + 0.5) / sampleW, (sy + 0.5) / sampleH);
-          shape = 0.5 + 1.05 * d;
+          shape = 0.7 + 0.6 * d;
         }
         const bulge = maxBulge * (0.22 + 0.78 * Math.sqrt(bevel)) * detail * shape;
         frontZ[i] = bulge / 2;
@@ -314,7 +376,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const b = a + 1;
           const c = a + sampleW;
           const d = c + 1;
-          if (!(solid[a] || solid[b] || solid[c] || solid[d])) continue;
+          if (!(body[a] || body[b] || body[c] || body[d])) continue;
           indices.push(a, c, b, b, c, d);
           const A = sampleTotal + a;
           const B = sampleTotal + b;
@@ -343,12 +405,14 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       for (let y = 0; y < sampleH; y++) {
         for (let x = 0; x < sampleW; x++) {
           const a = y * sampleW + x;
-          if (x + 1 < sampleW && solid[a] !== solid[a + 1]) wall(a, a + 1, solid[a] ? a : a + 1);
-          if (y + 1 < sampleH && solid[a] !== solid[a + sampleW]) wall(a, a + sampleW, solid[a] ? a : a + sampleW);
-          if (x === 0 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW, a);
-          if (x === sampleW - 1 && y + 1 < sampleH && solid[a] && solid[a + sampleW]) wall(a, a + sampleW, a);
-          if (y === 0 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1, a);
-          if (y === sampleH - 1 && x + 1 < sampleW && solid[a] && solid[a + 1]) wall(a, a + 1, a);
+          // Walls follow the closed body: a seam that is now part of the solid
+          // must not leave a wall standing inside it.
+          if (x + 1 < sampleW && body[a] !== body[a + 1]) wall(a, a + 1, body[a] ? a : a + 1);
+          if (y + 1 < sampleH && body[a] !== body[a + sampleW]) wall(a, a + sampleW, body[a] ? a : a + sampleW);
+          if (x === 0 && y + 1 < sampleH && body[a] && body[a + sampleW]) wall(a, a + sampleW, a);
+          if (x === sampleW - 1 && y + 1 < sampleH && body[a] && body[a + sampleW]) wall(a, a + sampleW, a);
+          if (y === 0 && x + 1 < sampleW && body[a] && body[a + 1]) wall(a, a + 1, a);
+          if (y === sampleH - 1 && x + 1 < sampleW && body[a] && body[a + 1]) wall(a, a + 1, a);
         }
       }
       const gridVertexCount = sampleTotal * 2;
@@ -411,6 +475,57 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           sourcePixels[p + 3] = 255;
         }
         if (fill.length === 0) break;
+      }
+      // Seams bridged above are still transparent in the texture, which the
+      // opaque material would show as black lines down the model. Flood the
+      // inside of the closed body with its nearest opaque colours.
+      {
+        const seen = new Uint8Array(texW * texH);
+        const queue: number[] = [];
+        const insideBody = (x: number, y: number) => {
+          const sx = Math.min(sampleW - 1, Math.floor(((x + 0.5) / texW) * sampleW));
+          const sy = Math.min(sampleH - 1, Math.floor(((y + 0.5) / texH) * sampleH));
+          return body[sy * sampleW + sx] === 1;
+        };
+        const neighbours = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+        for (let y = 0; y < texH; y++) {
+          for (let x = 0; x < texW; x++) {
+            const p = y * texW + x;
+            if (sourcePixels[p * 4 + 3] > 0 || !insideBody(x, y)) continue;
+            for (const [dx, dy] of neighbours) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= texW || ny >= texH) continue;
+              const q = (ny * texW + nx) * 4;
+              if (sourcePixels[q + 3] === 0) continue;
+              sourcePixels[p * 4] = sourcePixels[q];
+              sourcePixels[p * 4 + 1] = sourcePixels[q + 1];
+              sourcePixels[p * 4 + 2] = sourcePixels[q + 2];
+              sourcePixels[p * 4 + 3] = 255;
+              seen[p] = 1;
+              queue.push(p);
+              break;
+            }
+          }
+        }
+        for (let head = 0; head < queue.length; head++) {
+          const p = queue[head];
+          const x = p % texW;
+          const y = (p - x) / texW;
+          for (const [dx, dy] of neighbours) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= texW || ny >= texH) continue;
+            const np = ny * texW + nx;
+            if (seen[np] || sourcePixels[np * 4 + 3] > 0 || !insideBody(nx, ny)) continue;
+            sourcePixels[np * 4] = sourcePixels[p * 4];
+            sourcePixels[np * 4 + 1] = sourcePixels[p * 4 + 1];
+            sourcePixels[np * 4 + 2] = sourcePixels[p * 4 + 2];
+            sourcePixels[np * 4 + 3] = 255;
+            seen[np] = 1;
+            queue.push(np);
+          }
+        }
       }
       sourceContext.putImageData(sourceImage, 0, 0);
       const solidTexture = new CanvasTexture(source);
