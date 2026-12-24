@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CheckCircle2, ChevronDown, Download, Film, LoaderCircle, Square, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Download, Film, LoaderCircle, Square } from "lucide-react";
 import ImageFilePicker from "@/components/tools/ImageFilePicker";
 import { compressWithFfmpeg, ffmpegLoaded, loadFfmpeg, probeVideoWithFfmpeg, terminateFfmpeg } from "@/lib/video-ffmpeg";
 
@@ -501,20 +501,22 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                 <span className="block text-xs font-medium text-muted-foreground">Target size (optional)</span>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {TARGET_PRESETS_MB.map((preset) => (
-                    <button key={preset} type="button" onClick={() => { clearResult(); setTargetMB(String(preset)); }} aria-pressed={targetMB === String(preset)} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition ${targetMB === String(preset) ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>
+                    <button key={preset} type="button" onClick={() => { clearResult(); setTargetMB(targetMB === String(preset) ? "" : String(preset)); }} aria-pressed={targetMB === String(preset)} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition ${targetMB === String(preset) ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>
                       {preset} MB
                     </button>
                   ))}
-                  {targetMB ? (
-                    <button type="button" onClick={() => { clearResult(); setTargetMB(""); }} disabled={busy} className="inline-flex h-9 items-center gap-1 rounded-full px-2 text-[11px] text-muted-foreground hover:text-accent-ivory"><X size={12} /> Clear</button>
-                  ) : null}
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <input type="number" min={1} max={MAX_MB} step="any" value={TARGET_PRESETS_MB.includes(Number(targetMB)) ? "" : targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target size in megabytes" className={`h-9 w-24 rounded-full border bg-charcoal-900 px-3 text-center text-[11px] tabular-nums transition placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${targetMB && !TARGET_PRESETS_MB.includes(Number(targetMB)) ? "border-accent-cyan/60 text-accent-cyan" : "border-white/10 text-accent-ivory hover:border-accent-cyan/40"}`} />
+                    MB
+                  </label>
                 </div>
+                {targetBytes > 0 ? <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Quality adjusts automatically to fit your target.</p> : null}
               </div>
 
               <div>
-                <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <div className={`flex items-center justify-between text-xs font-medium ${targetBytes > 0 ? "text-muted-foreground/60" : "text-muted-foreground"}`}>
                   <label htmlFor="video-quality">Quality</label>
-                  <span className="tabular-nums">{quality}%</span>
+                  <span className="tabular-nums">{targetBytes > 0 ? "Auto" : `${quality}%`}</span>
                 </div>
                 <input id="video-quality" type="range" min={20} max={96} step={1} value={quality} disabled={busy || targetBytes > 0} onChange={(event) => { clearResult(); setQuality(Number(event.target.value)); }} className="pf-slider mt-1.5 w-full" style={{ "--value": `${((quality - 20) / 76) * 100}%` } as CSSProperties} />
                 <span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span>
@@ -526,15 +528,6 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
 
               {showMore ? (
                 <>
-                  <div>
-                    <span className="block text-xs font-medium text-muted-foreground">Custom target size</span>
-                    <label className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                      <input type="number" min={1} max={MAX_MB} step="any" value={targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target size in megabytes" className="h-9 w-20 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-right text-xs tabular-nums text-accent-ivory [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-                      MB
-                    </label>
-                    {targetBytes > 0 ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{`Quality drops to fit the cap — roughly ${Math.round(estimatedVideoBps / 1000)} kbps for this ${formatTime(meta.duration)} video.`}</p> : null}
-                  </div>
-
                   <div className="space-y-5">
                     <div>
                       <span className="block text-xs font-medium text-muted-foreground">Resolution</span>
