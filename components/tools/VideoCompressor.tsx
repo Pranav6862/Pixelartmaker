@@ -170,29 +170,28 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       : outWidth * outHeight * effectiveFps * (0.04 + (quality / 100) * 0.11)
     : 0;
 
-  const compress = async () => {
+  const compress = () => {
     if (!meta || !objectUrl || busy) return;
     const mimeType = pickMimeType(format);
     if (!mimeType) {
       setNotice("This browser can't record video in the selected format.");
       return;
     }
-    setBusy(true);
+    cancelRef.current = false;
     setNotice("");
     clearResult();
-    cancelRef.current = false;
     setProgress(0);
 
-    // Let React commit the busy state so the visible host for the processing
-    // video is mounted. A display:none video never presents frames, which
-    // blanks the captured recording — so the processing video is rendered.
-    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    // Everything up to video.play() must run SYNCHRONOUSLY inside the click
+    // handler. Safari only allows playback and WebAudio capture created
+    // directly from a user gesture — any await first and it rejects playback
+    // or hangs forever on resume(). Chrome tolerates it; Safari never does.
     const host = processingHostRef.current;
     if (!host) {
-      setBusy(false);
       setNotice("The preview panel could not be shown. Try again.");
       return;
     }
+    setBusy(true);
 
     const video = document.createElement("video");
     video.src = objectUrl;
@@ -203,11 +202,6 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
 
     let audioContext: AudioContext | null = null;
     try {
-      await new Promise<void>((resolve, reject) => {
-        video.onloadedmetadata = () => resolve();
-        video.onerror = () => reject(new Error("decode"));
-      });
-
       const canvas = document.createElement("canvas");
       canvas.width = outWidth;
       canvas.height = outHeight;
@@ -217,11 +211,10 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       const tracks = [...canvasStream.getVideoTracks()];
 
       if (keepAudio) {
-        // Route the element's audio through WebAudio so it is captured without
-        // playing out loud: the source is connected only to the recorder.
+        // Created inside the gesture so Safari starts it in the running state.
         const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioContext = new AudioCtor();
-        await audioContext.resume();
+        void audioContext.resume();
         const source = audioContext.createMediaElementSource(video);
         const destination = audioContext.createMediaStreamDestination();
         source.connect(destination);
@@ -240,7 +233,6 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       recorder.ondataavailable = (event) => {
         if (event.data.size) chunks.push(event.data);
       };
-
       const finished = new Promise<Blob>((resolve) => {
         recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
       });
@@ -256,22 +248,8 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
           lastProgress = fraction;
           setProgress(fraction);
         }
-        // rAF always fires; requestVideoFrameCallback can stall for elements
-        // the compositor is not presenting, which blanks the recording.
         frameHandle = requestAnimationFrame(draw);
       };
-
-      // Only seek when needed, with the handler attached first and a timeout
-      // fallback — assigning the position you are already at may never fire
-      // "seeked", which used to hang the run forever.
-      if (video.currentTime > 0.05) {
-        await new Promise<void>((resolve) => {
-          const timer = window.setTimeout(resolve, 1500);
-          video.onseeked = () => { window.clearTimeout(timer); resolve(); };
-          video.currentTime = 0;
-        });
-        video.onseeked = null;
-      }
 
       let endRun: () => void = () => {};
       const ended = new Promise<void>((resolve) => {
@@ -285,42 +263,57 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
         finish: endRun,
       };
 
-      recorder.start(500);
-      draw();
-      try {
-        await video.play();
-      } catch (playError) {
-        if (playError instanceof DOMException && playError.name === "NotAllowedError") {
-          throw new Error("autoplay");
-        }
-        throw playError;
-      }
-      await ended;
-      drawing = false;
-      cancelAnimationFrame(frameHandle);
-      if (recorder.state !== "inactive") recorder.stop();
-      const blob = await finished;
+      // Called in the gesture stack — no await before this line.
+      const playPromise = video.play();
 
-      if (cancelRef.current) return;
-      const url = URL.createObjectURL(blob);
-      setResult({ url, size: blob.size, mime: mimeType });
-      setProgress(1);
-    } catch (error) {
-      if (!cancelRef.current) {
-        const message = error instanceof Error && error.message === "autoplay"
-          ? "The browser blocked video playback. Press Compress video again to allow it."
-          : "The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.";
-        setNotice(message);
-      }
-    } finally {
+      void (async () => {
+        try {
+          try {
+            await playPromise;
+          } catch (playError) {
+            if (playError instanceof DOMException && playError.name === "NotAllowedError") {
+              throw new Error("autoplay");
+            }
+            throw playError;
+          }
+          recorder.start(500);
+          draw();
+          await ended;
+          drawing = false;
+          cancelAnimationFrame(frameHandle);
+          if (recorder.state !== "inactive") recorder.stop();
+          const blob = await finished;
+
+          if (cancelRef.current) return;
+          const url = URL.createObjectURL(blob);
+          setResult({ url, size: blob.size, mime: mimeType });
+          setProgress(1);
+        } catch (error) {
+          if (!cancelRef.current) {
+            const message = error instanceof Error && error.message === "autoplay"
+              ? "The browser blocked video playback. Press Compress video again to allow it."
+              : "The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.";
+            setNotice(message);
+          }
+        } finally {
+          cancelRef.current = false;
+          runRef.current = null;
+          setBusy(false);
+          video.onended = null;
+          video.pause();
+          video.remove();
+          if (audioContext) void audioContext.close();
+        }
+      })();
+    } catch {
+      // Synchronous setup failed (canvas or recorder unavailable).
       cancelRef.current = false;
       runRef.current = null;
       setBusy(false);
-      video.onended = null;
-      video.onseeked = null;
       video.pause();
       video.remove();
       if (audioContext) void audioContext.close();
+      setNotice("The video could not be compressed in this browser. Its codec may not be decodable here — MP4 (H.264) is the most compatible format.");
     }
   };
 
@@ -486,31 +479,31 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
           <p className="self-start text-sm font-semibold text-accent-ivory">3. Preview and download</p>
           <div className="flex flex-1 flex-col items-center justify-center">
             {meta ? (
-              result ? (
-                <>
-                  <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-                    <span className="rounded-lg border border-border px-3 py-1.5 tabular-nums text-muted-foreground">{formatBytes(meta.size)}</span>
-                    <span aria-hidden="true" className="text-muted-foreground">→</span>
-                    <span className="rounded-lg border border-accent-emerald/40 bg-accent-emerald/10 px-3 py-1.5 font-semibold tabular-nums text-accent-emerald">{formatBytes(result.size)}</span>
-                    <span className="rounded-lg border border-accent-emerald/40 bg-accent-emerald/10 px-3 py-1.5 text-xs font-semibold text-accent-emerald">saved {saved}%</span>
-                  </div>
-                  <video src={result.url} controls className="mt-4 max-h-[22rem] w-auto max-w-full rounded-xl border border-border" />
-                  <button type="button" onClick={download} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
-                    <Download size={16} aria-hidden="true" /> Download compressed video
-                  </button>
-                  <p className="mt-2 text-[11px] text-muted-foreground">Saved as {meta.name.replace(/\.[^.]+$/, "")}-compressed.{result.mime.includes("mp4") ? "mp4" : "webm"}</p>
-                </>
-              ) : busy ? (
-                <>
-                  <div ref={processingHostRef} className="flex w-full flex-col items-center justify-center" />
+              <>
+                <div ref={processingHostRef} className="flex w-full flex-col items-center justify-center" />
+                {result ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+                      <span className="rounded-lg border border-border px-3 py-1.5 tabular-nums text-muted-foreground">{formatBytes(meta.size)}</span>
+                      <span aria-hidden="true" className="text-muted-foreground">→</span>
+                      <span className="rounded-lg border border-accent-emerald/40 bg-accent-emerald/10 px-3 py-1.5 font-semibold tabular-nums text-accent-emerald">{formatBytes(result.size)}</span>
+                      <span className="rounded-lg border border-accent-emerald/40 bg-accent-emerald/10 px-3 py-1.5 text-xs font-semibold text-accent-emerald">saved {saved}%</span>
+                    </div>
+                    <video src={result.url} controls className="mt-4 max-h-[22rem] w-auto max-w-full rounded-xl border border-border" />
+                    <button type="button" onClick={download} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
+                      <Download size={16} aria-hidden="true" /> Download compressed video
+                    </button>
+                    <p className="mt-2 text-[11px] text-muted-foreground">Saved as {meta.name.replace(/\.[^.]+$/, "")}-compressed.{result.mime.includes("mp4") ? "mp4" : "webm"}</p>
+                  </>
+                ) : busy ? (
                   <p className="mt-3 text-xs text-muted-foreground">Compressing — keep this tab open; the result appears here.</p>
-                </>
-              ) : (
-                <>
-                  {objectUrl ? <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" /> : null}
-                  <p className="mt-3 text-xs text-muted-foreground">Adjust the settings, then press Compress video.</p>
-                </>
-              )
+                ) : (
+                  <>
+                    {objectUrl ? <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" /> : null}
+                    <p className="mt-3 text-xs text-muted-foreground">Adjust the settings, then press Compress video.</p>
+                  </>
+                )}
+              </>
             ) : (
               <>
                 <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Film size={22} aria-hidden="true" /></div>
