@@ -212,14 +212,21 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
   const outHeight = meta ? even(meta.height * scaleRatio) : 0;
   const effectiveFps = fps === "source" ? 30 : Number(fps); // used for bitrate math only
   const audioBps = keepAudio ? audioKbps * 1000 : 0;
+  // When a target size is set, fit BOTH video and audio into the budget: audio
+  // takes at most 30% (never above the chosen rate) and drops entirely for very
+  // small targets, so tiny targets like 10 KB are actually honored.
+  const targetTotalBps = meta && targetBytes > 0 && meta.duration > 0 ? (targetBytes * 8) / meta.duration : 0;
+  const targetAudioBps = targetTotalBps >= 64_000 ? Math.min(audioBps, Math.floor(targetTotalBps * 0.3)) : 0;
   const estimatedVideoBps = meta
     ? targetBytes > 0
-      ? Math.max(150_000, (targetBytes * 8) / meta.duration - audioBps)
+      ? Math.max(8_000, targetTotalBps - targetAudioBps)
       : outWidth * outHeight * effectiveFps * (0.04 + (quality / 100) * 0.11)
     : 0;
+  const effectiveAudioBps = targetBytes > 0 ? targetAudioBps : audioBps;
+  const effectiveKeepAudio = keepAudio && effectiveAudioBps > 0;
   // Expected output size, shown live before compressing (same idea as the image compressor).
   const expectedBytes = meta && Number.isFinite(meta.duration) && meta.duration > 0 && estimatedVideoBps > 0
-    ? ((estimatedVideoBps + audioBps) * meta.duration) / 8
+    ? ((estimatedVideoBps + effectiveAudioBps) * meta.duration) / 8
     : 0;
   const expectedSavedPct = meta && expectedBytes > 0 ? Math.round((1 - expectedBytes / meta.size) * 100) : 0;
 
@@ -243,13 +250,13 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       const { blob } = await compressWithFfmpeg(
         sourceFile,
         {
-          targetMB: targetMB.trim() ? Number(targetMB) : null,
+          targetMB: targetBytes > 0 ? targetBytes / (1024 * 1024) : null,
           quality,
           videoKbps: null,
           scalePercent: Number(scale),
           fps: fps === "source" ? null : Number(fps),
-          keepAudio,
-          audioKbps,
+          keepAudio: effectiveKeepAudio,
+          audioKbps: targetBytes > 0 ? Math.max(16, Math.round(effectiveAudioBps / 1000)) : audioKbps,
         },
         (fraction) => setProgress(fraction),
       );
@@ -310,7 +317,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       const canvasStream = canvas.captureStream(fps === "source" ? 30 : Number(fps));
       const tracks = [...canvasStream.getVideoTracks()];
 
-      if (keepAudio) {
+      if (effectiveKeepAudio) {
         // Created inside the gesture so Safari starts it in the running state.
         const AudioCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioContext = new AudioCtor();
@@ -327,7 +334,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
       const recorder = new MediaRecorder(stream, {
         mimeType,
         videoBitsPerSecond: Math.round(estimatedVideoBps),
-        audioBitsPerSecond: keepAudio ? audioKbps * 1000 : undefined,
+        audioBitsPerSecond: effectiveKeepAudio ? Math.round(effectiveAudioBps) : undefined,
       });
       const chunks: BlobPart[] = [];
       recorder.ondataavailable = (event) => {
@@ -521,7 +528,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     </div>
                   </div>
                 </div>
-                {targetBytes > 0 ? <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Quality adjusts automatically to fit your target.</p> : null}
+                {targetBytes > 0 ? <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{keepAudio && effectiveAudioBps === 0 ? "Quality adjusts to fit — audio is dropped for a target this small." : "Quality adjusts automatically to fit your target."}</p> : null}
               </div>
 
               <div>

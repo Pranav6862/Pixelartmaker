@@ -144,11 +144,17 @@ export async function compressWithFfmpeg(
       args.push("-vf", `scale=iw*${options.scalePercent / 100}:ih*${options.scalePercent / 100}`);
     }
     if (options.fps) args.push("-r", String(options.fps));
+    let audioHandled = false;
     if (options.targetMB && duration > 0) {
-      const totalBits = options.targetMB * 1024 * 1024 * 8;
-      const audioBits = options.keepAudio ? options.audioKbps * 1000 * duration : 0;
-      const videoBps = Math.max(150_000, (totalBits - audioBits) / duration);
+      // Fit both streams into the budget: audio at most 30% and dropped
+      // entirely for very small targets, so tiny targets are actually honored.
+      const totalBps = (options.targetMB * 1024 * 1024 * 8) / duration;
+      const audioBps = options.keepAudio && totalBps >= 64_000 ? Math.min(options.audioKbps * 1000, Math.floor(totalBps * 0.3)) : 0;
+      const videoBps = Math.max(8_000, totalBps - audioBps);
       args.push("-c:v", "libx264", "-preset", "veryfast", "-b:v", String(Math.round(videoBps)));
+      if (audioBps > 0) args.push("-c:a", "aac", "-b:a", `${Math.max(16, Math.round(audioBps / 1000))}k`);
+      else args.push("-an");
+      audioHandled = true;
     } else if (options.videoKbps) {
       args.push("-c:v", "libx264", "-preset", "veryfast", "-b:v", `${Math.max(50, Math.round(options.videoKbps))}k`);
     } else {
@@ -156,8 +162,10 @@ export async function compressWithFfmpeg(
       const crf = Math.round(40 - ((options.quality - 20) / 76) * 22);
       args.push("-c:v", "libx264", "-preset", "veryfast", "-crf", String(Math.min(40, Math.max(18, crf))));
     }
-    if (options.keepAudio) args.push("-c:a", "aac", "-b:a", `${options.audioKbps}k`);
-    else args.push("-an");
+    if (!audioHandled) {
+      if (options.keepAudio) args.push("-c:a", "aac", "-b:a", `${options.audioKbps}k`);
+      else args.push("-an");
+    }
     args.push("-movflags", "+faststart", "-y", outputName);
 
     const onProg = ({ time }: { progress: number; time: number }) => {
