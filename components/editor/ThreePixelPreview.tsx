@@ -6,6 +6,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { animate } from "animejs";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { PixelRender } from "@/lib/pixel-art";
+import type { DepthMap } from "@/lib/depth";
 import { countUsage } from "@/lib/usage-counter";
 
 interface ThreePreviewStats {
@@ -20,6 +21,13 @@ interface ThreePixelPreviewProps {
   chrome?: boolean;
   /** Optional artwork texture mapped onto the front face of the extrusion. */
   texture?: HTMLImageElement | HTMLCanvasElement;
+  /**
+   * Optional AI-estimated depth map (0..1, higher = closer). When present,
+   * each part of the artwork bulges by its estimated depth, so a blade is
+   * thinner than its guard. When absent, the silhouette + luminance relief
+   * is used unchanged.
+   */
+  depth?: DepthMap | null;
   /** Studio only: a quiet floor grid and a soft contact shadow under the model. */
   showFloor?: boolean;
   /** Fires once the scene is built, with its size stats. */
@@ -29,11 +37,30 @@ interface ThreePixelPreviewProps {
 /** Cap instanced cubes so huge grids stay smooth; larger grids are strided evenly. */
 const MAX_INSTANCES = 20_000;
 
+/**
+ * Bilinear read of an AI depth map at a normalized (u, v) position.
+ * The map is stretched to the full artwork box when it is produced, so
+ * normalized coordinates line up with the art without extra transforms.
+ */
+function sampleDepth(map: DepthMap, u: number, v: number): number {
+  const x = Math.min(map.width - 1, Math.max(0, u * (map.width - 1)));
+  const y = Math.min(map.height - 1, Math.max(0, v * (map.height - 1)));
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const x1 = Math.min(map.width - 1, x0 + 1);
+  const y1 = Math.min(map.height - 1, y0 + 1);
+  const fx = x - x0;
+  const fy = y - y0;
+  const top = map.data[y0 * map.width + x0] * (1 - fx) + map.data[y0 * map.width + x1] * fx;
+  const bottom = map.data[y1 * map.width + x0] * (1 - fx) + map.data[y1 * map.width + x1] * fx;
+  return top * (1 - fy) + bottom * fy;
+}
+
 function formatCount(value: number): string {
   return value >= 10_000 ? `${(value / 1000).toFixed(1)}k` : value.toLocaleString();
 }
 
-export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, texture, showFloor = false, onReady }: ThreePixelPreviewProps) {
+export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, texture, depth = null, showFloor = false, onReady }: ThreePixelPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestCaptureRef = useRef<(() => void) | null>(null);
@@ -48,6 +75,10 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [showNudge, setShowNudge] = useState(true);
   const [mountAttempts, setMountAttempts] = useState(0);
+  // Where the visitor was looking, so a depth map that arrives a moment after
+  // the toggle does not snap their view back to the front.
+  const viewStateRef = useRef<{ position: [number, number, number]; target: [number, number, number] } | null>(null);
+  const prevInputsRef = useRef<{ rendered: unknown; pixelSize: number; texture: unknown; showFloor: boolean; depth: unknown } | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -61,6 +92,18 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       }
       return;
     }
+
+    // A rebuild caused only by the depth map keeps the current angle; any other
+    // change (new art, pixel size, form) frames the model afresh as before.
+    const previous = prevInputsRef.current;
+    const keepView =
+      previous !== null &&
+      previous.rendered === rendered &&
+      previous.pixelSize === pixelSize &&
+      previous.texture === texture &&
+      previous.showFloor === showFloor &&
+      previous.depth !== depth;
+    prevInputsRef.current = { rendered, pixelSize, texture, showFloor, depth };
 
     // Read the pixel grid (small canvas: one cell per output block).
     const context = rendered.pixelGrid.getContext("2d", { willReadFrequently: true });
@@ -223,7 +266,17 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       for (let i = 0; i < sampleTotal; i++) {
         const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
         const detail = 0.82 + 0.36 * luma[i];
-        const bulge = maxBulge * (0.22 + 0.78 * Math.sqrt(bevel)) * detail;
+        // With AI depth, thickness follows the estimated shape: a blade
+        // reads thinner than its guard. Silhouette bevel and luminance
+        // detail still shape the surface, so the edges stay rounded.
+        let shape = 1;
+        if (depth) {
+          const sx = i % sampleW;
+          const sy = (i - sx) / sampleW;
+          const d = sampleDepth(depth, (sx + 0.5) / sampleW, (sy + 0.5) / sampleH);
+          shape = 0.55 + 0.95 * d;
+        }
+        const bulge = maxBulge * (0.22 + 0.78 * Math.sqrt(bevel)) * detail * shape;
         frontZ[i] = bulge / 2;
         backZ[i] = -bulge * 0.45;
       }
@@ -451,6 +504,14 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
     controls.autoRotateSpeed = 0.8;
     controls.saveState();
 
+    if (keepView && viewStateRef.current) {
+      const saved = viewStateRef.current;
+      camera.position.set(saved.position[0], saved.position[1], saved.position[2]);
+      camera.position.setLength(fitDistanceFor(camera.aspect));
+      controls.target.set(saved.target[0], saved.target[1], saved.target[2]);
+      controls.update();
+    }
+
     // Studio floor: a quiet grid and a soft contact shadow ground the model.
     if (showFloor) {
       const floorSize = Math.max(worldWidth, worldHeight) * 1.5;
@@ -621,6 +682,11 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       requestCaptureRef.current = null;
       requestModelRef.current = null;
       apiRef.current = null;
+      // Remember the angle so a depth-only rebuild can restore it.
+      viewStateRef.current = {
+        position: [camera.position.x, camera.position.y, camera.position.z],
+        target: [controls.target.x, controls.target.y, controls.target.z],
+      };
       controls.dispose();
       introTween?.pause();
       scene.remove(subject);
@@ -634,7 +700,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       // dispose() releases scene/GPU resources while keeping the canvas reusable.
       renderer.dispose();
     };
-  }, [rendered, pixelSize, texture, showFloor, mountAttempts]);
+  }, [rendered, pixelSize, texture, depth, showFloor, mountAttempts]);
 
   useEffect(() => { apiRef.current?.setWireframe(wireframe); }, [wireframe]);
   // The discovery nudge offers the wireframe view once; it stands down as soon

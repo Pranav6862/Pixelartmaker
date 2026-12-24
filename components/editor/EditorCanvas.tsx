@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { ImagePlus, LoaderCircle, Minus, Plus, Redo2, Undo2, Upload } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { renderPixelArt, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import type { DepthMap } from "@/lib/depth";
 import SceneErrorBoundary from "@/components/shared/SceneErrorBoundary";
 
 // Lazy-load three.js only when the 3D view is opened; keeps the editor bundle light.
@@ -43,6 +44,12 @@ interface EditorCanvasProps {
   onImageUpload: (image: HTMLImageElement, fileName: string, dataUrl: string, fileSize: number) => void;
   onProcessed: (render: PixelRender | null) => void;
   onFormChange: (form: "pixel" | "smooth") => void;
+  /** Optional AI depth map; null keeps the default silhouette relief. */
+  depth?: DepthMap | null;
+  /** Progress of the optional depth model, for a quiet status line. */
+  depthStatus?: "idle" | "loading" | "error";
+  /** 0..1 download progress of the depth model's first load. */
+  depthProgress?: number;
   view3d: boolean;
   onView3dChange: (view3d: boolean) => void;
   onUndo: () => void;
@@ -74,6 +81,9 @@ export default function EditorCanvas({
   onImageUpload,
   onProcessed,
   onFormChange,
+  depth = null,
+  depthStatus = "idle",
+  depthProgress = 0,
   view3d,
   onView3dChange,
   onUndo,
@@ -310,13 +320,24 @@ export default function EditorCanvas({
                       rendered={rendered}
                       pixelSize={settings.pixelSize}
                       texture={form === "smooth" ? rendered.preview : undefined}
+                      depth={form === "smooth" ? depth : null}
                       showFloor
                       onReady={() => { setReadyFor(sceneInputsRef.current); trackEvent("opened_3d"); }}
                     />
                   </SceneErrorBoundary>
                   </div>
                   <p className="mx-auto mt-3 max-w-2xl text-center text-[11px] leading-relaxed text-muted-foreground">
-                    {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid turns your pixel result into a smooth, solid object."} Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
+                    {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid turns your pixel result into a smooth, solid object."}{" "}
+                    {form === "smooth" && depthStatus === "loading"
+                      ? depthProgress > 0 && depthProgress < 1
+                        ? `Downloading depth model — ${Math.round(depthProgress * 100)}% (one time only, then cached).`
+                        : "Estimating depth — the model is running locally on your device."
+                      : form === "smooth" && depthStatus === "error"
+                        ? "Depth model could not load; the standard relief is used instead."
+                        : form === "smooth" && depth
+                          ? "AI depth sets each part's thickness."
+                          : null}{" "}
+                    Drag to rotate · very large grids are simplified · downloads cover PNG, GLB, OBJ and STL
                   </p>
                 </div>
               ) : (
