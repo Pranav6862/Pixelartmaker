@@ -73,8 +73,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
   const [engineLoading, setEngineLoading] = useState(false);
   const [offerAdvanced, setOfferAdvanced] = useState(false);
   const [showMore, setShowMore] = useState(false);
-  const [bitrateMode, setBitrateMode] = useState(false);
-  const [customKbps, setCustomKbps] = useState("");
+  const [targetUnit, setTargetUnit] = useState<"KB" | "MB">("MB");
   const cancelRef = useRef(false);
   // The live compression run, so Cancel can genuinely stop playback + recording.
   const runRef = useRef<{ video: HTMLVideoElement; recorder: MediaRecorder; stopDrawing: () => void; finish: () => void } | null>(null);
@@ -207,26 +206,22 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
     }
   };
 
-  const targetBytes = targetMB.trim() ? Number(targetMB) * 1024 * 1024 : 0;
+  const targetBytes = targetMB.trim() ? Number(targetMB) * (targetUnit === "KB" ? 1024 : 1024 * 1024) : 0;
   const scaleRatio = Number(scale) / 100;
   const outWidth = meta ? even(meta.width * scaleRatio) : 0;
   const outHeight = meta ? even(meta.height * scaleRatio) : 0;
   const effectiveFps = fps === "source" ? 30 : Number(fps); // used for bitrate math only
   const audioBps = keepAudio ? audioKbps * 1000 : 0;
-  const customVideoBps = bitrateMode && customKbps.trim() ? Math.max(50_000, Math.min(50_000_000, Number(customKbps) * 1000)) : 0;
   const estimatedVideoBps = meta
     ? targetBytes > 0
       ? Math.max(150_000, (targetBytes * 8) / meta.duration - audioBps)
-      : customVideoBps > 0
-        ? customVideoBps
-        : outWidth * outHeight * effectiveFps * (0.04 + (quality / 100) * 0.11)
+      : outWidth * outHeight * effectiveFps * (0.04 + (quality / 100) * 0.11)
     : 0;
   // Expected output size, shown live before compressing (same idea as the image compressor).
   const expectedBytes = meta && Number.isFinite(meta.duration) && meta.duration > 0 && estimatedVideoBps > 0
     ? ((estimatedVideoBps + audioBps) * meta.duration) / 8
     : 0;
   const expectedSavedPct = meta && expectedBytes > 0 ? Math.round((1 - expectedBytes / meta.size) * 100) : 0;
-  const shownVideoKbps = estimatedVideoBps > 0 ? Math.round(estimatedVideoBps / 1000) : 0;
 
   const runAdvanced = async () => {
     if (!sourceFile || busy) return;
@@ -250,7 +245,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
         {
           targetMB: targetMB.trim() ? Number(targetMB) : null,
           quality,
-          videoKbps: customVideoBps > 0 ? customVideoBps / 1000 : null,
+          videoKbps: null,
           scalePercent: Number(scale),
           fps: fps === "source" ? null : Number(fps),
           keepAudio,
@@ -513,44 +508,29 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                 <span className="block text-xs font-medium text-muted-foreground">Target size (optional)</span>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {TARGET_PRESETS_MB.map((preset) => (
-                    <button key={preset} type="button" onClick={() => { clearResult(); setTargetMB(targetMB === String(preset) ? "" : String(preset)); }} aria-pressed={targetMB === String(preset)} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition ${targetMB === String(preset) ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>
+                    <button key={preset} type="button" onClick={() => { clearResult(); setTargetUnit("MB"); setTargetMB(targetUnit === "MB" && targetMB === String(preset) ? "" : String(preset)); }} aria-pressed={targetUnit === "MB" && targetMB === String(preset)} disabled={busy} className={`min-h-9 rounded-full border px-3 text-[11px] font-medium tabular-nums transition ${targetUnit === "MB" && targetMB === String(preset) ? "border-accent-cyan/60 bg-accent-cyan/10 text-accent-cyan" : "border-white/10 text-muted-foreground hover:border-accent-cyan/40 hover:text-accent-ivory"}`}>
                       {preset} MB
                     </button>
                   ))}
                   <label className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <input type="number" min={1} max={MAX_MB} step="any" value={TARGET_PRESETS_MB.includes(Number(targetMB)) ? "" : targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target size in megabytes" className={`h-9 w-24 rounded-full border bg-charcoal-900 px-3 text-center text-[11px] tabular-nums transition placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${targetMB && !TARGET_PRESETS_MB.includes(Number(targetMB)) ? "border-accent-cyan/60 text-accent-cyan" : "border-white/10 text-accent-ivory hover:border-accent-cyan/40"}`} />
-                    MB
+                    <input type="number" min={1} max={targetUnit === "KB" ? MAX_MB * 1024 : MAX_MB} step="any" value={targetUnit === "MB" && TARGET_PRESETS_MB.includes(Number(targetMB)) ? "" : targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target file size" className={`h-9 w-24 rounded-full border bg-charcoal-900 px-3 text-center text-[11px] tabular-nums transition placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${targetMB && !(targetUnit === "MB" && TARGET_PRESETS_MB.includes(Number(targetMB))) ? "border-accent-cyan/60 text-accent-cyan" : "border-white/10 text-accent-ivory hover:border-accent-cyan/40"}`} />
                   </label>
+                  <div role="group" aria-label="Target size unit" className="inline-flex rounded-full border border-white/10 bg-white/5 p-0.5 backdrop-blur-sm">
+                    {(["KB", "MB"] as const).map((unit) => (
+                      <button key={unit} type="button" aria-pressed={targetUnit === unit} disabled={busy} onClick={() => { clearResult(); if (targetMB.trim() && targetUnit !== unit) { const value = Number(targetMB); if (Number.isFinite(value) && value > 0) setTargetMB(unit === "KB" ? String(Math.max(1, Math.round(value * 1024))) : String(Math.max(0.1, Math.round((value / 1024) * 10) / 10))); } setTargetUnit(unit); }} className={`min-h-8 rounded-full px-2.5 text-[11px] font-medium transition ${targetUnit === unit ? "bg-white/15 text-accent-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" : "text-muted-foreground hover:text-accent-ivory"}`}>{unit}</button>
+                    ))}
+                  </div>
                 </div>
                 {targetBytes > 0 ? <p className="mt-2 text-[11px] leading-4 text-muted-foreground">Quality adjusts automatically to fit your target.</p> : null}
               </div>
 
               <div>
                 <div className={`flex items-center justify-between gap-2 text-xs font-medium ${targetBytes > 0 ? "text-muted-foreground/60" : "text-muted-foreground"}`}>
-                  {targetBytes > 0 ? (
-                    <label htmlFor="video-quality">Quality</label>
-                  ) : (
-                    <div className="inline-flex rounded-lg border border-white/10 p-0.5" role="group" aria-label="Quality control mode">
-                      <button type="button" onClick={() => { clearResult(); setBitrateMode(false); }} aria-pressed={!bitrateMode} disabled={busy} className={`min-h-7 rounded-md px-2.5 text-[11px] font-medium transition ${!bitrateMode ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Quality</button>
-                      <button type="button" onClick={() => { clearResult(); setBitrateMode(true); }} aria-pressed={bitrateMode} disabled={busy} className={`min-h-7 rounded-md px-2.5 text-[11px] font-medium transition ${bitrateMode ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Bitrate</button>
-                    </div>
-                  )}
-                  <span className="tabular-nums">{targetBytes > 0 ? "Auto" : bitrateMode ? (customKbps.trim() ? `${customKbps} kbps` : "—") : `${quality}%`}</span>
+                  <label htmlFor="video-quality">Quality</label>
+                  <span className="tabular-nums">{targetBytes > 0 ? "Auto" : `${quality}%`}</span>
                 </div>
-                {bitrateMode && targetBytes === 0 ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <label className="inline-flex items-center gap-2 text-[11px] text-muted-foreground">
-                      <input type="number" min={50} max={50000} step={50} value={customKbps} disabled={busy} onChange={(event) => { clearResult(); setCustomKbps(event.target.value); }} placeholder={String(Math.max(300, Math.round(estimatedVideoBps / 1000) || 2500))} aria-label="Video bitrate in kilobits per second" className="h-9 w-24 rounded-full border border-white/10 bg-charcoal-900 px-3 text-center text-[11px] tabular-nums text-accent-ivory transition placeholder:text-muted-foreground hover:border-accent-cyan/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-                      kbps
-                    </label>
-                    <span className="text-[11px] text-muted-foreground">Lower = smaller file</span>
-                  </div>
-                ) : (
-                  <>
-                    <input id="video-quality" type="range" min={20} max={96} step={1} value={quality} disabled={busy || targetBytes > 0} onChange={(event) => { clearResult(); setQuality(Number(event.target.value)); }} className="pf-slider mt-1.5 w-full" style={{ "--value": `${((quality - 20) / 76) * 100}%` } as CSSProperties} />
-                    <span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span>
-                  </>
-                )}
+                <input id="video-quality" type="range" min={20} max={96} step={1} value={quality} disabled={busy || targetBytes > 0} onChange={(event) => { clearResult(); setQuality(Number(event.target.value)); }} className="pf-slider mt-1.5 w-full" style={{ "--value": `${((quality - 20) / 76) * 100}%` } as CSSProperties} />
+                <span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span>
               </div>
 
               <button type="button" onClick={() => setShowMore((value) => !value)} aria-expanded={showMore} className="inline-flex min-h-9 w-fit items-center gap-1 rounded-lg px-1 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
@@ -611,7 +591,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
               ) : (
                 <div className="space-y-3 border-t border-white/5 pt-5">
                   {advancedMode ? <p className="text-[11px] leading-4 text-muted-foreground">Advanced mode · any format works, stays on your device</p> : null}
-                  {expectedBytes > 0 ? <p className="text-[11px] text-muted-foreground tabular-nums">Expected output ≈ {formatBytes(expectedBytes)}{shownVideoKbps > 0 ? ` · ${shownVideoKbps} kbps video` : ""}</p> : null}
+                  {expectedBytes > 0 ? <p className="text-[11px] text-muted-foreground tabular-nums">Expected output ≈ {formatBytes(expectedBytes)}</p> : null}
                   <button type="button" onClick={() => compress()} disabled={!meta || busy} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-60">
                     {advancedMode ? "Compress video (advanced)" : "Compress video"}
                   </button>
@@ -648,7 +628,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     <video src={objectUrl} muted controls playsInline className="max-h-[22rem] w-auto max-w-full rounded-xl border border-border" />
                     {expectedBytes > 0 ? (
                       <p className="mt-3 text-xs text-muted-foreground tabular-nums">
-                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{shownVideoKbps > 0 ? ` at ${shownVideoKbps} kbps video` : ""}{" "}
+                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{" "}
                         <span className={expectedSavedPct > 0 ? "font-semibold text-accent-emerald" : expectedSavedPct < 0 ? "font-semibold text-accent-orange" : "text-muted-foreground"}>
                           {expectedSavedPct > 0 ? `· ${expectedSavedPct}% smaller estimated` : expectedSavedPct < 0 ? `· ${Math.abs(expectedSavedPct)}% larger estimated` : "· same size estimated"}
                         </span>
@@ -662,7 +642,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                     <p className="mt-4 text-sm font-medium text-accent-ivory">Ready to compress</p>
                     {expectedBytes > 0 ? (
                       <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{shownVideoKbps > 0 ? ` at ${shownVideoKbps} kbps video` : ""}{" "}
+                        Estimated {formatBytes(meta.size)} → <strong className="font-semibold text-accent-ivory">≈{formatBytes(expectedBytes)}</strong>{" "}
                         <span className={expectedSavedPct > 0 ? "font-semibold text-accent-emerald" : expectedSavedPct < 0 ? "font-semibold text-accent-orange" : "text-muted-foreground"}>
                           {expectedSavedPct > 0 ? `· ${expectedSavedPct}% smaller estimated` : expectedSavedPct < 0 ? `· ${Math.abs(expectedSavedPct)}% larger estimated` : "· same size estimated"}
                         </span>
