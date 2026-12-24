@@ -20,9 +20,22 @@ export async function loadFfmpeg(): Promise<FFmpeg> {
     loadPromise = (async () => {
       const { FFmpeg: FFmpegCtor } = await import("@ffmpeg/ffmpeg");
       const ffmpeg = new FFmpegCtor();
+      // The engine is ~33 MB but Cloudflare Pages rejects single files over
+      // 25 MB, so it ships as two parts and is reassembled into one Blob here.
+      const [part0, part1] = await Promise.all([
+        fetch("/ffmpeg/ffmpeg-core.wasm.part0").then((r) => {
+          if (!r.ok) throw new Error("engine part 0 missing");
+          return r.arrayBuffer();
+        }),
+        fetch("/ffmpeg/ffmpeg-core.wasm.part1").then((r) => {
+          if (!r.ok) throw new Error("engine part 1 missing");
+          return r.arrayBuffer();
+        }),
+      ]);
+      const wasmBlobUrl = URL.createObjectURL(new Blob([part0, part1], { type: "application/wasm" }));
       await ffmpeg.load({
         coreURL: "/ffmpeg/ffmpeg-core.js",
-        wasmURL: "/ffmpeg/ffmpeg-core.wasm",
+        wasmURL: wasmBlobUrl,
       });
       ffmpegInstance = ffmpeg;
       return ffmpeg;
