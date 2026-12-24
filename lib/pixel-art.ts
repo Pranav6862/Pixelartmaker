@@ -258,13 +258,16 @@ export function sharpenGrid(data: Uint8ClampedArray, width: number, height: numb
 }
 
 /**
- * Remove isolated opaque cells (fewer than two opaque 4-neighbours). Cut-out
- * sources often carry stray specks around the silhouette; quantization snaps
- * them to vivid palette colors and they read as noise dots.
+ * Remove isolated opaque cells (zero opaque 4-neighbours). Cut-out sources
+ * often carry stray specks around the silhouette; quantization snaps them to
+ * vivid palette colors and they read as noise dots. Only truly isolated cells
+ * are removed here — cells with one neighbour are the ends of thin deliberate
+ * features (a sword blade, a guard, a stem) and eroding them dissolved real
+ * artwork. Detached speck clusters are handled by the blob rule below instead.
  */
 export function despeckleGrid(data: Uint8ClampedArray, width: number, height: number): void {
-  // Repeat until stable: each pass peels the outer cells of a stray cluster,
-  // so small speck groups dissolve over two or three passes.
+  // Repeat until stable: removing an isolated cell can isolate its neighbour
+  // on the next pass, so loose dots dissolve over two or three passes.
   for (let pass = 0; pass < 4; pass += 1) {
     const opaque = new Uint8ClampedArray(width * height);
     for (let index = 0; index < width * height; index += 1) {
@@ -280,7 +283,7 @@ export function despeckleGrid(data: Uint8ClampedArray, width: number, height: nu
         if (x < width - 1 && opaque[index + 1]) neighbors += 1;
         if (y > 0 && opaque[index - width]) neighbors += 1;
         if (y < height - 1 && opaque[index + width]) neighbors += 1;
-        if (neighbors < 2) {
+        if (neighbors === 0) {
           data[index * 4 + 3] = 0;
           removed += 1;
         }
