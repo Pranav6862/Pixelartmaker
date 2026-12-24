@@ -8,7 +8,10 @@ type VideoMeta = { name: string; width: number; height: number; duration: number
 type Format = "auto" | "mp4" | "webm";
 
 const MAX_MB = 200;
-const ACCEPT = "video/mp4,video/webm,video/quicktime";
+const ACCEPT = "video/mp4,video/webm,video/quicktime,.mp4,.m4v,.mov,.webm,.ogv";
+// Some systems (notably Windows Chrome) hand over .mov files with an empty
+// MIME type, so fall back to the file extension when checking the pick.
+const VIDEO_EXTENSIONS = /\.(mp4|m4v|mov|webm|ogv|ogg|avi|mkv|3gp)$/i;
 const TARGET_PRESETS_MB = [16, 25, 50, 100];
 const SCALES: { value: string; label: string }[] = [
   { value: "100", label: "100%" },
@@ -86,7 +89,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
   };
 
   const handleFile = (file: File) => {
-    if (!/^video\//.test(file.type)) {
+    if (!/^video\//.test(file.type) && !VIDEO_EXTENSIONS.test(file.name)) {
       setNotice("Choose an MP4, WebM or MOV video.");
       return;
     }
