@@ -274,7 +274,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const sx = i % sampleW;
           const sy = (i - sx) / sampleW;
           const d = sampleDepth(depth, (sx + 0.5) / sampleW, (sy + 0.5) / sampleH);
-          shape = 0.55 + 0.95 * d;
+          shape = 0.5 + 1.05 * d;
         }
         const bulge = maxBulge * (0.22 + 0.78 * Math.sqrt(bevel)) * detail * shape;
         frontZ[i] = bulge / 2;
