@@ -8,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function PixelArtEditorPage() {
-  return <PixelForgeEditor />;
+  return (
+    <>
+      <h1 className="sr-only">Pixel art editor</h1>
+      <PixelForgeEditor />
+    </>
+  );
 }
