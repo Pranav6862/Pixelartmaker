@@ -527,50 +527,45 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
               </button>
 
               {showMore ? (
-                <>
-                  <div className="space-y-5">
-                    <div>
-                      <span className="block text-xs font-medium text-muted-foreground">Resolution</span>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {SCALES.map((option) => (
-                          <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
-                        ))}
-                      </div>
-                      {meta && meta.width > 0 && scale !== "100" ? <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</p> : null}
-                    </div>
-                    <div>
-                      <span className="block text-xs font-medium text-muted-foreground">Frame rate</span>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {FPS_OPTIONS.map((option) => (
-                          <button key={option.value} type="button" onClick={() => { clearResult(); setFps(option.value); }} aria-pressed={fps === option.value} disabled={busy} className={toggleClass(fps === option.value)}>{option.label}</button>
-                        ))}
-                      </div>
+                <div className="space-y-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="text-xs font-medium text-muted-foreground sm:w-28 sm:shrink-0">Resolution</span>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                      {SCALES.map((option) => (
+                        <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
+                      ))}
+                      {meta && meta.width > 0 && scale !== "100" ? <span className="w-full text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</span> : null}
                     </div>
                   </div>
-
-                  <div className="space-y-5">
-                    <div>
-                      <label htmlFor="video-format" className="text-xs font-medium text-muted-foreground">Output format</label>
-                      <select id="video-format" value={format} disabled={busy} onChange={(event) => { clearResult(); setFormat(event.target.value as Format); }} className={`${selectClass} mt-1.5`}>
-                        <option value="auto">Auto (best for this browser)</option>
-                        <option value="mp4" disabled={!mp4Supported}>MP4 · H.264{mp4Supported ? "" : " (not supported)"}</option>
-                        <option value="webm" disabled={!webmSupported}>WebM · VP9{webmSupported ? "" : " (not supported)"}</option>
-                      </select>
-                    </div>
-                    <div>
-                      <span className="block text-xs font-medium text-muted-foreground">Audio</span>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => { clearResult(); setKeepAudio(true); }} aria-pressed={keepAudio} disabled={busy} className={toggleClass(keepAudio)}>Keep</button>
-                        <button type="button" onClick={() => { clearResult(); setKeepAudio(false); }} aria-pressed={!keepAudio} disabled={busy} className={toggleClass(!keepAudio)}>Remove</button>
-                        {keepAudio ? (
-                          <select aria-label="Audio bitrate" value={audioKbps} disabled={busy} onChange={(event) => { clearResult(); setAudioKbps(Number(event.target.value)); }} className="h-10 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-xs text-accent-ivory">
-                            {AUDIO_BITRATES.map((kbps) => <option key={kbps} value={kbps}>{kbps} kbps</option>)}
-                          </select>
-                        ) : null}
-                      </div>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="text-xs font-medium text-muted-foreground sm:w-28 sm:shrink-0">Frame rate</span>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                      {FPS_OPTIONS.map((option) => (
+                        <button key={option.value} type="button" onClick={() => { clearResult(); setFps(option.value); }} aria-pressed={fps === option.value} disabled={busy} className={toggleClass(fps === option.value)}>{option.label}</button>
+                      ))}
                     </div>
                   </div>
-                </>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <label htmlFor="video-format" className="text-xs font-medium text-muted-foreground sm:w-28 sm:shrink-0">Output format</label>
+                    <select id="video-format" value={format} disabled={busy} onChange={(event) => { clearResult(); setFormat(event.target.value as Format); }} className={`${selectClass} min-w-0 flex-1 sm:max-w-72`}>
+                      <option value="auto">Auto (best for this browser)</option>
+                      <option value="mp4" disabled={!mp4Supported}>MP4 · H.264{mp4Supported ? "" : " (not supported)"}</option>
+                      <option value="webm" disabled={!webmSupported}>WebM · VP9{webmSupported ? "" : " (not supported)"}</option>
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="text-xs font-medium text-muted-foreground sm:w-28 sm:shrink-0">Audio</span>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                      <button type="button" onClick={() => { clearResult(); setKeepAudio(true); }} aria-pressed={keepAudio} disabled={busy} className={toggleClass(keepAudio)}>Keep</button>
+                      <button type="button" onClick={() => { clearResult(); setKeepAudio(false); }} aria-pressed={!keepAudio} disabled={busy} className={toggleClass(!keepAudio)}>Remove</button>
+                      {keepAudio ? (
+                        <select aria-label="Audio bitrate" value={audioKbps} disabled={busy} onChange={(event) => { clearResult(); setAudioKbps(Number(event.target.value)); }} className="h-10 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-xs text-accent-ivory">
+                          {AUDIO_BITRATES.map((kbps) => <option key={kbps} value={kbps}>{kbps} kbps</option>)}
+                        </select>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
               ) : null}
 
               {busy ? (
