@@ -108,6 +108,7 @@ export async function probeVideoWithFfmpeg(file: File): Promise<{ width: number;
 export type AdvancedOptions = {
   targetMB: number | null;
   quality: number; // 20..96 slider
+  videoKbps: number | null; // explicit video bitrate; null = derive from target/quality
   scalePercent: number; // 100 | 75 | 50 | 25
   fps: number | null; // null = keep source
   keepAudio: boolean;
@@ -148,6 +149,8 @@ export async function compressWithFfmpeg(
       const audioBits = options.keepAudio ? options.audioKbps * 1000 * duration : 0;
       const videoBps = Math.max(150_000, (totalBits - audioBits) / duration);
       args.push("-c:v", "libx264", "-preset", "veryfast", "-b:v", String(Math.round(videoBps)));
+    } else if (options.videoKbps) {
+      args.push("-c:v", "libx264", "-preset", "veryfast", "-b:v", `${Math.max(50, Math.round(options.videoKbps))}k`);
     } else {
       // Quality slider maps to CRF: 96 -> 18 (best), 20 -> 40 (smallest).
       const crf = Math.round(40 - ((options.quality - 20) / 76) * 22);
