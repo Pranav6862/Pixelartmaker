@@ -10,6 +10,7 @@ import {
   GitCompareArrows,
   Link2,
   SlidersHorizontal,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import Link from "next/link";
@@ -21,6 +22,7 @@ import ControlPanel from "@/components/editor/ControlPanel";
 import EditorCanvas from "@/components/editor/EditorCanvas";
 import ExportPanel from "@/components/editor/ExportPanel";
 import { DEFAULT_SETTINGS, type PixelRender, type PixelSettings } from "@/lib/pixel-art";
+import type { DepthMap } from "@/lib/depth";
 
 interface EditorProject {
   image: HTMLImageElement | null;
@@ -81,6 +83,11 @@ export default function PixelForgeEditor() {
   const [view3d, setView3d] = useState(false);
   const [form, setForm] = useState<"pixel" | "smooth">("smooth");
   const [keyed, setKeyed] = useState<HTMLCanvasElement | null>(null);
+  // Optional AI depth: off by default, so the fixed generator stays instant.
+  const [aiDepth, setAiDepth] = useState(false);
+  const [depthMap, setDepthMap] = useState<DepthMap | null>(null);
+  const [depthStatus, setDepthStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [depthProgress, setDepthProgress] = useState(0);
 
   const commit = useCallback((next: EditorProject, forceHistory = false) => {
     const previous = projectRef.current;
@@ -213,6 +220,43 @@ export default function PixelForgeEditor() {
     };
   }, [project.image, removeBg]);
 
+  // "AI depth" is opt-in and runs locally: a small depth model (cached by the
+  // browser after its first download) estimates how thick each part is. The
+  // default generator never waits on it.
+  useEffect(() => {
+    if (!aiDepth || !project.image) {
+      setDepthMap(null);
+      setDepthStatus("idle");
+      return;
+    }
+    let cancelled = false;
+    setDepthStatus("loading");
+    setDepthProgress(0);
+    const frame = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      void import("@/lib/depth")
+        .then(({ estimateDepth }) =>
+          estimateDepth(removeBg && keyed ? keyed : project.image!, (fraction) => {
+            if (!cancelled) setDepthProgress(fraction);
+          }),
+        )
+        .then((map) => {
+          if (cancelled) return;
+          setDepthMap(map);
+          setDepthStatus("idle");
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setDepthMap(null);
+          setDepthStatus("error");
+        });
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [aiDepth, project.image, removeBg, keyed]);
+
   const source = removeBg && keyed ? keyed : project.image;
   // The thumbnail shows the cutout while background removal is on, so the
   // result is visible the moment it exists.
@@ -313,6 +357,19 @@ export default function PixelForgeEditor() {
               <span className="mx-0.5 h-5 w-px bg-white/10" />
               <button type="button" onClick={() => setForm("pixel")} aria-pressed={form === "pixel"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${form === "pixel" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Pixel blocks</button>
               <button type="button" onClick={() => setForm("smooth")} aria-pressed={form === "smooth"} className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] ${form === "smooth" ? "bg-accent-cyan/15 text-accent-cyan" : "text-muted-foreground hover:text-accent-ivory"}`}>Smooth solid</button>
+              {form === "smooth" ? (
+                <button
+                  type="button"
+                  onClick={() => setAiDepth((value) => !value)}
+                  aria-pressed={aiDepth}
+                  disabled={!view3d || !rendered}
+                  title="Estimate real thickness for each part with a local depth model. Downloads about 80 MB once, then works offline."
+                  className={`ml-0.5 flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${aiDepth ? "bg-accent-emerald/15 text-accent-emerald" : "text-muted-foreground hover:text-accent-ivory"}`}
+                >
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  AI depth
+                </button>
+              ) : null}
             </div>
           ) : null}
 
@@ -381,6 +438,9 @@ export default function PixelForgeEditor() {
               onImageUpload={handleImageUpload}
               onProcessed={handleProcessed}
               onFormChange={setForm}
+              depth={aiDepth ? depthMap : null}
+              depthStatus={aiDepth ? depthStatus : "idle"}
+              depthProgress={depthProgress}
               view3d={view3d}
               onView3dChange={setView3d}
               onUndo={undo}
