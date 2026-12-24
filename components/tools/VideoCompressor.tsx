@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CheckCircle2, Download, Film, LoaderCircle, Square, X } from "lucide-react";
+import { CheckCircle2, ChevronDown, Download, Film, LoaderCircle, Square, X } from "lucide-react";
 import ImageFilePicker from "@/components/tools/ImageFilePicker";
 import { compressWithFfmpeg, ffmpegLoaded, loadFfmpeg, probeVideoWithFfmpeg, terminateFfmpeg } from "@/lib/video-ffmpeg";
 
@@ -72,6 +72,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
   const [advancedMode, setAdvancedMode] = useState(false);
   const [engineLoading, setEngineLoading] = useState(false);
   const [offerAdvanced, setOfferAdvanced] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const cancelRef = useRef(false);
   // The live compression run, so Cancel can genuinely stop playback + recording.
   const runRef = useRef<{ video: HTMLVideoElement; recorder: MediaRecorder; stopDrawing: () => void; finish: () => void } | null>(null);
@@ -116,8 +117,8 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
     let settled = false;
     const isMov = /\.mov$/i.test(file.name) || file.type === "video/quicktime";
     const decodeMessage = isMov
-      ? "This browser can't decode that .mov video directly — iPhone .mov files usually use HEVC. Advanced compression below can still handle it, or open this page in Safari."
-      : "This browser can't decode that video directly — advanced compression below can still handle it, or try re-exporting it as MP4 (H.264).";
+      ? "Your browser can't play this .mov (usually HEVC). Use advanced compression below."
+      : "Your browser can't play this video. Use advanced compression below.";
     const fail = (message: string) => {
       if (settled) return;
       settled = true;
@@ -475,15 +476,15 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
           {notice ? <p role="alert" className="text-xs text-red-400">{notice}</p> : null}
           {offerAdvanced && !busy ? (
             <button type="button" onClick={() => compress(true)} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-accent-cyan/50 bg-accent-cyan/10 px-4 text-xs font-semibold text-accent-cyan transition hover:bg-accent-cyan/20 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
-              Try advanced compression (works with any format)
+              Try advanced compression
             </button>
           ) : null}
           {!meta && pendingFile ? (
             <div className="rounded-xl border border-accent-orange/30 bg-accent-orange/5 p-4">
               <p className="text-sm font-semibold text-accent-ivory">{pendingFile.name}</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{formatBytes(pendingFile.size)} · this browser can't decode it directly, but advanced compression processes any format — HEVC .mov and older codecs included — entirely on your device.</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{formatBytes(pendingFile.size)} · your browser can't play this file — advanced compression below can. It stays on your device.</p>
               {engineLoading ? (
-                <p className="mt-3 inline-flex items-center gap-2 text-xs text-accent-ivory"><LoaderCircle size={14} className="animate-spin" /> Downloading the compression engine (one time, ~33 MB)…</p>
+                <p className="mt-3 inline-flex items-center gap-2 text-xs text-accent-ivory"><LoaderCircle size={14} className="animate-spin" /> Loading the engine (one time, ~33 MB)…</p>
               ) : (
                 <button type="button" onClick={() => void enableAdvanced()} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent-cyan px-4 text-xs font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">Enable advanced compression</button>
               )}
@@ -494,7 +495,6 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
             <>
               <div>
                 <p className="text-sm font-semibold text-accent-ivory">2. Adjust the output</p>
-                <p className="mt-1 text-xs text-muted-foreground">Aim at a file size or a quality — the preview below shows the settings that will be used.</p>
               </div>
 
               <div>
@@ -505,73 +505,85 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                       {preset} MB
                     </button>
                   ))}
-                  <label className="ml-1 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <input type="number" min={1} max={MAX_MB} step="any" value={targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target size in megabytes" className="h-9 w-20 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-right text-xs tabular-nums text-accent-ivory [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
-                    MB
-                  </label>
                   {targetMB ? (
                     <button type="button" onClick={() => { clearResult(); setTargetMB(""); }} disabled={busy} className="inline-flex h-9 items-center gap-1 rounded-full px-2 text-[11px] text-muted-foreground hover:text-accent-ivory"><X size={12} /> Clear</button>
                   ) : null}
                 </div>
-                <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{targetBytes > 0 ? `Quality drops to fit the cap — roughly ${Math.round(estimatedVideoBps / 1000)} kbps for this ${formatTime(meta.duration)} video.` : "Without a target, the quality slider decides the bitrate."}</p>
               </div>
 
               <div>
                 <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                   <label htmlFor="video-quality">Quality</label>
-                  <span className="tabular-nums">{quality}% · ≈ {Math.round(estimatedVideoBps / 1000)} kbps</span>
+                  <span className="tabular-nums">{quality}%</span>
                 </div>
                 <input id="video-quality" type="range" min={20} max={96} step={1} value={quality} disabled={busy || targetBytes > 0} onChange={(event) => { clearResult(); setQuality(Number(event.target.value)); }} className="pf-slider mt-1.5 w-full" style={{ "--value": `${((quality - 20) / 76) * 100}%` } as CSSProperties} />
                 <span className="mt-1 flex justify-between text-[10px]"><span>Smaller file</span><span>More detail</span></span>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <span className="block text-xs font-medium text-muted-foreground">Resolution</span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {SCALES.map((option) => (
-                      <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
-                    ))}
-                  </div>
-                  {meta && meta.width > 0 && scale !== "100" ? <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</p> : null}
-                </div>
-                <div>
-                  <span className="block text-xs font-medium text-muted-foreground">Frame rate</span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {FPS_OPTIONS.map((option) => (
-                      <button key={option.value} type="button" onClick={() => { clearResult(); setFps(option.value); }} aria-pressed={fps === option.value} disabled={busy} className={toggleClass(fps === option.value)}>{option.label}</button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <button type="button" onClick={() => setShowMore((value) => !value)} aria-expanded={showMore} className="inline-flex min-h-9 w-fit items-center gap-1 rounded-lg px-1 text-xs font-medium text-muted-foreground transition hover:text-accent-ivory">
+                <ChevronDown size={14} className={`transition-transform ${showMore ? "rotate-180" : ""}`} /> {showMore ? "Fewer options" : "More options"}
+              </button>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="video-format" className="text-xs font-medium text-muted-foreground">Output format</label>
-                  <select id="video-format" value={format} disabled={busy} onChange={(event) => { clearResult(); setFormat(event.target.value as Format); }} className={`${selectClass} mt-1.5`}>
-                    <option value="auto">Auto (best for this browser)</option>
-                    <option value="mp4" disabled={!mp4Supported}>MP4 · H.264{mp4Supported ? "" : " (not supported)"}</option>
-                    <option value="webm" disabled={!webmSupported}>WebM · VP9{webmSupported ? "" : " (not supported)"}</option>
-                  </select>
-                </div>
-                <div>
-                  <span className="block text-xs font-medium text-muted-foreground">Audio</span>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <button type="button" onClick={() => { clearResult(); setKeepAudio(true); }} aria-pressed={keepAudio} disabled={busy} className={toggleClass(keepAudio)}>Keep</button>
-                    <button type="button" onClick={() => { clearResult(); setKeepAudio(false); }} aria-pressed={!keepAudio} disabled={busy} className={toggleClass(!keepAudio)}>Remove</button>
-                    {keepAudio ? (
-                      <select aria-label="Audio bitrate" value={audioKbps} disabled={busy} onChange={(event) => { clearResult(); setAudioKbps(Number(event.target.value)); }} className="h-10 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-xs text-accent-ivory">
-                        {AUDIO_BITRATES.map((kbps) => <option key={kbps} value={kbps}>{kbps} kbps</option>)}
-                      </select>
-                    ) : null}
+              {showMore ? (
+                <>
+                  <div>
+                    <span className="block text-xs font-medium text-muted-foreground">Custom target size</span>
+                    <label className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <input type="number" min={1} max={MAX_MB} step="any" value={targetMB} disabled={busy} onChange={(event) => { clearResult(); setTargetMB(event.target.value); }} placeholder="Custom" aria-label="Target size in megabytes" className="h-9 w-20 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-right text-xs tabular-nums text-accent-ivory [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                      MB
+                    </label>
+                    {targetBytes > 0 ? <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">{`Quality drops to fit the cap — roughly ${Math.round(estimatedVideoBps / 1000)} kbps for this ${formatTime(meta.duration)} video.`}</p> : null}
                   </div>
-                </div>
-              </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <span className="block text-xs font-medium text-muted-foreground">Resolution</span>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {SCALES.map((option) => (
+                          <button key={option.value} type="button" onClick={() => { clearResult(); setScale(option.value); }} aria-pressed={scale === option.value} disabled={busy} className={toggleClass(scale === option.value)}>{option.label}</button>
+                        ))}
+                      </div>
+                      {meta && meta.width > 0 && scale !== "100" ? <p className="mt-1 text-[11px] text-muted-foreground tabular-nums">{meta.width} × {meta.height} → {outWidth} × {outHeight} px</p> : null}
+                    </div>
+                    <div>
+                      <span className="block text-xs font-medium text-muted-foreground">Frame rate</span>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {FPS_OPTIONS.map((option) => (
+                          <button key={option.value} type="button" onClick={() => { clearResult(); setFps(option.value); }} aria-pressed={fps === option.value} disabled={busy} className={toggleClass(fps === option.value)}>{option.label}</button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="video-format" className="text-xs font-medium text-muted-foreground">Output format</label>
+                      <select id="video-format" value={format} disabled={busy} onChange={(event) => { clearResult(); setFormat(event.target.value as Format); }} className={`${selectClass} mt-1.5`}>
+                        <option value="auto">Auto (best for this browser)</option>
+                        <option value="mp4" disabled={!mp4Supported}>MP4 · H.264{mp4Supported ? "" : " (not supported)"}</option>
+                        <option value="webm" disabled={!webmSupported}>WebM · VP9{webmSupported ? "" : " (not supported)"}</option>
+                      </select>
+                    </div>
+                    <div>
+                      <span className="block text-xs font-medium text-muted-foreground">Audio</span>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        <button type="button" onClick={() => { clearResult(); setKeepAudio(true); }} aria-pressed={keepAudio} disabled={busy} className={toggleClass(keepAudio)}>Keep</button>
+                        <button type="button" onClick={() => { clearResult(); setKeepAudio(false); }} aria-pressed={!keepAudio} disabled={busy} className={toggleClass(!keepAudio)}>Remove</button>
+                        {keepAudio ? (
+                          <select aria-label="Audio bitrate" value={audioKbps} disabled={busy} onChange={(event) => { clearResult(); setAudioKbps(Number(event.target.value)); }} className="h-10 rounded-lg border border-white/10 bg-charcoal-900 px-2 text-xs text-accent-ivory">
+                            {AUDIO_BITRATES.map((kbps) => <option key={kbps} value={kbps}>{kbps} kbps</option>)}
+                          </select>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : null}
 
               {busy ? (
                 <div className="space-y-2 rounded-xl border border-accent-cyan/30 bg-accent-cyan/5 p-4">
                   <div className="flex items-center justify-between text-xs text-accent-ivory">
-                    <span className="inline-flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> {engineLoading ? "Downloading the compression engine (one time, ~33 MB)…" : advancedMode ? "Compressing with the advanced engine…" : "Compressing at playback speed…"}</span>
+                    <span className="inline-flex items-center gap-2"><LoaderCircle size={14} className="animate-spin" /> {engineLoading ? "Loading the engine (one time, ~33 MB)…" : advancedMode ? "Compressing…" : "Compressing at playback speed…"}</span>
                     <span className="tabular-nums">{formatTime(progress * meta.duration)} / {formatTime(meta.duration)}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-charcoal-800"><div className="h-full rounded-full bg-accent-cyan transition-all" style={{ width: `${Math.round(progress * 100)}%` }} /></div>
@@ -579,7 +591,7 @@ export default function VideoCompressor({ headingLevel = "h1", layout = "full" }
                 </div>
               ) : (
                 <>
-                  {advancedMode ? <p className="text-[11px] leading-4 text-muted-foreground">Advanced mode: this file is processed by the in-browser ffmpeg engine — any format works, nothing uploads.</p> : null}
+                  {advancedMode ? <p className="text-[11px] leading-4 text-muted-foreground">Advanced mode · any format works, stays on your device</p> : null}
                   <button type="button" onClick={() => compress()} disabled={!meta || busy} className="min-h-12 w-full rounded-xl bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan disabled:cursor-not-allowed disabled:opacity-60">
                     {advancedMode ? "Compress video (advanced)" : "Compress video"}
                   </button>
