@@ -38,6 +38,23 @@ export default function CompressTo200KbPage() {
             "Scanned documents behave differently from photos. A page of black text on white paper compresses beautifully as JPEG but can develop halos around the lettering; if the scan is mostly text, try PNG output at the same target. Photographs should always use JPEG.",
             "If the portal lists several different limits — say 200KB for the photo and 100KB for the signature — run them through the compressor separately with different targets. The tool keeps your settings until you change them.",
           ]}
+          table={{
+            title: "What actually fits inside 200KB",
+            caption: "At this budget the format matters more than the target.",
+            head: [
+              "What you are uploading",
+              "Typical size before",
+              "What you get at 200KB",
+            ],
+            rows: [
+              ["Admission-form photograph", "1-4MB", "Fits with visible detail kept"],
+              ["Scanned certificate page", "300KB-1.5MB", "Fits; JPG handles text-heavy pages well"],
+              ["Document photographed by phone", "1-3MB", "Fits, but crop and straighten it first"],
+              ["Product photo for a listing", "800KB-3MB", "Fits at good quality"],
+              ["Wide landscape or group photo", "2-6MB", "Fits with slight softening at full zoom"],
+            ],
+            note: "Photographs belong in JPG. Pages that are mostly black text on white can look cleaner as PNG at the same 200KB, because JPEG puts faint halos around lettering.",
+          }}
           faqs={[
             { question: "How do I compress an image to 200KB?", answer: "Drop the image into the tool above with the 200KB target preset, then press the download button. The output size is displayed next to the thumbnail so you can confirm it fits before uploading." },
             { question: "Is 200KB enough for a scanned certificate?", answer: "Usually yes. Scans of text-heavy pages compress very efficiently. If the text looks soft at 200KB, switch the output to PNG or raise the target slightly within whatever the form allows." },

@@ -38,6 +38,23 @@ export default function CompressTo500KbPage() {
             "At this budget the compression trade-off is mild: gentle JPEG or WebP encoding at a 500KB target is usually indistinguishable from the original at normal viewing sizes. If a platform allows 1MB or more and quality is paramount, you may not need to compress at all; for anything capped at 500KB, this preset hits the mark in one step.",
             "Batch workflows shine here too — drop a folder of listing photos and set one target for all of them, so every image on the page loads consistently. For web use you can also convert the results to WebP in the Image converter to shave off a little more weight.",
           ]}
+          table={{
+            title: "What actually fits inside 500KB",
+            caption: "The friendly limit - most photos come out looking unchanged.",
+            head: [
+              "What you are uploading",
+              "Typical size before",
+              "What you get at 500KB",
+            ],
+            rows: [
+              ["Property or listing photo (wide)", "2-6MB", "Fits and stays crisp on screen"],
+              ["Product shot on a plain background", "1-3MB", "Fits with no visible loss"],
+              ["Phone photo for a support ticket", "2-5MB", "Fits easily"],
+              ["Detailed artwork, texture or pattern", "3-8MB", "Fits; fine texture softens slightly"],
+              ["A photo already under 500KB", "Under 500KB", "Nothing to gain - skip the compressor"],
+            ],
+            note: "At half a megabyte the trade-off is mild: for most photos the result is hard to tell from the original at normal viewing size. If a platform counts bytes strictly, converting the result to WebP afterwards can shave off a little more.",
+          }}
           faqs={[
             { question: "How do I compress an image to 500KB?", answer: "Use the tool above — the target size is already set to 500KB. Drop your photo, press the download button, and the compressor reduces the file to fit while keeping as much quality as possible. The exact size is shown next to each result." },
             { question: "Will 500KB look good on a listing site?", answer: "Yes. At 500KB, photos look sharp on screens at listing sizes — the compression is far below the threshold where viewers notice softness in normal use." },

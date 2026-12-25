@@ -38,6 +38,23 @@ export default function JpgToPngPage() {
             "One honest caveat: converting cannot restore detail the JPG already discarded, and PNG files are much larger than the JPGs they come from. If a form demands “PNG under 200KB”, convert first and then compress to the target — the two steps work well together.",
             "Also note JPG cannot store transparency. Converting a photo to PNG does not make its background transparent; for that you need the background remover, which produces a transparent PNG directly.",
           ]}
+          table={{
+            title: "What changes when JPG becomes PNG",
+            caption: "This conversion buys compatibility and lossless editing, never detail.",
+            head: [
+              "Property",
+              "JPG (your input)",
+              "PNG (the output)",
+            ],
+            rows: [
+              ["Transparency", "Not available", "Not added - the file stays opaque"],
+              ["File size", "Reference", "Typically 3-10x larger"],
+              ["Detail recovered", "Reference", "None - the PNG is an exact copy of a lossy image"],
+              ["Repeated editing", "Degrades on each save", "Safe to re-save without further loss"],
+              ["Best use", "Photos", "Editing sessions, archives, tools that demand PNG"],
+            ],
+            note: "Converting to PNG cannot bring back detail the JPG already threw away. It is worth doing when a tool demands PNG, or when you plan several rounds of editing.",
+          }}
           faqs={[
             { question: "How do I convert JPG to PNG for free?", answer: "Drop JPG files into the converter above — PNG output is preset — and download the results. Free, unlimited and no account needed." },
             { question: "Does JPG to PNG improve image quality?", answer: "It stops further loss: the PNG is a lossless copy of what the JPG contains. It cannot recover detail already discarded by earlier JPG compression." },

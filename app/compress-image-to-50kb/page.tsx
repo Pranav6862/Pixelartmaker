@@ -38,6 +38,23 @@ export default function CompressTo50KbPage() {
             "For 50KB targets, output as JPEG: it keeps photos readable at small sizes far better than PNG. If the form also asks for specific pixel dimensions, resize first in the Image resizer or crop precisely with the Image cropper, then come back and compress — keeping the aspect ratio consistent avoids rejections.",
             "Not every site needs to be this strict. If yours allows 100KB or more, use the 100KB preset instead — you will see noticeably better quality for the same photo.",
           ]}
+          table={{
+            title: "What actually fits inside 50KB",
+            caption: "Ordinary real-world uploads, and what a 50KB target leaves you with.",
+            head: [
+              "What you are uploading",
+              "Typical size before",
+              "What you get at 50KB",
+            ],
+            rows: [
+              ["Passport-style portrait (3.5 x 4.5 cm)", "150-400KB", "Fits with face detail intact"],
+              ["Signature on plain white paper", "40-200KB", "Fits with room to spare"],
+              ["ID, certificate or marksheet scan", "200-800KB", "Fits as JPG; a PNG version may overshoot"],
+              ["Full 12-megapixel phone photo", "2-4MB", "Fits only after a strong downscale - expect softness"],
+              ["Screenshot of an online form", "100-600KB", "Fits once the width is reduced; text stays readable"],
+            ],
+            note: "These are ranges from ordinary files, not guarantees - a busy, detailed photo compresses worse than a plain one. The size printed next to each result in the tool above is the real number.",
+          }}
           faqs={[
             { question: "How do I reduce an image to exactly 50KB?", answer: "Use the Target size setting in the tool above — it is preset to 50KB. Drop your image, press the download button, and the tool compresses until the output lands at or just under 50KB. The real size is shown next to each result." },
             { question: "Will my photo still look good at 50KB?", answer: "Photos with simple backgrounds and small display sizes stay clear; detailed, large photos lose some sharpness. If quality matters more than the limit, ask whether the form accepts 100KB — the difference is visible." },

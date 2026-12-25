@@ -5,6 +5,13 @@ import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 
 export type LandingFaq = { question: string; answer: string };
 export type LandingLink = { href: string; label: string; text: string };
+export type LandingTable = {
+  title: string;
+  caption?: string;
+  head: string[];
+  rows: string[][];
+  note?: string;
+};
 
 /**
  * Shared SEO landing template: exact-match H1 above the live tool, proven
@@ -21,6 +28,7 @@ export default function ToolLanding({
   steps,
   introTitle,
   intro,
+  table,
   faqs,
   related,
 }: {
@@ -33,6 +41,7 @@ export default function ToolLanding({
   steps: { title: string; text: string }[];
   introTitle: string;
   intro: string[];
+  table?: LandingTable;
   faqs: LandingFaq[];
   related: LandingLink[];
 }) {
@@ -97,6 +106,44 @@ export default function ToolLanding({
             <p key={paragraph.slice(0, 24)}>{paragraph}</p>
           ))}
         </div>
+
+        {table && (
+          <div className="mt-12 max-w-3xl">
+            <h2 className="text-2xl font-semibold tracking-tight text-accent-ivory">{table.title}</h2>
+            {table.caption ? <p className="mt-2 text-sm leading-6 text-muted-foreground">{table.caption}</p> : null}
+            <div className="mt-5 overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-white/10 bg-charcoal-800/60">
+                    {table.head.map((heading) => (
+                      <th key={heading} scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-accent-ivory">
+                        {heading}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {table.rows.map((row) => (
+                    <tr key={row[0]} className="align-top">
+                      {row.map((cell, cellIndex) =>
+                        cellIndex === 0 ? (
+                          <th key={cellIndex} scope="row" className="px-4 py-3 font-medium text-accent-ivory">
+                            {cell}
+                          </th>
+                        ) : (
+                          <td key={cellIndex} className="px-4 py-3 text-muted-foreground">
+                            {cell}
+                          </td>
+                        ),
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {table.note ? <p className="mt-3 text-xs leading-5 text-muted-foreground">{table.note}</p> : null}
+          </div>
+        )}
 
         <div className="mt-12 max-w-3xl">
           <h2 className="text-2xl font-semibold tracking-tight text-accent-ivory">Frequently asked questions</h2>
