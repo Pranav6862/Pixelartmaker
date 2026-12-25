@@ -1,6 +1,8 @@
 "use client";
 
 import { countUsage } from "@/lib/usage-counter";
+import SaveToTrayButton from "@/components/shared/SaveToTrayButton";
+import { useTrayHandoff } from "@/lib/use-tray-handoff";
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { AlertCircle, ArrowDownToLine, CheckCircle2, FileImage, LoaderCircle, Trash2, Upload, X } from "lucide-react";
 import {
@@ -237,8 +239,10 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
     return () => { cancelled = true; window.clearTimeout(handle); };
   }, [firstReadyId, format, quality, resize, targetSize, targetUnit, targetError]);
 
+  const handoffRef = useTrayHandoff<HTMLDivElement>((file) => addFiles([file]));
+
   return (
-    <div className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
+    <div ref={handoffRef} className={`mx-auto max-w-7xl px-4 pb-16 sm:px-6 ${compact ? "pt-8 sm:pt-10" : "pt-28 sm:pt-36"}`}>
       <header className="mx-auto max-w-7xl text-left">
         {headingLevel === "h1" ? <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Resize images online</h1> : <h2 className="m-0 font-display text-2xl font-semibold tracking-tight text-accent-ivory sm:text-3xl">Resize images online</h2>}
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Set exact dimensions or resize by percentage, then compare the output before downloading.</p>
@@ -354,7 +358,7 @@ export default function ImageResizer({ compact = false, headingLevel = "h1" }: {
                 <div className="min-w-0"><p className="mb-1 text-[10px] font-medium text-accent-emerald">{job.outputMime ? `${job.originalWidth && job.originalHeight ? `${job.originalWidth} × ${job.originalHeight} → ` : ""}${job.outputWidth} × ${job.outputHeight} px · ${outputLabel(job.outputMime)} · ${formatBytes(job.outputBytes!)}` : job.status === "working" ? "Processing" : job.originalWidth && job.originalHeight ? (() => { const d = resizedDimensions(job.originalWidth, job.originalHeight, resize); return <span className="tabular-nums text-cyan-300/90">→ {d.width} × {d.height} px{resize.mode === "percent" ? ` · ${resize.percent}%` : ""}</span>; })() : "Resized preview"}</p><div className="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg">{job.outputUrl ? <img key={job.outputUrl} src={job.outputUrl} alt={`Resized ${job.file.name}`} className="pf-reveal max-h-full max-w-full object-contain"/> : job.status === "working" ? <LoaderCircle size={17} className="animate-spin text-accent-cyan"/> : job.status === "error" ? <p className="px-2 text-center text-[10px] leading-4 text-accent-orange">Couldn’t create a preview</p> : <p className="px-2 text-center text-[10px] leading-4 text-muted-foreground">Preview after resize</p>}</div></div>
               </div>
               {job.status === "error" && <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-accent-orange"><AlertCircle size={14} className="mt-0.5 shrink-0"/>{job.error}</p>}
-              {job.status === "done" && job.outputUrl && <><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs"><span className="font-semibold text-accent-emerald">{job.outputWidth} × {job.outputHeight}</span><span className="ml-1 text-muted-foreground">· {formatBytes(job.file.size)} → {formatBytes(job.outputBytes!)}</span></p><a href={job.outputUrl} download={nameFor(job.file.name, job.outputMime!)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 hover:brightness-110"><ArrowDownToLine size={13}/> Download</a></div>{targetSize.trim() && <p className={`mt-2 text-[11px] leading-4 ${job.targetMet ? "text-accent-emerald" : "text-accent-orange"}`}>{job.targetMet ? `Target met: output is within ${targetSize} ${targetUnit}.` : `Could not meet the ${targetSize} ${targetUnit} maximum with this format, quality floor, and minimum dimensions. Try a smaller dimension, JPEG/WebP, or a larger limit.`}</p>}</>}
+              {job.status === "done" && job.outputUrl && <><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs"><span className="font-semibold text-accent-emerald">{job.outputWidth} × {job.outputHeight}</span><span className="ml-1 text-muted-foreground">· {formatBytes(job.file.size)} → {formatBytes(job.outputBytes!)}</span></p><a href={job.outputUrl} download={nameFor(job.file.name, job.outputMime!)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent-cyan px-3 text-xs font-semibold text-charcoal-900 hover:brightness-110"><ArrowDownToLine size={13}/> Download</a><SaveToTrayButton compact getBlob={async () => (await fetch(job.outputUrl!)).blob()} name={nameFor(job.file.name, job.outputMime!)} source="Image resizer" /></div>{targetSize.trim() && <p className={`mt-2 text-[11px] leading-4 ${job.targetMet ? "text-accent-emerald" : "text-accent-orange"}`}>{job.targetMet ? `Target met: output is within ${targetSize} ${targetUnit}.` : `Could not meet the ${targetSize} ${targetUnit} maximum with this format, quality floor, and minimum dimensions. Try a smaller dimension, JPEG/WebP, or a larger limit.`}</p>}</>}
             </li>)}</ul>}
             {finished.length > 1 && <p className="mt-3 text-[11px] leading-4 text-muted-foreground">Download all saves each file separately; your browser may ask to allow multiple downloads.</p>}
           </aside>

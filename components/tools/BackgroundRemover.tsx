@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Download, Eraser, FileImage, LoaderCircle, RotateCcw, Sparkles, Upload, Zap } from "lucide-react";
+import SaveToTrayButton from "@/components/shared/SaveToTrayButton";
+import { useTrayHandoff } from "@/lib/use-tray-handoff";
 import type { Config as ImgLyConfig } from "@imgly/background-removal";
 
 type Engine = "fast" | "ai";
@@ -205,8 +207,10 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
     setAiStage(null); aiFetches.current.clear(); setAiFiles({ model: null, engine: null });
   }
 
+  const handoffRef = useTrayHandoff<HTMLDivElement>((file) => choose(file));
+
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+    <div ref={handoffRef} className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
       <header className="mx-auto max-w-7xl pt-8 text-left">
         {headingLevel === "h1" ? (
           <h1 className="m-0 font-display text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Remove image background</h1>
@@ -330,7 +334,7 @@ export default function BackgroundRemover({ headingLevel = "h1" }: { headingLeve
               {resultUrl ? (
                 <>
                   <img key={resultUrl} src={resultUrl} alt="Background-removed transparent PNG preview" className="pf-reveal max-h-64 max-w-full object-contain" />
-                  <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><Download size={16} aria-hidden="true" />Download PNG</a>
+                  <a href={resultUrl} download={`${fileName}-no-background.png`} className="mt-4 inline-flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-accent-cyan px-4 text-sm font-bold text-charcoal-900 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"><Download size={16} aria-hidden="true" />Download PNG</a><SaveToTrayButton getBlob={async () => (await fetch(resultUrl)).blob()} name={`${fileName}-no-background.png`} source="Background remover" />
                   <p className="mt-2 text-[11px] text-muted-foreground">Saved as {fileName}-no-background.png</p>
                 </>
               ) : (

@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, Menu, X } from "lucide-react";
 import NavbarCta from "@/components/shared/NavbarCta";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import TrayButton from "@/components/shared/TrayButton";
+import { useTray } from "@/lib/tray-context";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
@@ -54,6 +56,7 @@ const toolGroups = toolColumns.flat();
 
 export default function Navbar() {
   const pathname = usePathname() ?? "/";
+  const tray = useTray();
   const toolsMenuRef = useRef<HTMLDetailsElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -163,6 +166,7 @@ export default function Navbar() {
         )}
 
         <div className="flex items-center gap-2">
+          <TrayButton />
           <ThemeToggle />
           <NavbarCta />
           {!isEditor && (
@@ -192,6 +196,19 @@ export default function Navbar() {
               <Link href="/guides" onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition hover:bg-charcoal-800 ${routePath.startsWith("/guides") ? "bg-accent-cyan/10 text-accent-cyan" : "text-accent-ivory"}`}>Guides</Link>
               <Link href="/about" onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition hover:bg-charcoal-800 ${routePath === "/about" ? "bg-accent-cyan/10 text-accent-cyan" : "text-accent-ivory"}`}>About</Link>
             </div>
+            {tray?.available ? (
+              <button
+                type="button"
+                onClick={() => { setMobileOpen(false); tray.setOpen(true); }}
+                className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/10 bg-charcoal-800 px-3 text-sm font-medium text-accent-ivory transition hover:border-accent-cyan/60"
+              >
+                Tray
+                {tray.items.length > 0 ? (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-cyan px-1.5 text-[11px] font-bold tabular-nums text-charcoal-900">{tray.items.length}</span>
+                ) : null}
+                <span className="ml-auto text-[11px] font-normal text-muted-foreground">Reuse an image in another tool</span>
+              </button>
+            ) : null}
             <div className="border-t border-white/10 pt-3">
               <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">All tools</p>
               <div className="space-y-3">

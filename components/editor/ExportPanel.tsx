@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Box, Check, Clipboard, Code2, Download, FileJson2, Layers3, Share2, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Box, Check, Clipboard, Code2, Download, FileJson2, Inbox, Layers3, Share2, ShieldCheck } from "lucide-react";
+import { useTray } from "@/lib/tray-context";
 import {
   renderPixelArt,
   type PaletteName,
@@ -68,6 +69,27 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
     context.imageSmoothingEnabled = false;
     context.drawImage(source, 0, 0, canvas.width, canvas.height);
     return canvas;
+  };
+
+  const tray = useTray();
+  const [trayNotice, setTrayNotice] = useState("");
+
+  const handleSaveToTray = async () => {
+    if (!rendered || !tray) return;
+    setTrayNotice("Saving…");
+    try {
+      const canvas = makePngCanvas(rendered.preview, pngScale);
+      const blob = await canvasToBlob(canvas);
+      const saved = await tray.save({
+        blob,
+        name: `${baseName}${pngScale > 1 ? `-${pngScale}x` : ""}.png`,
+        source: "Pixel editor",
+      });
+      setTrayNotice(saved ? "Saved to Tray - open any image tool to reuse it." : "");
+    } catch (caught) {
+      setTrayNotice(caught instanceof Error ? caught.message : "The image could not be added to the Tray.");
+    }
+    setTimeout(() => setTrayNotice(""), 4000);
   };
 
   const handleDownloadPng = async (suffix = "") => {
@@ -210,6 +232,21 @@ export default function ExportPanel({ image, fileName, rendered, settings, onOpe
               <span className="truncate text-[10px] text-muted-foreground">Full-quality image</span>
               <Download size={15} className="ml-auto shrink-0 text-accent-ivory" />
             </button>
+
+            {tray?.available ? (
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => void handleSaveToTray()}
+                className="glass-btn flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left"
+              >
+                <Inbox size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span className="text-xs font-semibold text-accent-ivory">Save to Tray</span>
+                <span className="ml-auto truncate text-[10px] text-muted-foreground">Reuse in another tool</span>
+                <Inbox size={14} className="shrink-0 text-muted-foreground/70" aria-hidden="true" />
+              </button>
+            ) : null}
+            {trayNotice ? <p className="px-0.5 text-[11px] leading-4 text-accent-emerald">{trayNotice}</p> : null}
 
             <button
               type="button"

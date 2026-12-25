@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type ChangeEvent, type DragEvent } from "react";
-import { ImagePlus, Upload, X } from "lucide-react";
+import { ImagePlus, Inbox, Upload, X } from "lucide-react";
+import { useTray } from "@/lib/tray-context";
+import { useTrayHandoff } from "@/lib/use-tray-handoff";
 
 type ImageFilePickerProps = {
   accept: string;
@@ -22,6 +24,17 @@ type ImageFilePickerProps = {
 
 export default function ImageFilePicker({ accept, title, description, onFile, compact = false, disabled = false, fileInfo, onClear, actionLabel = "Add image", replaceLabel = "Replace image" }: ImageFilePickerProps) {
   const [dragging, setDragging] = useState(false);
+  const tray = useTray();
+  // The Tray holds images only, so tools that take other files never offer it.
+  const trayEnabled = accept.includes("image");
+  const showTray = trayEnabled && Boolean(tray?.available) && (tray?.items.length ?? 0) > 0 && !disabled;
+  // Lets a Tray image arrive here from another page without a fresh upload.
+  const handoffRef = useTrayHandoff<HTMLDivElement>((file) => void onFile(file));
+
+  function pickFromTray() {
+    if (!tray || disabled) return;
+    tray.requestPick((file) => void onFile(file));
+  }
 
   function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -46,6 +59,7 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
   if (fileInfo) {
     return (
       <div
+        ref={handoffRef}
         onDragOver={dragOver}
         onDragLeave={() => setDragging(false)}
         onDrop={drop}
@@ -64,6 +78,15 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
           {fileInfo.meta ? <p className="truncate text-[11px] text-muted-foreground">{fileInfo.meta}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {showTray ? (
+            <button
+              type="button"
+              onClick={pickFromTray}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-white/10 bg-charcoal-800 px-3 text-xs font-semibold text-muted-foreground transition hover:border-accent-cyan/60 hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"
+            >
+              <Inbox size={14} aria-hidden="true" /> From Tray
+            </button>
+          ) : null}
           <label
             className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-charcoal-800 px-3.5 text-xs font-semibold text-accent-ivory transition hover:border-accent-cyan/60 hover:bg-charcoal-800/80 active:scale-[0.98] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent-cyan ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
           >
@@ -89,6 +112,7 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
     : "min-h-[15rem] flex-col gap-2 p-5 text-center sm:min-h-[18rem] sm:p-7";
 
   return (
+    <div ref={handoffRef} className="space-y-2">
     <label
       onDragOver={dragOver}
       onDragLeave={() => setDragging(false)}
@@ -108,5 +132,15 @@ export default function ImageFilePicker({ accept, title, description, onFile, co
       {compact && <span className="basis-full text-center text-[11px] text-muted-foreground">{description}</span>}
       <input className="sr-only" type="file" accept={accept} disabled={disabled} onChange={choose} />
     </label>
+    {showTray ? (
+      <button
+        type="button"
+        onClick={pickFromTray}
+        className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-charcoal-800/60 px-3 text-xs font-semibold text-muted-foreground transition hover:border-accent-cyan/60 hover:text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"
+      >
+        <Inbox size={14} aria-hidden="true" /> Use an image from the Tray
+      </button>
+    ) : null}
+    </div>
   );
 }
