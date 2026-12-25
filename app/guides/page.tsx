@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Box, Wand2 } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
+import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 
 export const metadata: Metadata = {
   title: "Pixel Art Guides",
@@ -23,6 +24,21 @@ const articles = [
   { href: "/guides/photo-and-signature-size", category: "Files & forms", title: "Photo and signature size for online applications", description: "Common size rules for application forms, and a crop–compress–check workflow that avoids rejections." },
   { href: "/guides/compress-image-for-forms", category: "Files & forms", title: "How to compress an image for an online form", description: "Fit a photo into a form's KB limit with target-size compression — and fix the errors that block uploads." },
 ];
+
+// The guides hub lists every article; telling search engines that is cheap and
+// helps each guide inherit the hub's context.
+const guidesItemList = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Pixel art guides",
+  numberOfItems: articles.length,
+  itemListElement: articles.map((article, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: article.title,
+    url: process.env.NEXT_PUBLIC_SITE_URL ? `${process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}${article.href}` : article.href,
+  })),
+};
 
 export default function GuidesIndexPage() {
   return (
@@ -66,6 +82,8 @@ export default function GuidesIndexPage() {
         </div>
       </main>
       <Footer />
+      <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }]} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(guidesItemList) }} />
     </>
   );
 }

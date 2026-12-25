@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { asciiMeta } from "@/lib/seo";
+import ToolSchema from "@/components/shared/ToolSchema";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -130,6 +131,7 @@ export default function ImageCompressorPage() {
         </section>
       </main>
       <Footer />
+      <ToolSchema name="Image Compressor" path="/image-compressor" description={asciiMeta(description)} />
     </>
   );
 }
