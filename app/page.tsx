@@ -124,7 +124,7 @@ export default function HomePage() {
         <ScrollAnimations>
         <Hero />
 
-        <section id="at-a-glance" className="scroll-mt-24 px-4 pb-16 sm:px-6 lg:pb-20">
+        <section id="at-a-glance" className="scroll-mt-24 px-4 pb-20 sm:px-6 lg:pb-24">
           <div className="mx-auto max-w-7xl">
             <div className="scroll-reveal max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">At a glance</p>
@@ -248,7 +248,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="px-4 pb-20 sm:px-6">
+        <section className="px-4 pb-20 sm:px-6 lg:pb-24">
           <div className="scroll-reveal glass-surface relative mx-auto max-w-7xl overflow-hidden rounded-3xl border-accent-cyan/25 px-6 py-12 text-center sm:px-10 sm:py-16">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(56,199,213,0.14),transparent_65%),radial-gradient(50%_60%_at_80%_100%,rgba(64,195,148,0.09),transparent_65%)]" />
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-cyan">Your next idea, in pixels</p>
