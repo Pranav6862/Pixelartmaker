@@ -20,7 +20,7 @@ test("image tools header exposes the image and PDF workspaces", async ({ page })
   expect(headerBounds).not.toBeNull();
   expect(tabBounds).not.toBeNull();
   expect(tabBounds!.y).toBeGreaterThanOrEqual(headerBounds!.y + headerBounds!.height);
-  const toolsMenu = mainNav.locator("summary").filter({ hasText: "Image tools" });
+  const toolsMenu = mainNav.locator("summary").filter({ hasText: "Tools" });
   await expect(toolsMenu).toHaveClass(/text-accent-cyan/);
   await toolsMenu.click();
   await expect(mainNav.getByRole("link", { name: "Image Compressor" })).toBeVisible();

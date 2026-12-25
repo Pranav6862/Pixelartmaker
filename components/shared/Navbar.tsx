@@ -129,7 +129,7 @@ export default function Navbar() {
             <Link href="/guides" className={`transition ${routePath.startsWith("/guides") ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>Guides</Link>
             <details ref={toolsMenuRef} className="group relative">
               <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${isToolsRoute ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>
-                Image tools <ChevronDown size={14} className="transition group-open:rotate-180" aria-hidden="true" />
+                Tools <ChevronDown size={14} className="transition group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div onClick={closeToolsMenu} className="absolute left-1/2 top-full mt-3 w-[min(92vw,30rem)] -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal-800 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
                 <div className="flex gap-1">

@@ -14,7 +14,7 @@ export default function NavbarCta() {
         href="/image-compressor"
         className="glass-btn inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium text-accent-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"
       >
-        Image tools <ArrowRight size={14} aria-hidden="true" />
+        Tools <ArrowRight size={14} aria-hidden="true" />
       </Link>
     );
   }
