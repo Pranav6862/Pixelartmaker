@@ -8,6 +8,7 @@ import "@fontsource/silkscreen/400.css";
 import "@fontsource/silkscreen/700.css";
 import AdScripts from "@/components/ads/AdScripts";
 import ConsentBanner from "@/components/ads/ConsentBanner";
+import TrayProvider from "@/components/shared/TrayProvider";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NODE_ENV === "production" ? "https://pixelartmaker.pages.dev" : undefined);
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -91,7 +92,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className="font-sans">
-        {children}
+        <TrayProvider>{children}</TrayProvider>
         <ConsentBanner />
         <AdScripts />
       </body>
