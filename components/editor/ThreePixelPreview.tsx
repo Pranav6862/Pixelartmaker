@@ -335,7 +335,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const backZ = new Float32Array(sampleTotal);
       for (let i = 0; i < sampleTotal; i++) {
         const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
-        const detail = 1;
+        const detail = 0.9 + 0.2 * luma[i];
         // With AI depth, thickness follows the estimated shape: a blade
         // reads thinner than its guard. Silhouette bevel and luminance
         // detail still shape the surface, so the edges stay rounded.
@@ -346,7 +346,12 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
           const d = sampleDepth(depth, (sx + 0.5) / sampleW, (sy + 0.5) / sampleH);
           shape = 0.7 + 0.6 * d;
         }
-        const bulge = maxBulge * (0.22 + 0.78 * Math.sqrt(bevel)) * detail * shape;
+        // Thickness follows the part's OWN half-width. A slim blade must stay
+        // slim: inflating every part by a share of the whole artwork's size
+        // made thin shapes deeper than they are wide, so they rendered as
+        // tubes instead of blades.
+        const localCap = Math.min(maxBulge, sampleDist[i] * cellAverage * 1.4);
+        const bulge = localCap * (0.25 + 0.75 * Math.sqrt(bevel)) * detail * shape;
         frontZ[i] = bulge / 2;
         backZ[i] = -bulge * 0.45;
       }
