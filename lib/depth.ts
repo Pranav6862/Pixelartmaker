@@ -171,6 +171,51 @@ async function getSession(onProgress?: DepthProgress): Promise<Session> {
 }
 
 /**
+ * Grow opaque colours outwards into the transparent area, nearest neighbour
+ * first. A blank canvas is transparent black, so every see-through pixel
+ * reaches the model as pure black: a subject's own dark tones then compete
+ * with that black and the model treats them as far away, flattening the
+ * relief exactly where the artwork is darkest. Filling with the artwork's own
+ * surrounding colours means the model only ever sees artwork.
+ */
+function fillTransparent(pixels: Uint8ClampedArray, width: number, height: number): void {
+  const total = width * height;
+  const seen = new Uint8Array(total);
+  const queue: number[] = [];
+  // Only visibly opaque pixels seed the fill. Downscaling leaves a ring of
+  // almost invisible pixels (alpha 1-3) around the artwork whose colour is
+  // black; seeding from those would paint the background black again.
+  for (let i = 0; i < total; i += 1) {
+    if (pixels[i * 4 + 3] >= 128) {
+      seen[i] = 1;
+      queue.push(i);
+    }
+  }
+  if (queue.length === 0) return;
+  const neighbours = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  let head = 0;
+  while (head < queue.length) {
+    const p = queue[head];
+    head += 1;
+    const x = p % width;
+    const y = (p - x) / width;
+    for (const [dx, dy] of neighbours) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const np = ny * width + nx;
+      if (seen[np]) continue;
+      seen[np] = 1;
+      pixels[np * 4] = pixels[p * 4];
+      pixels[np * 4 + 1] = pixels[p * 4 + 1];
+      pixels[np * 4 + 2] = pixels[p * 4 + 2];
+      pixels[np * 4 + 3] = 255;
+      queue.push(np);
+    }
+  }
+}
+
+/**
  * Estimate a normalized depth map for the source. Values are min-max scaled
  * to 0..1 so the 3D generator can use them directly as a thickness cue.
  * Throws if the model cannot be loaded or run.
@@ -198,6 +243,7 @@ export async function estimateDepth(
   // the same normalized coordinates, so the two line up exactly.
   context.drawImage(source, 0, 0, width, height);
   const pixels = context.getImageData(0, 0, width, height).data;
+  fillTransparent(pixels, width, height);
 
   const plane = width * height;
   const input = new Float32Array(3 * plane);
