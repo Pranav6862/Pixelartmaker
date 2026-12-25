@@ -282,13 +282,7 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
       const seamRadius = Math.max(1, Math.round(sampleW * 0.02));
       const body = morphClose(solid, sampleW, sampleH, seamRadius);
       const sampleDist = chamferDistance(sampleW, sampleH, body);
-      const maxBulge = Math.min(gridWidth, gridHeight) * pixelSize * 0.13;
-      // Ramp the dome over roughly its own thickness rather than a handful of
-      // cells. A short ramp over a deep bulge is a cliff: the artwork on that
-      // slope stretches into long streaks at an angle and the model reads as
-      // torn. A wide ramp keeps it a gentle, solid curve.
       const cellAverage = Math.max(0.001, (cellW + cellH) / 2);
-      const bevelCells = Math.max(3, Math.round(maxBulge / cellAverage));
 
       // Artwork luminance at sample resolution, lightly blurred: brighter
       // areas bulge a little more, so the relief follows the picture itself
@@ -327,33 +321,41 @@ export default function ThreePixelPreview({ rendered, pixelSize, chrome = true, 
         luma.set(blurred);
       }
 
-      // Each vertex bulges by its distance from the silhouette edge, shaped by
-      // a soft square-root profile and the local luminance detail. Both faces
-      // get their own bulge, so the back is a rounded surface like the front —
-      // never a flat lid.
+      // A flat face with a rounded edge — the shape of an extruded pixel-art
+      // object. Inflating the whole width into a dome reads as a pillow: seen
+      // at a grazing angle its crests and troughs look like crumpled foil, so
+      // the body stays flat and only the last few cells curve into the rim.
       const frontZ = new Float32Array(sampleTotal);
       const backZ = new Float32Array(sampleTotal);
+      // Full thickness for the widest part of the artwork, measured in the
+      // same pixels the artwork is drawn in.
+      const slabThickness = Math.min(gridWidth, gridHeight) * pixelSize * 0.07;
+      // World distance the rim curves over: about three drawn pixels, so the
+      // edge is a soft shoulder rather than a razor cut.
+      const edgeCells = Math.max(2, Math.round((pixelSize * 3) / cellAverage));
       for (let i = 0; i < sampleTotal; i++) {
-        const bevel = Math.min(sampleDist[i], bevelCells) / bevelCells;
         const detail = 0.9 + 0.2 * luma[i];
-        // With AI depth, thickness follows the estimated shape: a blade
-        // reads thinner than its guard. Silhouette bevel and luminance
-        // detail still shape the surface, so the edges stay rounded.
+        // With AI depth the thickness follows the estimated shape: a blade
+        // reads thinner than its guard. The range is wide enough to see,
+        // because a subtle one made the option look like it did nothing.
         let shape = 1;
         if (depth) {
           const sx = i % sampleW;
           const sy = (i - sx) / sampleW;
           const d = sampleDepth(depth, (sx + 0.5) / sampleW, (sy + 0.5) / sampleH);
-          shape = 0.7 + 0.6 * d;
+          shape = 0.55 + 0.9 * d;
         }
-        // Thickness follows the part's OWN half-width. A slim blade must stay
-        // slim: inflating every part by a share of the whole artwork's size
-        // made thin shapes deeper than they are wide, so they rendered as
-        // tubes instead of blades.
-        const localCap = Math.min(maxBulge, sampleDist[i] * cellAverage * 1.4);
-        const bulge = localCap * (0.25 + 0.75 * Math.sqrt(bevel)) * detail * shape;
-        frontZ[i] = bulge / 2;
-        backZ[i] = -bulge * 0.45;
+        // Thickness follows the part's OWN half-width, so a slim blade stays
+        // slim and a chunky guard stays chunky.
+        const halfWidth = sampleDist[i] * cellAverage;
+        const thickness = Math.min(slabThickness, halfWidth * 0.8) * detail * shape;
+        // Rounded shoulder: 0 at the silhouette, full thickness one short
+        // ramp inwards, flat across the rest of the body.
+        const ramp = Math.min(1, sampleDist[i] / edgeCells);
+        const shoulder = Math.sqrt(1 - (1 - ramp) * (1 - ramp));
+        const bulge = thickness * shoulder;
+        frontZ[i] = bulge * 0.5;
+        backZ[i] = -bulge * 0.5;
       }
 
       const positions = new Float32Array(sampleTotal * 2 * 3);

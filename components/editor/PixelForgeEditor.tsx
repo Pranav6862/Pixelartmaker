@@ -248,7 +248,7 @@ export default function PixelForgeEditor() {
           setNotice(
             map.spread < 0.06
               ? "AI depth is applied, but this artwork reads as almost flat, so the shape barely changes."
-              : "AI depth applied — each part now has its own thickness.",
+              : "AI depth applied — thickness now follows the shape it read from the image.",
           );
         })
         .catch((error: unknown) => {
