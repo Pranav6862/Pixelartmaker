@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Crop, Download, Eraser, FileImage, FileText, LockKeyhole, Maximize2, Minimize2, Palette, QrCode, RefreshCw, Smartphone, SlidersHorizontal, Sparkles, Stamp, Star, Target, WandSparkles } from "lucide-react";
+import { ArrowRight, Box, Video, Crop, Download, Eraser, FileImage, FileText, LockKeyhole, Maximize2, Minimize2, Palette, QrCode, RefreshCw, Smartphone, SlidersHorizontal, Sparkles, Stamp, Star, Target, WandSparkles } from "lucide-react";
 import Navbar from "@/components/shared/Navbar";
 import AuroraBackdrop from "@/components/shared/AuroraBackdrop";
 import Footer from "@/components/shared/Footer";
@@ -96,8 +96,10 @@ const toolCards = [
   { href: "/image-watermark", icon: Stamp, title: "Watermark Studio", text: "Add a text watermark or brush one away — one workspace, both modes." },
   { href: "/background-remover", icon: Eraser, title: "Background Remover", text: "Erase backgrounds on-device and download a transparent PNG." },
   { href: "/favicon-maker", icon: Star, title: "Favicon Maker", text: "Turn a logo into a ready-to-use favicon set for your website." },
-  { href: "/pdf-compressor", icon: FileText, title: "PDF Compressor", text: "Shrink PDF files right in your browser — nothing gets uploaded." },
+  { href: "/3d-pixel-art", icon: Box, title: "3D Pixel Art", text: "Turn a sprite into a rotatable model and download GLB, OBJ or STL." },
   { href: "/qr-code-generator", icon: QrCode, title: "QR Code Generator", text: "Create QR codes for links and text, styled and ready to download." },
+  { href: "/video-compressor", icon: Video, title: "Video Compressor", text: "Compress MP4, MOV and WebM to a size you choose, in the browser." },
+  { href: "/pdf-compressor", icon: FileText, title: "PDF Compressor", text: "Shrink PDF files right in your browser — nothing gets uploaded." },
 ];
 
 const organizationSchema = {
@@ -123,6 +125,28 @@ export default function HomePage() {
       <main>
         <ScrollAnimations>
         <Hero />
+
+        <section id="image-tools" className="scroll-mt-24 px-4 pb-20 pt-4 sm:px-6 lg:pb-24 lg:pt-6">
+          <div className="mx-auto max-w-7xl">
+            <div className="scroll-reveal max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Every tool on this site</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Pick the job you have.</h2>
+              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">Fourteen tools, all running in your browser: no accounts, no uploads, no waiting. Same privacy for the editor, the 3D view and every image or video chore.</p>
+            </div>
+            <div className="scroll-reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {toolCards.map(({ href, icon: Icon, title, text }) => (
+                <Link key={href} href={href} className="glass-surface group rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent-cyan/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Icon size={18} aria-hidden="true" /></span>
+                  <h3 className="mt-3 text-sm font-semibold text-accent-ivory">{title}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent-cyan">Open tool <ArrowRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" /></span>
+                </Link>
+              ))}
+            </div>
+            <p className="scroll-reveal mt-6 text-sm leading-6 text-muted-foreground">Prefer to learn first? The <Link href="/guides" className="text-accent-cyan hover:underline">guides</Link> cover compression for forms, photo and signature sizes, dithering, export formats and more.</p>
+          </div>
+        </section>
+
 
         <section id="at-a-glance" className="scroll-mt-24 px-4 pb-20 sm:px-6 lg:pb-24">
           <div className="mx-auto max-w-7xl">
@@ -210,26 +234,6 @@ export default function HomePage() {
 
         <AdSlot placement="home.mid" />
 
-        <section id="image-tools" className="scroll-mt-24 px-4 py-20 sm:px-6 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            <div className="scroll-reveal max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald">Beyond pixel art</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-accent-ivory sm:text-4xl">Handy image tools, same privacy.</h2>
-              <p className="mt-4 max-w-xl leading-7 text-muted-foreground">The editor is the star — but everyday image chores deserve the same care. Every tool here runs in your browser: no accounts, no uploads, no waiting.</p>
-            </div>
-            <div className="scroll-reveal mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {toolCards.map(({ href, icon: Icon, title, text }) => (
-                <Link key={href} href={href} className="glass-surface group rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:border-accent-cyan/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-cyan/10 text-accent-cyan"><Icon size={18} aria-hidden="true" /></span>
-                  <h3 className="mt-3 text-sm font-semibold text-accent-ivory">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{text}</p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent-cyan">Open tool <ArrowRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" /></span>
-                </Link>
-              ))}
-            </div>
-            <p className="scroll-reveal mt-6 text-sm leading-6 text-muted-foreground">Prefer to learn first? The <Link href="/guides" className="text-accent-cyan hover:underline">guides</Link> cover compression for forms, photo and signature sizes, dithering, export formats and more.</p>
-          </div>
-        </section>
 
         <section className="px-4 py-20 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-4xl">
