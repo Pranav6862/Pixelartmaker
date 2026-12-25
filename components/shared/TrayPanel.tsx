@@ -36,21 +36,38 @@ export default function TrayPanel({ basePath, onPick }: { basePath: string; onPi
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const thumbsRef = useRef<Record<string, string>>({});
   const [now, setNow] = useState(() => Date.now());
 
   const open = tray?.open ?? false;
   const items = tray?.items ?? [];
 
+  // Keep one object URL per image for as long as the image stays in the list.
+  // Rebuilding every URL whenever the list changes would make the browser
+  // request a URL we just revoked, which shows up as a failed resource.
   useEffect(() => {
     if (!open) return;
-    const urls: Record<string, string> = {};
-    for (const item of items) urls[item.id] = URL.createObjectURL(item.blob);
-    setThumbs(urls);
+    const previous = thumbsRef.current;
+    const next: Record<string, string> = {};
+    for (const item of items) {
+      next[item.id] = previous[item.id] ?? URL.createObjectURL(item.blob);
+    }
+    for (const [id, url] of Object.entries(previous)) {
+      if (!next[id]) URL.revokeObjectURL(url);
+    }
+    thumbsRef.current = next;
+    setThumbs(next);
     setNow(Date.now());
-    return () => {
-      for (const url of Object.values(urls)) URL.revokeObjectURL(url);
-    };
   }, [open, items]);
+
+  // Release the URLs only when this component goes away for good. Closing the
+  // panel keeps them: the previews are already decoded, and revoking on close
+  // races the browser mid-request.
+  useEffect(() => () => {
+    const stale = Object.values(thumbsRef.current);
+    thumbsRef.current = {};
+    for (const url of stale) URL.revokeObjectURL(url);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
