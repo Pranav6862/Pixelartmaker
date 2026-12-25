@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, ChevronRight, FileImage, Scaling, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -140,19 +140,14 @@ export default function Hero() {
             >
               <Sparkles size={16} /> Open pixel editor <ArrowRight size={16} />
             </Link>
-            <Link
-              href="/image-compressor"
+            <a
+              href="#image-tools"
               className="glass-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-accent-ivory"
             >
               Image tools <ArrowRight size={15} />
-            </Link>
+            </a>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
-            <span className="mr-1 text-xs font-medium text-muted-foreground">Quick image tools</span>
-            <Link href="/image-compressor" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><FileImage size={14}/> Image Compressor</Link>
-            <Link href="/image-resizer" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><Scaling size={14}/> Image Resizer</Link>
-          </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/8 pt-4 text-xs text-muted-foreground">
             <span>Runs locally in your browser</span><span aria-hidden="true" className="text-white/20">·</span>
