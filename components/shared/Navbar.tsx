@@ -9,34 +9,48 @@ import ThemeToggle from "@/components/shared/ThemeToggle";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
-const toolGroups: { heading: string; links: { href: string; label: string }[] }[] = [
-  {
-    heading: "Compress & convert",
-    links: [
-      { href: "/image-compressor", label: "Image Compressor" },
-      { href: "/image-resizer", label: "Image Resizer" },
-      { href: "/photo-signature-resizer", label: "Photo & Signature Resizer" },
-      { href: "/image-converter", label: "Image Converter" },
-    ],
-  },
-  {
-    heading: "Edit & create",
-    links: [
-      { href: "/image-cropper", label: "Image Cropper" },
-      { href: "/image-watermark", label: "Watermark Image" },
-      { href: "/watermark-remover", label: "Watermark Remover" },
-      { href: "/background-remover", label: "Background Remover" },
-      { href: "/favicon-maker", label: "Favicon Maker" },
-    ],
-  },
-  {
-    heading: "More tools",
-    links: [
-      { href: "/qr-code-generator", label: "QR Code Generator" },
-      { href: "/pdf-compressor", label: "PDF tools" },
-    ],
-  },
+const toolColumns: { heading: string; links: { href: string; label: string }[] }[][] = [
+  [
+    {
+      heading: "Compress & convert",
+      links: [
+        { href: "/image-compressor", label: "Image Compressor" },
+        { href: "/image-resizer", label: "Image Resizer" },
+        { href: "/photo-signature-resizer", label: "Photo & Signature Resizer" },
+        { href: "/image-converter", label: "Image Converter" },
+      ],
+    },
+    {
+      heading: "Generate & 3D",
+      links: [
+        { href: "/3d-pixel-art", label: "3D Pixel Art" },
+        { href: "/qr-code-generator", label: "QR Code Generator" },
+      ],
+    },
+  ],
+  [
+    {
+      heading: "Edit & create",
+      links: [
+        { href: "/image-cropper", label: "Image Cropper" },
+        { href: "/image-watermark", label: "Watermark Image" },
+        { href: "/watermark-remover", label: "Watermark Remover" },
+        { href: "/background-remover", label: "Background Remover" },
+        { href: "/favicon-maker", label: "Favicon Maker" },
+      ],
+    },
+    {
+      heading: "Video & documents",
+      links: [
+        { href: "/video-compressor", label: "Video Compressor" },
+        { href: "/pdf-compressor", label: "PDF tools" },
+      ],
+    },
+  ],
 ];
+
+// Flattened for the mobile menu, which lists every tool in one column.
+const toolGroups = toolColumns.flat();
 
 export default function Navbar() {
   const pathname = usePathname() ?? "/";
@@ -61,7 +75,9 @@ export default function Navbar() {
     routePath.startsWith("/heic-to-") ||
     routePath.startsWith("/webp-to-") ||
     routePath.startsWith("/jpg-to-") ||
-    routePath.startsWith("/png-to-");
+    routePath.startsWith("/png-to-") ||
+    routePath.startsWith("/video-") ||
+    routePath.startsWith("/3d-pixel-art");
   // In-page section links must skip the router: a soft navigation to the same
   // route re-renders the home tree and blanks every reveal element, which reads
   // as a freeze. A plain anchor is a same-document scroll on the home page and
@@ -115,25 +131,31 @@ export default function Navbar() {
               <summary className={`inline-flex cursor-pointer list-none items-center gap-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-cyan ${isToolsRoute ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>
                 Image tools <ChevronDown size={14} className="transition group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <div onClick={closeToolsMenu} className="absolute left-0 top-full mt-3 w-64 rounded-2xl border border-white/10 bg-charcoal-800/95 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
-                {toolGroups.map((group) => (
-                  <div key={group.heading} className="border-b border-white/5 px-1.5 py-1.5 last:border-b-0">
-                    <p className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{group.heading}</p>
-                    {group.links.map((tool) => {
-                      const active = routePath === tool.href;
-                      return (
-                        <Link
-                          key={tool.href}
-                          href={tool.href}
-                          aria-current={active ? "page" : undefined}
-                          className={`block rounded-xl px-3 py-2 text-sm transition ${active ? "bg-accent-cyan/12 font-medium text-accent-cyan" : "text-muted-foreground hover:bg-charcoal-900/80 hover:text-accent-ivory"}`}
-                        >
-                          {tool.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                ))}
+              <div onClick={closeToolsMenu} className="absolute left-1/2 top-full mt-3 w-[min(92vw,30rem)] -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal-800 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
+                <div className="flex gap-1">
+                  {toolColumns.map((column, columnIndex) => (
+                    <div key={columnIndex} className="min-w-0 flex-1">
+                      {column.map((group) => (
+                        <div key={group.heading} className="border-b border-white/5 px-1.5 py-1.5 last:border-b-0">
+                          <p className="px-2.5 pb-1 pt-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{group.heading}</p>
+                          {group.links.map((tool) => {
+                            const active = routePath === tool.href;
+                            return (
+                              <Link
+                                key={tool.href}
+                                href={tool.href}
+                                aria-current={active ? "page" : undefined}
+                                className={`block rounded-xl px-3 py-2 text-sm transition ${active ? "bg-accent-cyan/12 font-medium text-accent-cyan" : "text-muted-foreground hover:bg-charcoal-900/80 hover:text-accent-ivory"}`}
+                              >
+                                {tool.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
             </details>
             <Link href="/about" className={`transition ${routePath === "/about" ? "text-accent-cyan" : "hover:text-accent-ivory"}`}>About</Link>
@@ -171,7 +193,7 @@ export default function Navbar() {
               <Link href="/about" onClick={() => setMobileOpen(false)} className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition hover:bg-charcoal-800 ${routePath === "/about" ? "bg-accent-cyan/10 text-accent-cyan" : "text-accent-ivory"}`}>About</Link>
             </div>
             <div className="border-t border-white/10 pt-3">
-              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Image &amp; PDF tools</p>
+              <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">All tools</p>
               <div className="space-y-3">
                 {toolGroups.map((group) => (
                   <div key={group.heading}>
