@@ -38,6 +38,23 @@ export default function WebpToPngPage() {
             "PNG is lossless — the conversion keeps every pixel, including transparent regions that logos, stickers and UI screenshots rely on. That transparency is the main reason to prefer PNG over JPG here: JPG cannot store it.",
             "The trade-off is size. PNG files are much larger than their WebP originals — which is fine for editing and uploads, but if a form complains about the size afterwards, run the PNG through the compressor to a target like 200KB.",
           ]}
+          table={{
+            title: "What changes when WebP becomes PNG",
+            caption: "A compatibility conversion, not a size one.",
+            head: [
+              "Property",
+              "WebP (your input)",
+              "PNG (the output)",
+            ],
+            rows: [
+              ["Transparency", "Supported", "Supported - kept"],
+              ["File size", "Reference", "Typically 2-4x larger"],
+              ["Visible detail", "Reference", "Unchanged - nothing is lost in the re-encode"],
+              ["Compatibility", "Wide, but not everywhere", "Universal - every editor and print shop opens PNG"],
+              ["Best use", "Web display", "Editing, older software, print shops"],
+            ],
+            note: "If the only goal is a smaller file, keep the WebP and do not convert. This page exists for the tools that cannot read WebP.",
+          }}
           faqs={[
             { question: "How do I convert WebP to PNG for free?", answer: "Drop WebP files into the converter above with PNG output preset and download the results. It is free, unlimited and requires no account." },
             { question: "Will the converted PNG keep transparency?", answer: "Yes. PNG stores transparency natively, so any transparent areas in the WebP — logos, stickers, screenshots — survive the conversion." },

@@ -38,6 +38,24 @@ export default function HeicToJpgPage() {
             "Converting to JPG re-encodes the picture into the universal format. The copy produced here also drops camera metadata (the embedded location and device details in every phone photo) — a small privacy win before you upload a photo to an application form.",
             "If the form also caps the file size — a common pairing is “JPG, 20–200KB” — run the converted JPG through the compressor to 100KB afterwards. HEIC inputs are accepted directly there too.",
           ]}
+          table={{
+            title: "What changes when HEIC becomes JPG",
+            caption: "What the conversion keeps, what it drops, and what it costs.",
+            head: [
+              "Property",
+              "HEIC (your input)",
+              "JPG (the output)",
+            ],
+            rows: [
+              ["Transparency", "Rarely used in phone photos", "Not supported - flattened onto white"],
+              ["File size", "Smaller at the same visual quality", "Roughly 1.5-2x larger"],
+              ["Location and device metadata", "Embedded by the camera", "Removed by the re-encode"],
+              ["Software support", "Limited outside Apple devices", "Accepted everywhere"],
+              ["Visible quality", "Reference", "The same at quality 90 or above"],
+              ["Live Photo or animation", "Possible", "First frame only"],
+            ],
+            note: "Conversion never improves a photo, it only makes it openable. Keep the original HEIC as your archive copy and upload the JPG.",
+          }}
           faqs={[
             { question: "What is a HEIC file?", answer: "HEIC is the photo format iPhones have used since iOS 11. It keeps quality high at small file sizes, but many websites and forms still only accept JPEG — which is why photos need converting." },
             { question: "How do I convert HEIC to JPG for free?", answer: "Drop the HEIC photos into the converter above — JPG output is already selected — and download the results. No account, no watermark, no limit on the number of conversions." },

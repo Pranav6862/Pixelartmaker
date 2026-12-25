@@ -38,6 +38,23 @@ export default function AvifToJpgPage() {
             "Converting to JPG solves that in one step. JPG is the most compatible image format in existence, and at quality 90 or above the converted copy is visually identical to the AVIF. Your browser decodes the AVIF locally and re-encodes it as JPG — the file never uploads anywhere.",
             "One honest note: conversion happens inside your browser, so it needs a browser new enough to open AVIF in the first place (current Chrome, Edge, Firefox and Safari all do). If the tool reports it can't read the file, update the browser and try again.",
           ]}
+          table={{
+            title: "What changes when AVIF becomes JPG",
+            caption: "AVIF packs more detail per kilobyte; JPG opens everywhere.",
+            head: [
+              "Property",
+              "AVIF (your input)",
+              "JPG (the output)",
+            ],
+            rows: [
+              ["Transparency", "Supported", "Flattened onto white"],
+              ["File size", "Reference", "Typically 2-4x larger"],
+              ["Detail at the same size", "Very efficient, especially in gradients", "Slightly softer, mostly in smooth areas"],
+              ["Compatibility", "Recent browsers only", "Universal"],
+              ["Best use", "Modern web images", "Forms, printers, older software"],
+            ],
+            note: "AVIF can only be decoded by a browser that supports it. If a photo will not preview here, update the browser or re-export the AVIF from the app that produced it.",
+          }}
           faqs={[
             { question: "What is an AVIF file?", answer: "AVIF is a modern image format based on the AV1 video codec. It produces much smaller files than JPG or PNG at the same quality, and modern browsers use it for web images — but many older tools and forms still can't open it." },
             { question: "How do I convert AVIF to JPG for free?", answer: "Drop AVIF files into the converter above with JPG output preset and download the results. It is free, unlimited and runs entirely in your browser." },

@@ -38,6 +38,23 @@ export default function PngToWebpPage() {
             "Transparency survives the conversion, so logos and cut-out product photos keep their transparent backgrounds. Unlike JPG, WebP has a real alpha channel.",
             "Keep the PNG originals as your masters — WebP is a delivery format. The one place to think twice is print: most print shops and some legacy tools want PNG or TIFF, so convert copies for the web and upload the originals to print. If a form accepts WebP but caps the size, the WebP output is usually already comfortably small.",
           ]}
+          table={{
+            title: "What changes when PNG becomes WebP",
+            caption: "Transparency survives, and the file gets lighter.",
+            head: [
+              "Property",
+              "PNG (your input)",
+              "WebP (the output)",
+            ],
+            rows: [
+              ["Transparency", "Supported", "Supported - kept through the conversion"],
+              ["File size", "Reference", "Usually 25-35% smaller at similar quality"],
+              ["Encoding", "Lossless", "Lossy at the quality slider; raise it to stay close"],
+              ["Letter and line edges", "Razor sharp", "Sharp at high quality, softer when pushed down"],
+              ["Compatibility", "Universal", "All current browsers; a few older desktop apps cannot open it"],
+            ],
+            note: "WebP is the better default for anything going onto a web page. If a desktop program refuses to open the result, convert that one file back to PNG.",
+          }}
           faqs={[
             { question: "How do I convert PNG to WebP for free?", answer: "Drop PNG files into the converter above — WebP output is preset — and download the results. It is free, unlimited and runs without an account." },
             { question: "Is WebP quality as good as PNG?", answer: "Visually, yes at high quality settings: WebP's lossless mode preserves every pixel, and even lossy WebP at quality 90+ is indistinguishable from the PNG on screen, at a much smaller size." },

@@ -38,6 +38,23 @@ export default function CompressTo100KbPage() {
             "The tool measures the actual output and compresses toward your target, so you get a file that fits rather than a guess. For photographs, JPEG output gives the best quality-per-kilobyte; for sharp signature scans with black-on-white line work, PNG at a modest target keeps edges crisp.",
             "If the form specifies pixel dimensions or a background too, see our guide to photo and signature sizes for online applications — it covers cropping, sizing and the exact steps that avoid rejection.",
           ]}
+          table={{
+            title: "What actually fits inside 100KB",
+            caption: "The uploads that usually arrive at a 100KB limit, and how they behave.",
+            head: [
+              "What you are uploading",
+              "Typical size before",
+              "What you get at 100KB",
+            ],
+            rows: [
+              ["Photograph for an exam or job form", "300KB-4MB", "Fits comfortably, face detail kept"],
+              ["Signature strip (about 140 x 60 px)", "20-150KB", "Aim for 20-50KB - some forms reject files that are too small"],
+              ["Left thumb impression scan", "50-300KB", "Fits as JPG; the ridges stay visible"],
+              ["Full-resolution phone photo", "2-5MB", "Fits, but reduce the dimensions first or it looks soft"],
+              ["Scanned marksheet or certificate page", "400KB-1MB", "Fits as JPG; text stays legible"],
+            ],
+            note: "Many forms set both a floor and a ceiling - 20KB to 100KB is common. Check the floor too, because an undersized file is rejected as often as an oversized one.",
+          }}
           faqs={[
             { question: "How do I compress a photo to 100KB?", answer: "Drop the photo into the tool above — the target size is already set to 100KB. Press the download button and the image is compressed until it fits the limit. The actual size appears next to the result thumbnail." },
             { question: "Is 100KB enough for a passport-style photo?", answer: "Yes. Most forms that ask for a 20–200KB or 20–100KB photo are happy with a 100KB JPEG at typical passport dimensions. Keep the face clear and well lit, and always follow the specific instructions on your form." },
