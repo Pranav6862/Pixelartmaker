@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, ChevronRight, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronRight, Eraser, FileImage, Scaling, Sparkles, Video } from "lucide-react";
 import Link from "next/link";
 import HeroCursorLight from "@/components/marketing/HeroCursorLight";
 import type { PixelRender } from "@/lib/pixel-art";
@@ -144,8 +144,16 @@ export default function Hero() {
               href="#image-tools"
               className="glass-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-accent-ivory"
             >
-              Image tools <ArrowRight size={15} />
+              All 14 tools <ArrowRight size={15} />
             </a>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <span className="mr-1 text-xs font-medium text-muted-foreground">Popular</span>
+            <Link href="/image-compressor" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><FileImage size={14} aria-hidden="true" /> Image Compressor</Link>
+            <Link href="/image-resizer" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><Scaling size={14} aria-hidden="true" /> Image Resizer</Link>
+            <Link href="/background-remover" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><Eraser size={14} aria-hidden="true" /> Remove background</Link>
+            <Link href="/video-compressor" className="glass-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-accent-ivory transition hover:text-accent-cyan"><Video size={14} aria-hidden="true" /> Video Compressor</Link>
           </div>
 
 
