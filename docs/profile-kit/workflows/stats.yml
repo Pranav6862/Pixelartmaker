@@ -1,0 +1,44 @@
+# Regenerates assets/stats.svg from your live GitHub contributions.
+#
+# Install: copy this file to .github/workflows/stats.yml in your PROFILE repo
+# (the one named after your username), then read docs/profile-kit/README.md —
+# the "Read and write" workflow permission is required or the commit step fails.
+
+name: Update profile stats card
+
+on:
+  schedule:
+    # Every 6 hours. GitHub's scheduler is best-effort and often runs a few
+    # minutes late; that is fine for a card that changes a few times a week.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate the stats card
+        env:
+          PROFILE_OWNER: ${{ github.repository_owner }}
+        run: python3 scripts/generate-stats-svg.py "$PROFILE_OWNER"
+
+      - name: Commit only if the numbers actually changed
+        run: |
+          git add assets/stats.svg
+          if git diff --cached --quiet; then
+            echo "No change since the last run."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Update stats card"
+          git push
