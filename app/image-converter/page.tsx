@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { asciiMeta } from "@/lib/seo";
+import ToolSchema from "@/components/shared/ToolSchema";
 import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
@@ -36,5 +37,6 @@ export default function ImageConverterPage() {
       </section>
     </main>
     <Footer />
+      <ToolSchema name="Image Converter" path="/image-converter" description={asciiMeta(description)} />
   </>;
 }
