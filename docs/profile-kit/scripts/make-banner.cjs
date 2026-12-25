@@ -117,7 +117,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
   ${corners}
   ${name.svg}
   ${underline}
-  <text x="${WIDTH / 2}" y="${HEIGHT - 52}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="3" fill="#7e968d">${TAGLINE}</text>
+  <text x="${WIDTH / 2}" y="${HEIGHT - 50}" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" letter-spacing="2.5" fill="#7e968d">${TAGLINE}</text>
 </svg>
 `;
 
