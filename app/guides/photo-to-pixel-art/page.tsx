@@ -5,6 +5,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "How to Turn a Photo into Pixel Art",
@@ -95,6 +96,7 @@ export default function PhotoToPixelArtGuide() {
           <p>For export dimensions and the differences between a PNG, SVG and palette sheet, see the <Link href="/guides/pixel-art-export-sizes">pixel art export guide</Link>. For the editor controls, go straight to the <Link href="/pixel-art-editor">Pixel Art Maker editor</Link>.</p>
           <p className="legal-note">Pixel Art Maker is an image pixelation and palette-reduction tool. It does not create new image content.</p>
         </article>
+        <RelatedGuides current="photo-to-pixel-art" />
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "How to turn a photo into pixel art", url: "/guides/photo-to-pixel-art" }]} />
       <Footer />

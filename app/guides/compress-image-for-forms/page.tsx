@@ -5,6 +5,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "How to Compress an Image for an Online Form",
@@ -63,6 +64,7 @@ export default function CompressForFormsGuide() {
           <p>Compression writes a new file and leaves the source untouched. Keep both — a second form, a correction window or a later interview stage will ask again, and a fresh compression from the original always looks better than compressing an already-compressed copy twice.</p>
           <p>Every tool in this workflow runs in your browser: nothing is uploaded, stored or shared, so your application photos stay yours.</p>
         </article>
+        <RelatedGuides current="compress-image-for-forms" />
       </main>
       <BreadcrumbSchema items={[{ name: "Home", url: "/" }, { name: "Guides", url: "/guides" }, { name: "Compress an image for an online form", url: "/guides/compress-image-for-forms" }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />

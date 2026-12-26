@@ -42,6 +42,9 @@ export default function MinecraftPixelArtObjGuide() {
       related={[
         { href: "/3d-pixel-art", label: "Explore the 3D pixel art maker" },
         { href: "/guides/photo-to-pixel-art", label: "How to turn a photo into pixel art" },
+        { href: "/guides/image-to-3d-voxel-stl-glb", label: "Convert an image to a 3D voxel model" },
+        { href: "/guides/pixel-art-color-palettes", label: "Choosing a color palette for pixel art" },
+        { href: "/guides/pixel-art-export-sizes", label: "Pixel art export sizes and formats" },
       ]}
     />
   );

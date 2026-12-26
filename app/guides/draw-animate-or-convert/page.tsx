@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "Draw, Animate, or Convert? Choosing a Pixel Art Approach",
@@ -134,6 +135,7 @@ export default function DrawAnimateOrConvertGuide() {
             </li>
           </ul>
         </article>
+        <RelatedGuides current="draw-animate-or-convert" />
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Draw, animate, or convert", url: "/guides/draw-animate-or-convert" }]} />
