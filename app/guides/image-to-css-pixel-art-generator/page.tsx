@@ -41,6 +41,8 @@ export default function ImageToCssPixelArtGuide() {
       related={[
         { href: "/pixel-art-editor", label: "Open the image-to-pixel-art editor" },
         { href: "/guides/pixel-art-export-sizes", label: "Compare pixel art export formats" },
+        { href: "/guides/image-to-3d-voxel-stl-glb", label: "Convert an image to a 3D voxel model" },
+        { href: "/guides/photo-to-pixel-art", label: "How to turn a photo into pixel art" },
       ]}
     />
   );

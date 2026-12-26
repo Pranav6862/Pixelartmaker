@@ -4,6 +4,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "Choosing a Color Palette for Pixel Art",
@@ -63,6 +64,7 @@ export default function PixelPaletteGuide() {
           <p>Color reduction is lossy by design: the output contains fewer colors than the source. Keep an untouched copy of the original file and save a Pixel Art Maker project if you want to return to the same settings. You can use the editor&apos;s side-by-side comparison to spot unwanted color shifts before exporting.</p>
           <p>Continue with the <Link href="/guides/floyd-steinberg-dithering">dithering guide</Link> or open the <Link href="/pixel-art-editor">Pixel Art Maker editor</Link> to try a palette on your image.</p>
         </article>
+        <RelatedGuides current="pixel-art-color-palettes" />
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Choosing a color palette", url: "/guides/pixel-art-color-palettes" }]} />
       <Footer />

@@ -4,6 +4,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import AdSlot from "@/components/ads/AdSlot";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "Fix Muddy Pixel Art - Why Conversions Lose Clarity",
@@ -100,6 +101,7 @@ export default function FixMuddyGuide() {
             <li><Link href="/pixel-art-editor">Image to pixel art converter</Link> — try the fix order on your own image.</li>
           </ul>
         </article>
+        <RelatedGuides current="fix-muddy-pixel-art" />
       </main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Fix muddy pixel art", url: "/guides/fix-muddy-pixel-art" }]} />

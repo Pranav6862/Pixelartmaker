@@ -4,6 +4,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "Floyd-Steinberg Dithering Explained",
@@ -64,6 +65,7 @@ export default function DitheringGuide() {
           <h2>Related guides</h2>
           <p>Learn how to choose a <Link href="/guides/pixel-art-color-palettes">pixel art color palette</Link>, read the <Link href="/guides/photo-to-pixel-art">photo conversion guide</Link> or try the control in the <Link href="/pixel-art-editor">editor</Link>.</p>
         </article>
+        <RelatedGuides current="floyd-steinberg-dithering" />
       </main>
       <BreadcrumbSchema items={[{ name: "Guides", url: "/guides" }, { name: "Floyd–Steinberg dithering", url: "/guides/floyd-steinberg-dithering" }]} />
       <Footer />

@@ -5,6 +5,7 @@ import Navbar from "@/components/shared/Navbar";
 import Footer from "@/components/shared/Footer";
 import BreadcrumbSchema from "@/components/shared/BreadcrumbSchema";
 import AdSlot from "@/components/ads/AdSlot";
+import RelatedGuides from "@/components/guides/RelatedGuides";
 
 export const metadata: Metadata = {
   title: "Photo & Signature Size for Online Application Forms",
@@ -88,6 +89,7 @@ export default function PhotoSignatureSizeGuide() {
 
           <p className="mt-10 inline-flex items-center gap-2 text-sm text-muted-foreground"><ClipboardCheck size={16} className="text-accent-emerald" aria-hidden="true" /> Print this page's checklist and tick it before every upload.</p>
         </article>
+        <RelatedGuides current="photo-and-signature-size" />
       </main>
       <BreadcrumbSchema items={[{ name: "Home", url: "/" }, { name: "Guides", url: "/guides" }, { name: "Photo and signature size", url: "/guides/photo-and-signature-size" }]} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />

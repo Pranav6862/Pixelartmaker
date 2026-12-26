@@ -42,6 +42,8 @@ export default function ImageTo3DVoxelGuide() {
       related={[
         { href: "/3d-pixel-art", label: "3D pixel art maker and export overview" },
         { href: "/guides/pixel-art-export-sizes", label: "Pixel art export sizes and formats" },
+        { href: "/guides/photo-to-minecraft-pixel-art-obj", label: "Photo to Minecraft-style pixel art and OBJ" },
+        { href: "/guides/image-to-css-pixel-art-generator", label: "Image to CSS pixel art generator" },
       ]}
     />
   );
