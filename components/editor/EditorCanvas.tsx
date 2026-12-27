@@ -326,7 +326,7 @@ export default function EditorCanvas({
                     />
                   </SceneErrorBoundary>
                   </div>
-                  <p className="mx-auto mt-3 max-w-2xl text-center text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mx-auto mt-3 max-w-2xl text-left text-[11px] leading-relaxed text-muted-foreground sm:text-center">
                     {form === "pixel" ? "Pixel blocks rebuild your styled pixels as 3D cubes." : "Smooth solid turns your pixel result into a smooth, solid object."}{" "}
                     {form === "smooth" && depthStatus === "loading"
                       ? depthProgress > 0 && depthProgress < 1
@@ -357,19 +357,19 @@ export default function EditorCanvas({
             </div>
 
             {image && rendered && (
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-4 pl-4 pr-44 pt-2 text-[11px] leading-relaxed text-muted-foreground sm:pl-6">
+              <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 pl-4 text-[11px] leading-relaxed text-muted-foreground sm:pl-6 ${view3d && !comparison ? "pr-4 pb-4 sm:pr-6" : "pr-4 pb-16 sm:pr-44 sm:pb-4"}`}>
                 <span>{image.naturalWidth} × {image.naturalHeight} source image</span>
                 {(rendered.width !== image.naturalWidth || rendered.height !== image.naturalHeight) && <>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true" className="hidden sm:inline">→</span>
                   <span>{rendered.width} × {rendered.height} processed</span>
                 </>}
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className="hidden sm:inline">→</span>
                 <span>{Math.ceil(rendered.width / rendered.pixelSize)} × {Math.ceil(rendered.height / rendered.pixelSize)} pixel grid ({rendered.pixelSize}px cells)</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <span>{settings.palette}</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <span>{settings.colorCount} colors</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
                 <span>{settings.dithering === "off" ? "No dithering" : settings.dithering === "bayer" ? "Bayer pattern" : "Floyd–Steinberg"}</span>
               </div>
             )}
